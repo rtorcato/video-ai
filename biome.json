@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "extends": ["@rtorcato/repo-tooling/biome"],
+  "files": {
+    "ignoreUnknown": true,
+    "includes": [
+      "!**/*.md",
+      "!**/*.html",
+      "!**/*.svg",
+      "!.claude",
+      "!brand",
+      "!examples",
+      "!skills"
+    ]
+  }
+}

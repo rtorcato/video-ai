@@ -1,0 +1,42 @@
+{
+  "$schema": "https://docs.torcato.dev/repo-tooling/schemas/lockfile.json",
+  "version": 4,
+  "record": {
+    "config": {
+      "language": "js",
+      "projectName": "video-ai",
+      "projectType": "library",
+      "typescript": {
+        "enabled": false
+      },
+      "linting": {
+        "tool": "biome"
+      },
+      "formatting": {
+        "tool": "biome"
+      },
+      "testing": {
+        "framework": "none",
+        "environment": "node"
+      },
+      "gitHooks": false,
+      "commitLint": false,
+      "semanticRelease": false,
+      "securityAutomation": false,
+      "bundler": "none",
+      "aiSetup": false
+    },
+    "writtenBy": "@rtorcato/repo-tooling@6.4.0",
+    "writtenAt": "2026-11-30T21:10:00.000Z"
+  },
+  "rules": {
+    "mcp": {
+      "recommended": []
+    },
+    "exceptions": {
+      "TypeScript": "Python and HTML skills repo; no TypeScript sources",
+      "GitHub Actions": "Workflow pins are bumped by Dependabot (see open actions/* PRs), not the preset",
+      "Dependabot": "Config covers github-actions and pip; there are no npm dependencies to group"
+    }
+  }
+}
