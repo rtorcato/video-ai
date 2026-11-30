@@ -1,0 +1,23 @@
+{
+	"name": "video-ai",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Dev tooling only (repo-tooling, repo-ai, Biome). The skills themselves are Python and HTML.",
+	"type": "module",
+	"packageManager": "pnpm@12.23.0",
+	"scripts": {
+		"lint": "biome lint .",
+		"format": "biome format .",
+		"check": "biome check .",
+		"check:fix": "biome check --fix .",
+		"tooling:doctor": "repo-tooling doctor --offline"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.3",
+		"@rtorcato/repo-ai": "^3.11.0",
+		"@rtorcato/repo-tooling": "^6.4.0"
+	},
+	"engines": {
+		"node": ">=22"
+	}
+}
