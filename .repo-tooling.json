@@ -1,0 +1,42 @@
+{
+  "$schema": "https://docs.torcato.dev/repo-tooling/schemas/lockfile.json",
+  "version": 4,
+  "record": {
+    "config": {
+      "projectName": "video-ai",
+      "language": "js",
+      "projectType": "library",
+      "typescript": {
+        "enabled": false
+      },
+      "linting": {
+        "tool": "biome"
+      },
+      "formatting": {
+        "tool": "biome"
+      },
+      "testing": {
+        "framework": "none",
+        "environment": "node"
+      },
+      "gitHooks": false,
+      "commitLint": false,
+      "semanticRelease": false,
+      "changesets": false,
+      "securityAutomation": false,
+      "bundler": "none",
+      "aiSetup": false,
+      "publint": false,
+      "treeshakeCheck": false,
+      "badges": false
+    },
+    "writtenBy": "@rtorcato/repo-tooling@6.4.0",
+    "writtenAt": "2026-11-30T21:00:52.454Z"
+  },
+  "rules": {
+    "mcp": {
+      "recommended": []
+    },
+    "exceptions": {}
+  }
+}

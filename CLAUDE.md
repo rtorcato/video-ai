@@ -1,6 +1,6 @@
 # video-ai
 
-Agent skills that turn a software project into an explainer video. A video is one HTML page whose `render(t)` draws any moment as a pure function of time. Playwright films it frame by frame and pipes it into ffmpeg. Python and HTML only: there is no `package.json`, so don't add one.
+Agent skills that turn a software project into an explainer video. A video is one HTML page whose `render(t)` draws any moment as a pure function of time. Playwright films it frame by frame and pipes it into ffmpeg. The skills are Python and HTML only. The root `package.json` holds dev tooling (repo-tooling, repo-ai, Biome) and nothing the skills need at runtime; don't add runtime JS dependencies.
 
 ## Render locally
 
@@ -30,5 +30,6 @@ Look at the stills before the full render. `video-pro` additionally needs DaVinc
 ## Before pushing
 
 - `python3 -m py_compile` on every changed `.py`; `bash -n` on every changed `.sh`
+- `pnpm install && pnpm check` (Biome; skips `.claude/`, HTML templates and `beats.json`)
 - Re-render a still for any template or render-path change
 - Branch from `main`, one issue per branch and PR. Squash merges only; the PR title is the commit subject.
