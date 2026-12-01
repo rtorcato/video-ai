@@ -54,6 +54,7 @@ jobs:
           page=skills/video-basic/templates/ledger/index.html
           check() { # file width height fps
             got=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "$1")
+            got=${got%,}
             echo "$1 -> $got"
             test "$got" = "$2,$3,$4/1"
           }
