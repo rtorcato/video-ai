@@ -24,7 +24,7 @@ video-ai doesn't bundle or install Remotion. The exported project's `package.jso
 You need Python 3 for the export, plus Node.js to open the result in Remotion.
 
 ```bash
-# video-basic: the folder holding index.html (and its assets)
+# video-basic: the folder holding index.html, beats.json and its assets
 python3 scripts/export_remotion.py path/to/my-video path/to/my-video-remotion
 
 # video-pro: the folder holding index.html and beats.json
@@ -48,7 +48,7 @@ my-video-remotion/
   src/index.ts          registerRoot
   src/Root.tsx          one <Composition>, 1920x1080 at 30 fps (or the size and fps in beats.json)
   src/HtmlPage.tsx      <IFrame> + render(frame / fps)
-  public/page/          a copy of your page and its assets (video-pro: beats.js generated from beats.json)
+  public/page/          a copy of your page and its assets, plus beats.js generated from beats.json
 ```
 
 Rendered media (`media/`, `stills/`, `*.mp4`), the Python scripts and any symlinks are left out of the copy. The output folder must not contain the page folder, or the other way round, so a re-export can't overwrite its own source. To re-export a page you edited in `public/page/`, copy it somewhere else first.

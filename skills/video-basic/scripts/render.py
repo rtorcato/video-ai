@@ -2,18 +2,21 @@
 
   python3 render.py [--size WxH] [--fps N] stills <page.html> <t> [<t> ...]       -> stills/still_<t>.jpg next to the page
   python3 render.py [--size WxH] [--fps N] video  <page.html> <out.mp4> [seconds] -> H.264 MP4 (default 1920x1080 @ 30)
+  python3 render.py validate <beats.json> [...]                                     -> check beats.json files, change nothing
 
 Pages are designed on a 1920x1080 stage. --size scales that stage to the output (3840x2160 = 2x, exact).
 A size that is not 16:9 keeps the stage scale and pads the rest; vertical layouts need their own template.
 
-The page must expose a deterministic window.render(t) (t in seconds). The duration comes from the
-command line, or from window.DURATION in the page.
+The page must expose a deterministic window.render(t) (t in seconds). If a beats.json sits next to
+the page, it is checked first (see beats.py) and written to beats.js, which the page loads. The
+duration comes from the command line, else the last beat's end, else window.DURATION in the page.
 
 Needs: pip install playwright && playwright install chromium   (or set CHROME=/path/to/chrome), ffmpeg.
 """
 import os, subprocess, sys
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+
+import beats
 
 FPS = 30
 W, H = 1920, 1080
@@ -59,12 +62,30 @@ def launch(p):
     return p.chromium.launch(args=["--force-color-profile=srgb"], **opts)
 
 
+def load_beats(page_path):
+    """Check the page's beats.json (if any) and write beats.js beside it. Returns the beats or None."""
+    src = page_path.parent / "beats.json"
+    if not src.is_file():
+        return None
+    try:
+        data = beats.load(src)
+    except beats.BeatsError as e:
+        raise SystemExit(str(e)) from None
+    beats.write_js(data, page_path.parent)
+    return data
+
+
 def main():
+    if len(sys.argv) >= 3 and sys.argv[1] == "validate":
+        sys.exit(beats.main(sys.argv[2:]))
     args = parse_opts(sys.argv[1:])
     if len(args) < 3 or args[0] not in ("stills", "video"):
         raise SystemExit(__doc__)
     mode, page_path = args[0], Path(args[1]).resolve()
     scale = min(W / STAGE_W, H / STAGE_H)
+    cfg = load_beats(page_path)
+    from playwright.sync_api import sync_playwright
+
     with sync_playwright() as p:
         b = launch(p)
         pg = b.new_page(viewport={"width": round(W / scale), "height": round(H / scale)}, device_scale_factor=scale)
@@ -80,7 +101,10 @@ def main():
             print("stills in", out_dir)
         else:
             out = Path(args[2]).resolve()
-            dur = float(args[3]) if len(args) > 3 else pg.evaluate("window.DURATION")
+            if len(args) > 3:
+                dur = float(args[3])
+            else:
+                dur = beats.duration(cfg) if cfg else pg.evaluate("window.DURATION")
             if not dur:
                 raise SystemExit("Give the duration in seconds, or set window.DURATION in the page.")
             tmp = out.with_name(out.stem + ".part.mp4")

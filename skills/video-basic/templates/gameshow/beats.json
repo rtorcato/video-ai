@@ -1,0 +1,97 @@
+{
+  "name": "homelab-nut",
+  "url": "docs.torcato.dev/homelab-nut",
+  "beats": [
+    {
+      "id": "b1",
+      "type": "title",
+      "start": 0,
+      "end": 5,
+      "kicker": "Open-source tool · Quiz night",
+      "lead": "How well do you know",
+      "chip": "4 questions · 40 seconds",
+      "hint": "Press any key to play"
+    },
+    {
+      "id": "b2",
+      "type": "qnum",
+      "start": 5,
+      "end": 9,
+      "n": 3,
+      "of": 4,
+      "kicker": "homelab-nut · The quiz",
+      "topic": "Power & shutdown",
+      "points": "+1,000",
+      "vo": "Easy one. Unless you’ve ever lost a NAS to a brownout."
+    },
+    {
+      "id": "b3",
+      "type": "question",
+      "start": 9,
+      "end": 15,
+      "n": 3,
+      "kicker": "Power & shutdown · 1,000 pts",
+      "clock": "0:10",
+      "text": "The power cuts out. Which box shuts down *last*?",
+      "options": [
+        "the desktop",
+        "the NAS",
+        "the gateway",
+        "the toaster"
+      ]
+    },
+    {
+      "id": "b4",
+      "type": "countdown",
+      "start": 15,
+      "end": 20,
+      "n": 3,
+      "kicker": "Lock it in",
+      "from": 5,
+      "title": "Final answer*?*",
+      "pick": "C",
+      "pickAt": 1.5,
+      "options": [
+        "the desktop",
+        "the NAS",
+        "the gateway",
+        "the toaster"
+      ],
+      "vo": "Tick. Tock. The toaster is not a trick option. Or is it."
+    },
+    {
+      "id": "b5",
+      "type": "reveal",
+      "start": 20,
+      "end": 26,
+      "n": 3,
+      "kicker": "The answer",
+      "text": "Which box shuts down last?",
+      "answer": "C",
+      "stamp": "Correct",
+      "options": [
+        "the desktop",
+        "the NAS",
+        "the gateway",
+        "the toaster"
+      ],
+      "vo": "The UPS server waits for everyone else to leave. Very polite."
+    },
+    {
+      "id": "b6",
+      "type": "score",
+      "start": 26,
+      "end": 32,
+      "kicker": "Final score",
+      "right": "4 of 4 correct",
+      "score": 4000,
+      "title": "You know",
+      "prize": "Star it on GitHub",
+      "cmds": [
+        "gh repo star rtorcato/homelab-nut",
+        "docs.torcato.dev/homelab-nut"
+      ],
+      "vo": "Thanks for playing. Your homelab thanks you too."
+    }
+  ]
+}

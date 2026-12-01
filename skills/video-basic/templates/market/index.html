@@ -15,7 +15,7 @@
   Original by rule: a generic newsroom look only. No real network names, logos, show names or broadcast
   packages. Every ticker, price and host is fictional. Keep "Sample data · not financial advice".
 
-  Edit the BEATS block (content and data) and BRAND block (paste your brand.json).
+  Edit beats.json (content and data) and the BRAND block (paste your brand.json).
   Theme: ?theme=light, or change THEME.
   Render: python3 render.py video index.html out.mp4   (see references/style.md#styles)
 -->
@@ -78,6 +78,7 @@ h2 .up,h2 .down{font-style:normal}
 <body>
 <div id="stage"></div>
 <div class="tape"><div class="run" id="run"></div><div class="lab">MARKETS</div></div>
+<script src="beats.js"></script>
 <script>
 /* ============ 1. CONTENT: edit these ============ */
 const THEME = new URLSearchParams(location.search).get("theme") || "dark";   // "dark" | "light"
@@ -86,34 +87,10 @@ const BRAND = {};   // paste brand.json here; see references/style.md#brand
 // Market's own finance sample (not the shared homelab-nut beats). Every name and number is fictional.
 // Text marks: *word* = gold accent, [+word] = up colour, [-word] = down colour.
 // Chart paths, chips and changes are computed from these arrays; edit the data, not the drawing.
-const BEATS = {
-  show: "Weeknight markets show",
-  clock: "4:00 PM ET",
-  // [name, role]: CAM 1, CAM 2, CAM 3
-  hosts: [["Maya Chen", "Anchor"], ["Dev Patel", "Markets desk"], ["Sam Ortiz", "Guest · strategist"]],
-  // the ticker: [symbol, price, % change, up]
-  tape: [["TDEV 100", "18,412.6", 1.24, true], ["HNUT", "42.18", 3.10, true], ["ORBT", "118.04", 0.62, true],
-    ["LEDG", "27.55", 1.84, false], ["PRMT", "9.31", 5.02, true], ["GSHW", "64.70", 0.45, false],
-    ["WALK", "203.12", 0.18, true], ["USD/EUR", "0.9412", 0.07, false], ["10Y", "4.12%", 0.03, true], ["GOLD", "2,384", 0.41, true]],
-  beats: [
-    { type: "title", start: 0, end: 6, title: "The *Close*", sub: "What moved today, in five minutes.",
-      series: [18140,18138,18130.9,18113.3,18128.4,18125.6,18127.3,18127,18127.1,18119.6,18109.7,18119.7,18106.9,18103.7,18109,18123.8,18121,18106.3,18097,18108.5,18114.3,18118.7,18120.1,18111.8,18106.5,18120.9,18103.8,18094.2,18099.8,18111.1,18094.4,18092.6,18110.9,18114.7,18101.6,18109,18130.5,18126.5,18145.7,18129.7,18141.7,18157.4,18178.8,18173.7,18163.9,18179.4,18200.9,18213.9,18237.6,18253.3,18254.4,18248.4,18256.9,18241.8,18263.9,18281.2,18279.3,18298.4,18282.6,18293.4,18315.7,18322,18333.5,18338.2,18356.8,18358.6,18380.2,18404.7,18406.3,18423.3,18428.3,18422,18408.7,18395.6,18413.5,18402.7,18401.6,18408.6,18408.7,18412.6] },
-    { type: "chart", start: 6, end: 14, cam: 0, symbol: "TDEV 100", period: "intraday", prevClose: 18187.2, dp: 1, vol: "3.1B",
-      axis: ["9:30", "11:00", "12:30", "2:00", "4:00"],
-      series: [18172,18154.8,18145.6,18148.5,18150.9,18164.6,18153.6,18169.2,18185.3,18195,18198.4,18196.1,18208.6,18214.7,18216.6,18212.7,18215.6,18210.4,18226.4,18230.7,18245.3,18237,18229.2,18245.5,18253.7,18250,18262.4,18261,18275.2,18277.5,18280.7,18275.6,18266.6,18278.6,18292.9,18288.9,18299.9,18298.4,18312.6,18314,18302.4,18291.5,18281.1,18286.4,18283.9,18296.8,18295,18303,18321.5,18325.2,18336.8,18330.9,18339.6,18343.5,18339.9,18337,18341.1,18349,18352.1,18350.5,18354.6,18359.3,18352.3,18360.7,18374.7,18379.2,18385.6,18381.7,18394.6,18395.6,18388.5,18395.5,18397,18392.8,18398.1,18415.8,18417.6,18412.6] },
-    { type: "bars", start: 14, end: 22, kicker: "Sector scorecard", meta: "Close · Nov 26", title: "Tech [+led], retail [-lagged].",
-      sectors: [["Tech", 2.4], ["Energy", 1.6], ["Health", 0.8], ["Finance", 0.3], ["Utilities", -0.6], ["Retail", -1.4]],
-      symbol: "HNUT", period: "10 days",
-      // [open, close, high, low], oldest first; the change is the last close against the one before it
-      candles: [[40.2,40.95,41.37,39.84],[40.95,40.87,41.09,40.75],[40.87,40.89,41.35,40.52],[40.89,41.26,41.47,40.63],[41.26,41.46,41.83,41.25],
-        [41.46,42.14,42.53,41.45],[42.14,42.82,43.06,41.83],[42.82,42.41,43.24,41.92],[42.41,40.91,42.6,40.7],[40.91,42.18,42.35,40.8]] },
-    // speakers: [seconds into the beat, camera index]; the gold border and ON AIR move between cameras
-    { type: "panel", start: 22, end: 30, kicker: "The panel", speakers: [[0, 1], [3, 2], [5.6, 0]],
-      question: "Is the rally in small caps real, or one good week?", change: 2.1, changeLabel: "wk" },
-    { type: "outro", start: 30, end: 36, cam: 0, kicker: "Tomorrow", title: "What to *watch*.",
-      watch: [["8:30 AM", "Jobs report", "Payrolls, unemployment rate"], ["10:00 AM", "Consumer sentiment", "Final read for November"],
-        ["4:05 PM", "HNUT earnings", "Q3, call at 5:00 PM ET"]],
-      cta: "Subscribe for tomorrow's close", note: "Sample data · not financial advice" } ] };
+// beats.json fields: hosts = [name, role] for CAM 1, CAM 2, CAM 3; tape = the ticker, [symbol, price, % change, up];
+// a chart's candles = [open, close, high, low], oldest first; a panel's speakers = [seconds into the beat, camera index]
+// (the gold border and ON AIR move between cameras).
+const BEATS = window.BEATS;   // the script lives in beats.json; render.py checks it and writes beats.js
 
 /* ============ 2. BRAND: brand.json overrides the board tokens ============ */
 const STYLE = "market";

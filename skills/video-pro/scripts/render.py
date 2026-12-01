@@ -2,19 +2,18 @@
 
   python3 render.py [--size WxH] [--fps N] stills <layer> <t> [<t> ...]   -> stills/<layer>_<t>.png
   python3 render.py [--size WxH] [--fps N] all                            -> every clip the timeline needs, into ../media/
+  python3 render.py validate                                             -> check beats.json (every command does this first)
 
 Layers: preview (everything composited), cam (A-roll placeholder), gfx (graphics), cap (caption pills).
 Transparent layers are written as PNG sequences (Resolve ignores alpha in ffmpeg-made ProRes 4444).
 """
-import json, os, subprocess, sys
+import os, subprocess, sys
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+
+import beats
 
 HERE = Path(__file__).resolve().parent
-CFG = json.loads((HERE / "beats.json").read_text())
 STAGE_W, STAGE_H = 1920, 1080  # the pages are laid out on this stage
-FPS = CFG["fps"]
-W, H = CFG.get("width", STAGE_W), CFG.get("height", STAGE_H)
 
 
 def parse_opts(argv):
@@ -43,7 +42,21 @@ def parse_opts(argv):
         if min(W, H, FPS) < 1 or W % 2 or H % 2:
             raise SystemExit("--size must be positive even numbers (H.264 yuv420p) and --fps >= 1")
     return rest
+
+
 MEDIA = HERE.parent / "media"
+
+
+def load_cfg():
+    try:
+        return beats.load_pro(HERE / "beats.json")
+    except beats.BeatsError as e:
+        raise SystemExit(str(e)) from None
+
+
+CFG = load_cfg()
+FPS = CFG["fps"]
+W, H = CFG.get("width", STAGE_W), CFG.get("height", STAGE_H)
 
 
 def slug(b):
@@ -52,7 +65,7 @@ def slug(b):
 
 def write_cfg():
     CFG["fps"], CFG["width"], CFG["height"] = FPS, W, H
-    (HERE / "beats.js").write_text("window.CFG=" + json.dumps(CFG) + ";\n")
+    beats.write_js(CFG, HERE)
 
 
 def render_mp4(pg, layer, start, end, out, audio=False):
@@ -87,11 +100,16 @@ def render_pngseq(pg, layer, start, end, folder):
 
 def main():
     args = parse_opts(sys.argv[1:])
+    if args and args[0] == "validate":
+        print(f"ok {HERE / 'beats.json'} ({len(CFG['beats'])} beats, {beats.duration(CFG):g}s)")
+        return
     if not args or args[0] not in ("stills", "all"):
         raise SystemExit(__doc__)
     write_cfg()
     mode = args[0]
     scale = min(W / STAGE_W, H / STAGE_H)
+    from playwright.sync_api import sync_playwright
+
     with sync_playwright() as p:
         chrome = os.environ.get("CHROME", "/usr/bin/google-chrome")
         opts = {"executable_path": chrome} if os.path.exists(chrome) else ({"channel": "chrome"} if sys.platform == "darwin" else {})
@@ -107,7 +125,7 @@ def main():
                 pg.evaluate(f"render({t})")
                 pg.screenshot(path=str(HERE / "stills" / f"{layer}_{t}.png"), omit_background=True)
         elif mode == "all":
-            total = CFG["beats"][-1]["end"]
+            total = beats.duration(CFG)
             for sub in ("camera", "graphics", "captions", "preview"):
                 (MEDIA / sub).mkdir(parents=True, exist_ok=True)
             render_mp4(pg, "cam", 0, total, str(MEDIA / "camera" / "a-roll-placeholder.mp4"), audio=True)

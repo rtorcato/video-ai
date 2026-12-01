@@ -4,7 +4,7 @@
   Everything in JetBrains Mono: tabs, TUI boxes, one mint accent; captions are a full-width status bar.
   Motion: typing with a stepped cursor; beats change by switching tabs (hard cuts, no easing).
 
-  Edit the BEATS block (content) and BRAND block (paste your brand.json). Theme: ?theme=light, or change THEME.
+  Edit beats.json (content) and the BRAND block (paste your brand.json). Theme: ?theme=light, or change THEME.
   Render: python3 render.py video index.html out.mp4   (see references/style.md#styles)
 -->
 <html><head><meta charset="utf-8">
@@ -45,6 +45,7 @@ body.light{--bg:#EEF1EC;--panel:#FFFFFF;--line:#B9C4BA;--ink:#0C1410;--muted:#4A
 </style></head>
 <body>
 <div id="stage"></div>
+<script src="beats.js"></script>
 <script>
 /* ============ 1. CONTENT: edit these ============ */
 const THEME = new URLSearchParams(location.search).get("theme") || "dark";   // "dark" | "light"
@@ -52,36 +53,7 @@ const BRAND = {};   // paste brand.json here; see references/style.md#brand
 
 // The shared sample beats: Ledger and Prompt both render this same content.
 // Wrap a word in *stars* to mark the emphasis word (Ledger and Prompt show it plain).
-const BEATS = {
-  name: "homelab-nut",
-  tagline: "Graceful UPS shutdown for every machine in your homelab.",
-  url: "docs.torcato.dev/homelab-nut",
-  meta: "Network UPS Tools · CLI",
-  beats: [
-    { type: "title", start: 0, end: 5, kicker: "Open-source tool", cmd: "homelab-nut", flags: ["init", "plan", "apply"] },
-    { type: "card", start: 5, end: 12, kicker: "Step one", title: "Describe your *fleet*.",
-      sub: "init asks which box has the UPS and what must power off cleanly.", cmd: "nut init",
-      cardTitle: "Fleet", cardMeta: "3 hosts", cols: ["Host", "Role", "Shutdown"],
-      rows: [
-        { name: "desktop", role: "client", detail: "at 30% battery", tag: "first" },
-        { name: "nas", role: "client", detail: "at 25% battery", tag: "second" },
-        { name: "gateway", role: "UPS server", detail: "last, after clients", tag: "last", accent: true } ] },
-    { type: "terminal", start: 12, end: 20, kicker: "Step two", title: "Plan, then *apply*.",
-      label: "zsh — homelab-nut", meta: "3 hosts",
-      lines: [
-        { cmd: "nut plan" },
-        { out: "~ desktop upsmon.conf, shutdown@30%" },
-        { out: "~ nas upsmon.conf, shutdown@25%" },
-        { out: "+ gateway upsd, ups.conf, watch daemon" },
-        { hi: "3 hosts, 7 changes." },
-        { cmd: "nut apply" },
-        { ok: "desktop configured" },
-        { ok: "nas configured" },
-        { ok: "gateway configured" } ] },
-    { type: "caption", start: 20, end: 24, kicker: "The pitch", text: "Two *commands*.", hint: "init · apply" },
-    { type: "outro", start: 24, end: 30, kicker: "Get it", title: "Star it on *GitHub*.",
-      cmds: ["gh repo star rtorcato/homelab-nut", "open docs.torcato.dev/homelab-nut"],
-      links: [["Repo", "rtorcato/homelab-nut"], ["Docs", "docs.torcato.dev"], ["License", "MIT · open source"]] } ] };
+const BEATS = window.BEATS;   // the script lives in beats.json; render.py checks it and writes beats.js
 
 /* ============ 2. BRAND: brand.json overrides the board tokens ============ */
 const STYLE = "prompt";

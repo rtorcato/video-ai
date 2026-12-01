@@ -6,7 +6,7 @@
   Motion: the screen slides 0.3s, then the row highlight draws, the tap ring pulses once and the toggle flips.
   Captions crossfade in 0.2s.
 
-  Edit the BEATS block (content and phone screens) and BRAND block (paste your brand.json).
+  Edit beats.json (content and phone screens) and the BRAND block (paste your brand.json).
   Theme: ?theme=light, or change THEME. Render: python3 render.py video index.html out.mp4
 -->
 <html><head><meta charset="utf-8">
@@ -81,6 +81,7 @@ h2{font:800 88px/1.02 var(--sans);letter-spacing:-.03em}
  <symbol id="bell" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 1 6 6v5l2 3H4l2-3V9a6 6 0 0 1 6-6z" fill="currentColor"/><circle cx="12" cy="20" r="2" fill="currentColor"/></symbol>
 </svg>
 <div id="stage"></div>
+<script src="beats.js"></script>
 <script>
 /* ============ 1. CONTENT: edit these ============ */
 const THEME = new URLSearchParams(location.search).get("theme") || "dark";   // "dark" | "light"
@@ -103,30 +104,7 @@ const SCREENS = {
       { label: "Always", end: "check", id: "always" } ] ] },
 };
 
-const BEATS = {
-  steps: 3,
-  beats: [
-    { type: "title", start: 0, end: 5, kicker: "How-to", meta: "3 steps · 2 min",
-      title: "Lock down your iPhone before it's stolen.",
-      sub: "Turn on Stolen Device Protection and set the security delay to Always.", screen: "home" },
-    { type: "card", start: 5, end: 11, kicker: "Checklist", meta: "before you start", title: "What you'll switch on.",
-      items: [
-        { text: "Find My iPhone", note: "so you can locate or erase it", done: true },
-        { text: "A 6-digit passcode or longer", note: "not 1234, not your birthday", done: true },
-        { text: "Stolen Device Protection", note: "Face ID required for key changes" },
-        { text: "Security Delay: Always", note: "one-hour wait, even at home" } ] },
-    { type: "step", start: 11, end: 16, n: 1, title: "Tap Face ID & Passcode.", sub: "Enter your passcode when it asks.",
-      caption: "It's in the first group, below General.", screen: "home", tap: "faceid" },
-    { type: "step", start: 16, end: 21, n: 2, title: "Turn on Stolen Device Protection.", sub: "Face ID now guards key changes.",
-      caption: "Tap the switch at the top.", screen: "sdp", tap: "sdp", flip: true },
-    { type: "step", start: 21, end: 26, n: 3, title: "Set the delay to Always.", sub: "Under Require Security Delay.",
-      caption: "Always means even at home.", screen: "sdp", tap: "always" },
-    { type: "terminal", start: 26, end: 32, kicker: "The path", meta: "where it lives", title: "Three taps from Settings.",
-      path: ["Settings", "Face ID & Passcode", "*Stolen Device Protection*", "Require Security Delay → Always"] },
-    { type: "caption", start: 32, end: 36, n: 2, text: "Turn it on, then set the delay to Always." },
-    { type: "outro", start: 36, end: 42, kicker: "Done", meta: "3 of 3", title: "You're protected.",
-      sub: "A thief with your passcode now needs your face, and an hour's wait, to change your account or turn off Find My.",
-      next: "Next: check your iCloud backup.", screen: "sdp" } ] };
+const BEATS = window.BEATS;   // the script lives in beats.json; render.py checks it and writes beats.js
 
 /* ============ 2. BRAND: brand.json overrides the board tokens ============ */
 const STYLE = "walkthrough";
