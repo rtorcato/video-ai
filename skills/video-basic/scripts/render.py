@@ -3,6 +3,8 @@
   python3 render.py [--size WxH] [--fps N] stills <page.html> <t> [<t> ...]       -> stills/still_<t>.jpg next to the page
   python3 render.py [--size WxH] [--fps N] video  <page.html> <out.mp4> [seconds] -> H.264 MP4 (default 1920x1080 @ 30)
   python3 render.py validate <beats.json> [...]                                     -> check beats.json files, change nothing
+  python3 render.py compose <page.html> <render.mp4> <take.mp4> <out.mp4> [--offset S] [--box SEL]
+                                                       -> the recorded take in the page's camera box, with its audio
 
 Video options: --jobs N films N segments at once (default: half the CPUs, at most 4). An interrupted
 render resumes where it stopped; --fresh starts over. --offline (any mode) fails the render if the page
@@ -14,6 +16,9 @@ A size that is not 16:9 keeps the stage scale and pads the rest; vertical layout
 The page must expose a deterministic window.render(t) (t in seconds). If a beats.json sits next to
 the page, it is checked first (see beats.py) and written to beats.js, which the page loads. The
 duration comes from the command line, else the last beat's end, else window.DURATION in the page.
+
+compose finds the camera box (`.cam`, or --box SEL) in every frame of the page and lays the take into
+it with the box's rounded corners, following the box as it moves; see compose.py.
 
 Needs: pip install playwright && playwright install chromium   (or set CHROME=/path/to/chrome), ffmpeg.
 """
@@ -97,6 +102,10 @@ def main():
     if len(sys.argv) >= 3 and sys.argv[1] == "validate":
         sys.exit(beats.main(sys.argv[2:]))
     args = parse_opts(sys.argv[1:])
+    if args and args[0] == "compose":
+        import compose
+        compose.main(args[1:], "--offline" in FLAGS)
+        return
     if len(args) < 3 or args[0] not in ("stills", "video"):
         raise SystemExit(__doc__)
     mode, page_path = args[0], Path(args[1]).resolve()

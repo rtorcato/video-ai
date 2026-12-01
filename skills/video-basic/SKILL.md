@@ -48,7 +48,7 @@ Give each section its own background and blur-dissolve between scenes. Keep capt
 
 ## 3. Build the page
 
-Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `scripts/` folder's contents (`render.py`, `parallel.py`, `beats.py`, `beats.schema.json` and `fonts/`), and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
+Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `scripts/` folder's contents (`render.py`, `parallel.py`, `compose.py`, `beats.py`, `beats.schema.json` and `fonts/`), and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
 
 ## 4. Check, then render once
 
@@ -57,8 +57,18 @@ Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `s
 3. Fix overlaps, clipping and low contrast. Then render once: `python3 render.py video index.html out.mp4`. It films 5-second segments in parallel (`--jobs N`, default half the CPUs up to 4), so a 45s video takes well under a minute. If a render stops part-way, run the same command again and it films only the missing segments (`--fresh` starts over). Add `--offline` to fail the render if the page reaches for the network.
 4. Sample a few frames from the MP4 (`select='eq(n\,N)+…',tile=3x3`) to confirm the transitions.
 
-## 5. Deliver
+## 5. Put the talking head in
+
+Once the presenter has recorded their take, drop it into the camera box:
+
+```bash
+python3 render.py compose index.html out.mp4 take.mp4 final.mp4 --offset 8.55
+```
+
+`compose` opens the page at the render's size, finds the camera box (the first visible `.cam`; pass `--box SELECTOR` for another) on every frame, and lays the take into it: scaled to cover the box, with the box's rounded corners, following it as it slides in or out. Where no box is on screen the take is hidden but its audio keeps playing, and the take's audio becomes the video's audio. `--offset S` is the time in the render where the take starts (use the first camera beat's `start`); a negative offset skips that many seconds into the take instead. The take covers everything inside the box, including its label and any lower third. A box faded below half opacity counts as hidden, so the take cuts rather than fades at a crossfade. `compose` fills one box: in `market`, whose three windows all use `.cam`, give the one to fill its own class and pass that with `--box`.
+
+## 6. Deliver
 
 - Hand over the MP4 plus `index.html`, `beats.json` and the scripts so the video can be edited and re-rendered.
 - Say what's real (taken from the repo) and what's a placeholder.
-- The video is silent. The talking-head recording supplies the audio once it's composited in, or add narration with the **video-voice** skill (retime first, then render, then mux). For a layered, editable timeline with the camera in its own track, use **video-pro**.
+- The video is silent. The talking-head take supplies the audio once `render.py compose` puts it in (step 5), or add narration with the **video-voice** skill (retime first, then render, then mux). For a layered, editable timeline with the camera in its own track, use **video-pro**.
