@@ -127,6 +127,8 @@ def main():
             out = HERE / "stills" / "sheet.jpg"
             if "-o" in args:
                 i = args.index("-o")
+                if i + 1 >= len(args):
+                    raise SystemExit("-o needs a file path")
                 out, args = Path(args[i + 1]).resolve(), args[:i] + args[i + 2:]
             times = [float(t) for t in args] or [round((bt["start"] + bt["end"]) / 2, 2) for bt in CFG["beats"]]
             pg.evaluate("window.LAYER='preview'")
