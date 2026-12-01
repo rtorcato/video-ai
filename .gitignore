@@ -14,3 +14,5 @@ __pycache__/
 .DS_Store
 .claude/settings.local.json
 node_modules/
+examples/capture-demo/out/
+examples/capture-demo/card.mp4

@@ -23,6 +23,7 @@ Everything renders from HTML with headless Chrome and ffmpeg. No Remotion licens
 |---|---|---|
 | [`video-basic`](skills/video-basic/SKILL.md) | One finished MP4 from a single HTML page | The HTML, then re-render |
 | [`video-pro`](skills/video-pro/SKILL.md) | A layered **DaVinci Resolve** timeline (FCPXML): camera, graphics and caption tracks, a marker with the line to say on every beat, and Fusion title templates for editable text | DaVinci Resolve (free) or Final Cut |
+| [`video-capture`](skills/video-capture/SKILL.md) | Film the real web UI (Playwright) and real terminal output as clips and frame sequences a card can show | Nothing extra (Playwright, ffmpeg) |
 | [`video-voice`](skills/video-voice/SKILL.md) | Narration for either skill: local voice (or your own take), beats retimed to the spoken words, ducked music, about -14 LUFS | Nothing extra (ffmpeg) |
 
 Already on Remotion? An optional script exports a finished page as a Remotion project; see [`docs/REMOTION.md`](docs/REMOTION.md). The skills themselves never need Remotion.
