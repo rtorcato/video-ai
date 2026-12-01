@@ -13,6 +13,8 @@ Work in a scratch folder, not in the repo tree: copy the contents of `skills/vid
 
 ```bash
 python3 render.py stills index.html 4.0 12.5 20.0   # PNG stills at those seconds
+python3 render.py sheet index.html                  # contact sheet of 8 frames -> stills/sheet.jpg
+python3 render.py check index.html                  # JSON pass/fail (overflow, off-canvas, overlap, contrast, determinism)
 python3 render.py --offline video index.html out.mp4   # full render in parallel segments; resumes if interrupted
 ```
 
@@ -33,5 +35,5 @@ Look at the stills before the full render. `video-pro` additionally needs DaVinc
 
 - `python3 -m py_compile` on every changed `.py`; `bash -n` on every changed `.sh`
 - `pnpm install && pnpm check` (Biome; skips `.claude/`, HTML templates and `beats.json`)
-- Re-render a still for any template or render-path change
+- Re-render a still for any template or render-path change, and run `python scripts/ci_render_check.py` (needs playwright + Chrome). The two `check.py` copies (video-basic, video-pro) must stay byte-identical
 - Branch from `main`, one issue per branch and PR. Squash merges only; the PR title is the commit subject.
