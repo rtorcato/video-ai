@@ -5,7 +5,8 @@ Add data-check-ignore to an element that breaks a rule on purpose (a watermark, 
 A page exposes a deterministic window.render(t). `sheet` tiles sampled frames into one image to look at.
 `check` renders the same frames and reports, per frame: text overflowing its box, content outside the
 canvas, overlapping cards, text contrast below WCAG AA, and non-determinism (the same t rendered twice must
-hash the same). The report is JSON on stdout; the exit status is non-zero when anything failed.
+hash the same). On the vertical 1080x1920 stage it also flags text in the Shorts/Reels/TikTok UI zones
+(safe-zone): the top 220px, the bottom 420px, and the right-hand button rail (x > 940, y 880-1500). The report is JSON on stdout; the exit status is non-zero when anything failed.
 
 The two copies (video-basic and video-pro) must stay byte-identical; CI compares them.
 """
@@ -69,6 +70,8 @@ async ([W, H, VISIBLE, bgUrl]) => {
     if (hasText) {
       if (r.left < -2 || r.top < -2 || r.right > W + 2 || r.bottom > H + 2)
         add('outside-canvas', el, `box ${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)} on a ${W}x${H} canvas`);
+      else if (W === 1080 && H === 1920 && (r.top < 218 || r.bottom > 1502 || (r.right > 942 && r.bottom > 882 && r.top < 1500)))
+        add('safe-zone', el, `box ${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)} reaches the platform UI (top 220, bottom 420, right rail x>940 from y 880)`);
     }
     if (hasText && cs.display !== 'inline') {
       const dw = el.scrollWidth - el.clientWidth, dh = el.scrollHeight - el.clientHeight;

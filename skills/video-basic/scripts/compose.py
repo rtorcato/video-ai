@@ -71,11 +71,12 @@ def even(x):
     return max(2, int(round(x / 2)) * 2)
 
 
-def box_track(page_path, w, h, fps, n, sel, offline, stage=(1920, 1080)):
+def box_track(page_path, w, h, fps, n, sel, offline):
     """Per-frame (x, y, w, h, r) of the camera box in output pixels, or None where none is visible."""
     from playwright.sync_api import sync_playwright
-    from parallel import launch, open_page
+    from parallel import launch, open_page, stage_for
 
+    stage = stage_for(page_path, w, h)
     scale = min(w / stage[0], h / stage[1])
     with sync_playwright() as p:
         b = launch(p)
