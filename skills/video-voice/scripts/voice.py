@@ -294,7 +294,7 @@ def build_voice_track(clips, total, out):
 def build_graph(total, music_idx, music_gain):
     """Input 1 is the voice track (video is 0); music, if any, is `music_idx`.
     Returns (graph, label of the finished pre-loudness mix)."""
-    parts = [f"[1:a]aresample=48000[voice]"]
+    parts = ["[1:a]aresample=48000,acompressor=threshold=0.1:ratio=3:attack=5:release=120:makeup=2[voice]"]  # tame peaks so loudnorm can reach the target
     if music_idx is None:
         return ";".join(parts), "voice"
     parts += [

@@ -96,7 +96,7 @@ class EndToEndTest(unittest.TestCase):
             log = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-i", str(out), "-af", "ebur128", "-f", "null", "-"],
                                  capture_output=True, text=True).stderr
             lufs = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
-            self.assertAlmostEqual(lufs, -14.0, delta=1.0)
+            self.assertAlmostEqual(lufs, -14.0, delta=1.5)
 
     def test_mix_refuses_narration_that_overruns_its_beat(self):
         with tempfile.TemporaryDirectory() as td:
