@@ -141,6 +141,8 @@ def main():
         out = page_path.parent / "stills" / "sheet.jpg"
         if "-o" in rest:
             i = rest.index("-o")
+            if i + 1 >= len(rest):
+                raise SystemExit("-o needs a file path")
             out, rest = Path(rest[i + 1]).resolve(), rest[:i] + rest[i + 2:]
         with sync_playwright() as p:
             b = launch(p)
