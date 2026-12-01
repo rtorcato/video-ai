@@ -105,9 +105,10 @@ def publish_md(data, min_len=MIN_CHAPTER):
     chs = chapters(data, min_len)
     out = ["# Publish kit", "", "## Title options", ""]
     out += [f"{i}. {t}" for i, t in enumerate(title_options(data), 1)]
-    out += ["", "## Description", "", "Paste everything in the block into the video description.", "", "```text"]
-    out += [p + "\n" for p in description(data)]
-    out += ["Chapters"] + [f"{stamp(s)} {label}" for s, label in chs] + ["```", ""]
+    body = [p + "\n" for p in description(data)] + ["Chapters"] + [f"{stamp(s)} {label}" for s, label in chs]
+    fence = "`" * max([3] + [len(r) + 1 for r in re.findall(r"`{3,}", "\n".join(body))])  # outlasts any ``` in beat text
+    out += ["", "## Description", "", "Paste everything in the block into the video description.", "", fence + "text"]
+    out += body + [fence, ""]
     if len(chs) < 3:
         out += [f"YouTube shows chapters only with 3 or more; this video has {len(chs)}. "
                 "Shorten --min-chapter or drop the list.", ""]
@@ -188,6 +189,13 @@ def _take_min_chapter(args):
     return rest, val
 
 
+def _num(v, what):
+    try:
+        return float(v)
+    except ValueError:
+        raise SystemExit(f"{what} must be a number of seconds, not {v!r}") from None
+
+
 def _load(path):
     try:
         return beats.load(path)
@@ -211,16 +219,18 @@ def main(args, prepare, offline=False):
         print("wrote", out)
         return
 
+    if not src.is_file():
+        raise SystemExit(f"no such page: {src}")
     data = prepare(src)
     if mode == "thumb":
-        t = float(args[2]) if len(args) > 2 else pick_time(data)
+        t = _num(args[2], "t") if len(args) > 2 else pick_time(data)
         out = Path(args[3]) if len(args) > 3 else src.parent / "thumb.jpg"
         print("wrote", thumb(src, t, out.resolve(), offline), f"(t={t:g}s)")
     elif mode == "loop":
         if len(args) < 3:
             raise SystemExit(__doc__)
-        start = float(args[3]) if len(args) > 3 else (pick_time(data, 0) if data else 0.0)
-        secs = float(args[4]) if len(args) > 4 else LOOP_SECONDS
+        start = _num(args[3], "start") if len(args) > 3 else (pick_time(data, 0) if data else 0.0)
+        secs = _num(args[4], "seconds") if len(args) > 4 else LOOP_SECONDS
         print("wrote", loop(src, Path(args[2]).resolve(), start, secs, offline))
     else:  # kit
         if not data:
