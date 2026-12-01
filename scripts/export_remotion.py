@@ -25,7 +25,7 @@ import beats  # noqa: E402  the shared beats.json validator
 REMOTION_VERSION = "4.0.547"  # pinned: remotion and @remotion/cli must match exactly
 LAYERS = ("preview", "cam", "gfx", "cap")
 SKIP = {"media", "stills", "node_modules", "__pycache__", ".git", ".DS_Store", "render.py", "beats.py",
-        "beats.schema.json",
+        "beats.schema.json", "check.py",
         "make_fcpxml.py", "install-fusion-templates.sh"}
 SKIP_SUFFIXES = (".mp4", ".mov", ".fcpxml", ".part.mp4")
 COMP_ID = re.compile(r"[^A-Za-z0-9-]+")

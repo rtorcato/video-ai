@@ -3,6 +3,8 @@
   python3 render.py [--size WxH] [--fps N] stills <layer> <t> [<t> ...]   -> stills/<layer>_<t>.png
   python3 render.py [--size WxH] [--fps N] all                            -> every clip the timeline needs, into ../media/
   python3 render.py validate                                             -> check beats.json (every command does this first)
+  python3 render.py sheet [<t> ...] [-o out.jpg]   -> contact sheet of the preview layer (default: mid-beat of every beat)
+  python3 render.py check [<t> ...]                -> JSON pass/fail per frame of the preview layer, exit 1 on failure
 
 Layers: preview (everything composited), cam (A-roll placeholder), gfx (graphics), cap (caption pills).
 Transparent layers are written as PNG sequences (Resolve ignores alpha in ffmpeg-made ProRes 4444).
@@ -11,6 +13,9 @@ import os, subprocess, sys
 from pathlib import Path
 
 import beats
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check as checks
 
 HERE = Path(__file__).resolve().parent
 STAGE_W, STAGE_H = 1920, 1080  # the pages are laid out on this stage
@@ -103,7 +108,7 @@ def main():
     if args and args[0] == "validate":
         print(f"ok {HERE / 'beats.json'} ({len(CFG['beats'])} beats, {beats.duration(CFG):g}s)")
         return
-    if not args or args[0] not in ("stills", "all"):
+    if not args or args[0] not in ("stills", "all", "sheet", "check"):
         raise SystemExit(__doc__)
     write_cfg()
     mode = args[0]
@@ -117,7 +122,21 @@ def main():
         pg = b.new_page(viewport={"width": round(W / scale), "height": round(H / scale)}, device_scale_factor=scale)
         pg.goto((HERE / "index.html").as_uri())
         pg.wait_for_timeout(800)
-        if mode == "stills":
+        if mode in ("sheet", "check"):
+            args = args[1:]
+            out = HERE / "stills" / "sheet.jpg"
+            if "-o" in args:
+                i = args.index("-o")
+                if i + 1 >= len(args):
+                    raise SystemExit("-o needs a file path")
+                out, args = Path(args[i + 1]).resolve(), args[:i] + args[i + 2:]
+            times = [float(t) for t in args] or [round((bt["start"] + bt["end"]) / 2, 2) for bt in CFG["beats"]]
+            pg.evaluate("window.LAYER='preview'")
+            if mode == "sheet":
+                checks.sheet(pg, times, out, b)
+            else:
+                checks.check(pg, times, str(HERE / "index.html"))
+        elif mode == "stills":
             layer = args[1]
             (HERE / "stills").mkdir(exist_ok=True)
             pg.evaluate(f"window.LAYER='{layer}'")

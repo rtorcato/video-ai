@@ -2,7 +2,13 @@
 
   python3 render.py [--size WxH] [--fps N] stills <page.html> <t> [<t> ...]       -> stills/still_<t>.jpg next to the page
   python3 render.py [--size WxH] [--fps N] video  <page.html> <out.mp4> [seconds] -> H.264 MP4 (default 1920x1080 @ 30)
+  python3 render.py sheet <page.html> [<t> ...] [-o out.jpg]  -> contact sheet (default: 8 frames, stills/sheet.jpg)
+  python3 render.py check <page.html> [<t> ...]               -> JSON pass/fail per frame, exit 1 on failure
   python3 render.py validate <beats.json> [...]                                     -> check beats.json files, change nothing
+  python3 render.py compose <page.html> <render.mp4> <take.mp4> <out.mp4> [--offset S] [--box SEL]
+                                                       -> the recorded take in the page's camera box, with its audio
+  python3 render.py kit <page.html> [out_dir]   -> publish kit: thumb.jpg, PUBLISH.md, loop.gif, loop.webm
+                                                   (thumb, publish and loop make one each; see publish.py)
   python3 render.py subs [beats.json] [--max-chars N] [--out BASE]                  -> BASE.srt + BASE.vtt from the vo lines
 
 Video options: --jobs N films N segments at once (default: half the CPUs, at most 4). An interrupted
@@ -17,12 +23,17 @@ The page must expose a deterministic window.render(t) (t in seconds). If a beats
 the page, it is checked first (see beats.py) and written to beats.js, which the page loads. The
 duration comes from the command line, else the last beat's end, else window.DURATION in the page.
 
+compose finds the camera box (`.cam`, or --box SEL) in every frame of the page and lays the take into
+it with the box's rounded corners, following the box as it moves; see compose.py.
+
 Needs: pip install playwright && playwright install chromium   (or set CHROME=/path/to/chrome), ffmpeg.
 """
 import os, shutil, sys
 from pathlib import Path
 
 import beats
+import publish
+import check as checks
 from parallel import open_page, launch, render_video
 
 HERE = Path(__file__).resolve().parent
@@ -102,7 +113,13 @@ def main():
         import subs
         sys.exit(subs.main(sys.argv[2:]))
     args = parse_opts(sys.argv[1:])
-    if len(args) < 3 or args[0] not in ("stills", "video"):
+    if args and args[0] == "compose":
+        import compose
+        compose.main(args[1:], "--offline" in FLAGS)
+        return
+    if args and args[0] in publish.MODES:
+        return publish.main(args, lambda pg: (ensure_fonts(pg), load_beats(pg))[1], "--offline" in FLAGS)
+    if len(args) < 2 or args[0] not in ("stills", "video", "sheet", "check") or (args[0] in ("stills", "video") and len(args) < 3):
         raise SystemExit(__doc__)
     mode, page_path = args[0], Path(args[1]).resolve()
     scale = min(W / STAGE_W, H / STAGE_H)
@@ -131,6 +148,24 @@ def main():
             raise SystemExit("Give the duration in seconds, or set window.DURATION in the page.")
         n = render_video(page_path, out, dur, FPS, W, H, scale, JOBS, offline, "--fresh" in FLAGS, captions)
         print("ok", out, n, "frames")
+        return
+    if mode in ("sheet", "check"):
+        rest = args[2:]
+        out = page_path.parent / "stills" / "sheet.jpg"
+        if "-o" in rest:
+            i = rest.index("-o")
+            if i + 1 >= len(rest):
+                raise SystemExit("-o needs a file path")
+            out, rest = Path(rest[i + 1]).resolve(), rest[:i] + rest[i + 2:]
+        with sync_playwright() as p:
+            b = launch(p)
+            pg = open_page(b, page_path, W, H, scale, offline, beats.duration(cfg) if cfg else 0)
+            times = checks.sample_times(pg, rest)
+            if mode == "sheet":
+                checks.sheet(pg, times, out, b)
+            else:
+                checks.check(pg, times, str(page_path))
+            b.close()
         return
     with sync_playwright() as p:
         b = launch(p)

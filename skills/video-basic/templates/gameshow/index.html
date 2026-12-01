@@ -132,7 +132,7 @@ const B = {
   reveal: (b) => qtag(b) + `
     <div class="abs d" data-fit="1680,140" style="left:120px;top:195px;font-size:80px;color:var(--muted);white-space:nowrap">${em(b.text)}</div>
     ${opts(b, "", "left:120px;top:360px;width:1680px")}
-    <div class="stamp" style="visibility:hidden">${esc(b.stamp)}</div>${vo(b)}`,
+    <div class="stamp" data-check-ignore style="visibility:hidden">${esc(b.stamp)}</div>${vo(b)}`,
   score: (b) => { const digits = String(b.score).padStart(4, "0").split("");
     const flaps = digits.map((d, j) => (j && (digits.length - j) % 3 === 0 ? `<span class="comma">,</span>` : "") + `<span class="flap" data-final="${d}" data-k="${j}">${d}</span>`).join("");
     return `<div class="abs tag" style="left:120px;top:100px">${esc(b.kicker)}</div>

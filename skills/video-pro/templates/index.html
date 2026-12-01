@@ -16,7 +16,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;font
 .dark-card{position:absolute;background:#111827;border:2px solid rgba(148,163,184,.18);border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .dots{display:flex;gap:8px}.dots i{width:13px;height:13px;border-radius:50%;display:block}
 .pill{position:absolute;background:#ffd43b;color:#16161d;font-weight:850;font-size:58px;letter-spacing:-.035em;padding:6px 26px 10px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.22);white-space:nowrap}
-.tag{display:inline-block;font:900 24px "Inter Display";letter-spacing:.14em;color:#fff;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);border-radius:999px;padding:6px 20px}
+.tag{display:inline-block;font:900 24px "Inter Display";letter-spacing:.14em;color:#fff;background:rgba(20,16,80,.3);border:2px solid rgba(255,255,255,.5);border-radius:999px;padding:6px 20px}
 .h2{font-size:84px;font-weight:900;letter-spacing:-.05em;color:#fff;margin-top:12px;text-shadow:0 8px 30px rgba(10,14,40,.3);font-family:"DejaVu Sans Mono";letter-spacing:-.06em}
 .term{position:absolute;background:#0a0e16;border-radius:24px;box-shadow:0 30px 70px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.14);padding:24px 34px;font-family:"DejaVu Sans Mono",monospace;color:#e6e7ef}
 .term .ttl{position:absolute;top:20px;left:0;width:100%;text-align:center;font:600 18px "Inter Display";color:#8a97a8}
@@ -53,7 +53,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;font
 #cam .vo small{display:block;font:800 18px "Inter Display";letter-spacing:.14em;color:#a5b4fc;margin-bottom:6px}
 </style></head>
 <body>
-<div id="cam"><div class="hd"></div><div class="sh"></div><div class="lb"><span id="recdot" style="color:#ff4d4f">●</span> A-ROLL PLACEHOLDER</div><div class="tc" id="tc">00:00</div><div class="vo"><small>SAY THIS</small><span id="voline"></span></div></div>
+<div id="cam" data-check-ignore><div class="hd"></div><div class="sh"></div><div class="lb"><span id="recdot" style="color:#ff4d4f">●</span> A-ROLL PLACEHOLDER</div><div class="tc" id="tc">00:00</div><div class="vo"><small>SAY THIS</small><span id="voline"></span></div></div>
 <div id="bg"></div>
 <div id="ring"></div>
 
@@ -61,7 +61,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;font
 <div class="scene" id="b1">
   <div class="card" id="pf" style="left:960px;top:150px;width:880px;height:330px;padding:40px 44px">
     <div style="display:flex;align-items:center;gap:30px">
-      <div style="width:150px;height:150px;border-radius:50%;background:linear-gradient(140deg,#6366f1,#10b981);display:flex;align-items:center;justify-content:center;color:#fff;font:900 62px 'Inter Display';letter-spacing:-.04em;flex:none">RT</div>
+      <div style="width:150px;height:150px;border-radius:50%;background:linear-gradient(140deg,#4f46e5,#047857);display:flex;align-items:center;justify-content:center;color:#fff;font:900 62px 'Inter Display';letter-spacing:-.04em;flex:none">RT</div>
       <div><div style="font-size:66px;font-weight:900;letter-spacing:-.05em;color:#0a0e16;line-height:1">Richard Torcato</div>
         <div style="font-size:26px;font-weight:650;color:#4b5563;margin-top:12px;line-height:1.3">Full-stack developer &amp;<br>open-source tooling builder</div></div>
     </div>
@@ -115,7 +115,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;font
 
 <!-- b8 products (camera left) -->
 <div class="scene" id="b8">
-  <div id="st8" class="abs" style="left:960px;top:70px"><span class="tag">PRODUCTS</span><div style="font-size:72px;font-weight:900;letter-spacing:-.05em;color:#fff;margin-top:10px">Things I run</div></div>
+  <div id="st8" class="abs" style="left:960px;top:70px"><span class="tag">PRODUCTS</span><div style="font-size:72px;font-weight:900;letter-spacing:-.05em;color:#fff;margin-top:10px;text-shadow:0 8px 30px rgba(10,14,40,.3)">Things I run</div></div>
   <div id="prods"></div>
 </div>
 
@@ -173,7 +173,7 @@ PR.forEach((p,i)=>{const d=el("card prod",`<div class="ic">${p[0]}</div><div><h3
 const F9=[["⌨️","Claude Code","writes the change","#ede9fe"],["🤖","Review agents","two reviewers check it","#e0f2fe"],["✋","Me","read it, merge by hand","#d1fae5"]];
 F9.forEach((f,i)=>{const d=el("card flow",`<div class="ic" style="background:${f[3]}">${f[0]}</div><h3>${f[1]}</h3><p>${f[2]}</p>`,{left:(160+i*560)+"px",top:"380px"});d.id="f9"+i;$("flows").appendChild(d);
   if(i<2){const l=document.createElementNS("http://www.w3.org/2000/svg","line");const x=160+i*560+480;l.setAttribute("x1",x+12);l.setAttribute("x2",x+68);l.setAttribute("y1",530);l.setAttribute("y2",530);l.setAttribute("stroke-dasharray",56);$("flow9").appendChild(l);}});
-const stamp=el("abs",'MERGED',{left:"1395px",top:"710px",font:"900 34px 'Inter Display'",letterSpacing:".12em",color:"#047857",border:"4px solid #047857",borderRadius:"10px",padding:"4px 16px",background:"#fff"});stamp.id="stamp9";$("b9").appendChild(stamp);
+const stamp=el("abs",'MERGED',{left:"1395px",top:"710px",font:"900 34px 'Inter Display'",letterSpacing:".12em",color:"#047857",border:"4px solid #047857",borderRadius:"10px",padding:"4px 16px",background:"#fff"});stamp.id="stamp9";stamp.setAttribute("data-check-ignore","");$("b9").appendChild(stamp);
 [["📚","docs.torcato.dev","Docs for every package"],["🐙","github.com/rtorcato","Source for all 14 projects"],["📄","resume.torcato.dev","30 years of work"]].forEach((r,i)=>{
   const d=el("card node",`<div class="ic" style="background:#eef2ff">${r[0]}</div><div><h4 style="font-family:'DejaVu Sans Mono';font-size:30px;letter-spacing:-.04em">${r[1]}</h4><p style="font-family:'Inter Display'">${r[2]}</p></div>`,{left:"980px",top:(370+i*132)+"px",width:"860px"});d.id="k"+i;$("links10").appendChild(d);});
 C.captions.forEach(c=>{const d=el("pill",esc(c.text),{left:c.x+"px",top:c.y+"px"});d.id=c.id;$("caps").appendChild(d);});

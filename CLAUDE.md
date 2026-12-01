@@ -13,6 +13,8 @@ Work in a scratch folder, not in the repo tree: copy the contents of `skills/vid
 
 ```bash
 python3 render.py stills index.html 4.0 12.5 20.0   # PNG stills at those seconds
+python3 render.py sheet index.html                  # contact sheet of 8 frames -> stills/sheet.jpg
+python3 render.py check index.html                  # JSON pass/fail (overflow, off-canvas, overlap, contrast, determinism)
 python3 render.py --offline video index.html out.mp4   # full render in parallel segments; resumes if interrupted
 ```
 
@@ -20,7 +22,7 @@ Look at the stills before the full render. `video-pro` additionally needs DaVinc
 
 ## Where things live
 
-- `skills/video-basic/`: `SKILL.md`, `references/style.md` (tokens, helpers, pitfalls), `scripts/` (`render.py`, `parallel.py` for segmented parallel renders, `beats.py`, vendored `fonts/`), `templates/` (default `index.html` plus one folder per style: gameshow, ledger, market, orbit, prompt, walkthrough)
+- `skills/video-basic/`: `SKILL.md`, `references/style.md` (tokens, helpers, pitfalls), `scripts/` (`render.py`, `parallel.py` for segmented parallel renders, `publish.py` for the thumbnail/PUBLISH.md/loop kit, `beats.py`, vendored `fonts/`), `templates/` (default `index.html` plus one folder per style: gameshow, ledger, market, orbit, prompt, walkthrough)
 - `skills/video-pro/`: layered Resolve timeline, `fusion/` title templates, `scripts/`
 - `skills/video-voice/`: `voice.py` (narrate, retime, mix); keeps its own copy of `beats.py` + schema, which CI checks
 - `examples/`: finished sample projects
@@ -33,5 +35,5 @@ Look at the stills before the full render. `video-pro` additionally needs DaVinc
 
 - `python3 -m py_compile` on every changed `.py`; `bash -n` on every changed `.sh`
 - `pnpm install && pnpm check` (Biome; skips `.claude/`, HTML templates and `beats.json`)
-- Re-render a still for any template or render-path change
+- Re-render a still for any template or render-path change, and run `python scripts/ci_render_check.py` (needs playwright + Chrome). The two `check.py` copies (video-basic, video-pro) must stay byte-identical
 - Branch from `main`, one issue per branch and PR. Squash merges only; the PR title is the commit subject.

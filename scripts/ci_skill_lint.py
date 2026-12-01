@@ -9,7 +9,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 PATH_TOKEN = re.compile(r"^[\w.][\w./-]*\.\w+$")  # looks like a file path with an extension
 # Runtime paths the skill tells the user to create/run, not files in this repo.
-IGNORE_PREFIXES = ("source/", "fusion/")
+IGNORE_PREFIXES = ("source/", "fusion/", "stills/")
 errors = []
 
 

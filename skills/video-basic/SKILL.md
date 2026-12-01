@@ -48,13 +48,13 @@ Give each section its own background and blur-dissolve between scenes. Keep capt
 
 ## 3. Build the page
 
-Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `scripts/` folder's contents (`render.py`, `parallel.py`, `subs.py`, `beats.py`, `beats.schema.json` and `fonts/`), and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
+Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `scripts/` folder's contents (`render.py`, `check.py`, `parallel.py`, `compose.py`, `publish.py`, `subs.py`, `beats.py`, `beats.schema.json` and `fonts/`), and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
 
 ## 4. Check, then render once
 
-1. `python3 render.py stills index.html 4.0 12.5 20.0 …`, picking the busiest moment of each scene.
-2. Tile the stills into one contact sheet (ffmpeg `xstack` or PIL) and look at it at full size.
-3. Fix overlaps, clipping and low contrast. Then render once: `python3 render.py video index.html out.mp4`. It films 5-second segments in parallel (`--jobs N`, default half the CPUs up to 4), so a 45s video takes well under a minute. If a render stops part-way, run the same command again and it films only the missing segments (`--fresh` starts over). Add `--offline` to fail the render if the page reaches for the network.
+1. `python3 render.py check index.html` (add times to pick your own, e.g. `4.0 12.5 20.0`). It samples 8 frames, prints JSON and exits non-zero on text overflowing its box, content off the canvas, overlapping cards, text contrast below WCAG AA, or a `render(t)` that isn't deterministic. Fix what it names and re-run until it passes. Mark a deliberate break (a watermark, a ticker) with `data-check-ignore`.
+2. `python3 render.py sheet index.html [times…]` writes `stills/sheet.jpg`, a labelled contact sheet. Look at it at full size.
+3. Fix anything `check` can't see (taste, pacing). Then render once: `python3 render.py video index.html out.mp4`. It films 5-second segments in parallel (`--jobs N`, default half the CPUs up to 4), so a 45s video takes well under a minute. If a render stops part-way, run the same command again and it films only the missing segments (`--fresh` starts over). Add `--offline` to fail the render if the page reaches for the network.
 4. Sample a few frames from the MP4 (`select='eq(n\,N)+…',tile=3x3`) to confirm the transitions.
 
 ### Subtitles and captions
@@ -68,8 +68,19 @@ python3 render.py --captions video index.html out.mp4   # the same lines burned 
 
 Lines wrap at 42 characters (`--max-chars N`), two lines per cue; a longer line becomes several cues that share its beat's time. Beats with no `vo` get no cue. Ship the `.srt`/`.vtt` beside the MP4 so players and YouTube can switch them on; burn them in (`--captions`, which also works with `stills`) for feeds that autoplay muted. The burned-in bar sits bottom centre in the template's own panel colour, ink and font, so it follows the dark and light themes; a page can override `--cap-bg`, `--cap-ink`, `--cap-font`, `--cap-size` and `--cap-bottom`. Gameshow already shows each `vo` as its host line, so it doesn't need `--captions`. If you narrate with **video-voice**, write the subtitles after `retime` so they match the voice.
 
-## 5. Deliver
+## 5. Put the talking head in
+
+Once the presenter has recorded their take, drop it into the camera box:
+
+```bash
+python3 render.py compose index.html out.mp4 take.mp4 final.mp4 --offset 8.55
+```
+
+`compose` opens the page at the render's size, finds the camera box (the first visible `.cam`; pass `--box SELECTOR` for another) on every frame, and lays the take into it: scaled to cover the box, with the box's rounded corners, following it as it slides in or out. Where no box is on screen the take is hidden but its audio keeps playing, and the take's audio becomes the video's audio. `--offset S` is the time in the render where the take starts (use the first camera beat's `start`); a negative offset skips that many seconds into the take instead. The take covers everything inside the box, including its label and any lower third. A box faded below half opacity counts as hidden, so the take cuts rather than fades at a crossfade. `compose` fills one box: in `market`, whose three windows all use `.cam`, give the one to fill its own class and pass that with `--box`.
+
+## 6. Deliver
 
 - Hand over the MP4 plus `index.html`, `beats.json` and the scripts so the video can be edited and re-rendered.
+- Publish kit: `python3 render.py kit index.html publish/` writes `thumb.jpg` (1280x720), `PUBLISH.md` (title options, a description and YouTube chapters taken from the beat starts, first at 00:00) and a short `loop.gif` + `loop.webm` for a README. Mark the thumbnail beat with `"thumb": true`; `thumb`, `publish` and `loop` make one piece each (see `publish.py`). Beats under 10 s fold into the chapter before them (`--min-chapter 0` keeps every beat). Review the titles and description before posting; they're drafts.
 - Say what's real (taken from the repo) and what's a placeholder.
-- The video is silent. The talking-head recording supplies the audio once it's composited in, or add narration with the **video-voice** skill (retime first, then render, then mux). For a layered, editable timeline with the camera in its own track, use **video-pro**.
+- The video is silent. The talking-head take supplies the audio once `render.py compose` puts it in (step 5), or add narration with the **video-voice** skill (retime first, then render, then mux). For a layered, editable timeline with the camera in its own track, use **video-pro**.
