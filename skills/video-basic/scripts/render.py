@@ -5,6 +5,8 @@
   python3 render.py sheet <page.html> [<t> ...] [-o out.jpg]  -> contact sheet (default: 8 frames, stills/sheet.jpg)
   python3 render.py check <page.html> [<t> ...]               -> JSON pass/fail per frame, exit 1 on failure
   python3 render.py validate <beats.json> [...]                                     -> check beats.json files, change nothing
+  python3 render.py kit <page.html> [out_dir]   -> publish kit: thumb.jpg, PUBLISH.md, loop.gif, loop.webm
+                                                   (thumb, publish and loop make one each; see publish.py)
 
 Video options: --jobs N films N segments at once (default: half the CPUs, at most 4). An interrupted
 render resumes where it stopped; --fresh starts over. --offline (any mode) fails the render if the page
@@ -23,6 +25,7 @@ import os, shutil, sys
 from pathlib import Path
 
 import beats
+import publish
 import check as checks
 from parallel import open_page, launch, render_video
 
@@ -100,6 +103,8 @@ def main():
     if len(sys.argv) >= 3 and sys.argv[1] == "validate":
         sys.exit(beats.main(sys.argv[2:]))
     args = parse_opts(sys.argv[1:])
+    if args and args[0] in publish.MODES:
+        return publish.main(args, lambda pg: (ensure_fonts(pg), load_beats(pg))[1], "--offline" in FLAGS)
     if len(args) < 2 or args[0] not in ("stills", "video", "sheet", "check") or (args[0] in ("stills", "video") and len(args) < 3):
         raise SystemExit(__doc__)
     mode, page_path = args[0], Path(args[1]).resolve()

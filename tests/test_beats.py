@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BASIC = ROOT / "skills" / "video-basic" / "scripts"
 PRO = ROOT / "skills" / "video-pro" / "scripts"
+VOICE = ROOT / "skills" / "video-voice" / "scripts"
 sys.path.insert(0, str(BASIC))
 import beats  # noqa: E402
 
@@ -73,8 +74,9 @@ class BeatsTest(unittest.TestCase):
     def test_skill_copies_match(self):
         for name in ("beats.py", "beats.schema.json"):
             with self.subTest(file=name):
-                self.assertEqual((BASIC / name).read_bytes(), (PRO / name).read_bytes(),
-                                 f"skills/video-pro/scripts/{name} must be a copy of the video-basic one")
+                for other, label in ((PRO, "video-pro"), (VOICE, "video-voice")):
+                    self.assertEqual((BASIC / name).read_bytes(), (other / name).read_bytes(),
+                                     f"skills/{label}/scripts/{name} must be a copy of the video-basic one")
 
 
 if __name__ == "__main__":
