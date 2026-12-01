@@ -73,7 +73,8 @@ jobs:
         run: |
           t="$RUNNER_TEMP/fcpxml"
           mkdir -p "$t"
-          cp skills/video-pro/templates/beats.json skills/video-pro/scripts/make_fcpxml.py "$t/"
+          cp skills/video-pro/templates/beats.json skills/video-pro/scripts/make_fcpxml.py \
+            skills/video-pro/scripts/beats.py skills/video-pro/scripts/beats.schema.json "$t/"
           python "$t/make_fcpxml.py" --size 3840x2160 --fps 30 "$t"
           grep -q 'width="3840" height="2160"' "$t"/*.fcpxml
           grep -q 'frameDuration="100/3000s"' "$t"/*.fcpxml

@@ -13,7 +13,6 @@ from pathlib import Path
 import beats
 
 HERE = Path(__file__).resolve().parent
-PRO_KEYS = ("project", "fps", "width", "height", "window", "captions")  # beats.json keys video-pro needs
 STAGE_W, STAGE_H = 1920, 1080  # the pages are laid out on this stage
 
 
@@ -50,14 +49,9 @@ MEDIA = HERE.parent / "media"
 
 def load_cfg():
     try:
-        cfg = beats.load(HERE / "beats.json", require=PRO_KEYS)
+        return beats.load_pro(HERE / "beats.json")
     except beats.BeatsError as e:
         raise SystemExit(str(e)) from None
-    bad = [f"beats[{i}] ({b['id']}): video-pro needs 'mode' and 'name'" for i, b in enumerate(cfg["beats"])
-           if "mode" not in b or "name" not in b]
-    if bad:
-        raise SystemExit("\n".join(bad))
-    return cfg
 
 
 CFG = load_cfg()

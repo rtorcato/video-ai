@@ -18,9 +18,12 @@ from xml.sax.saxutils import escape, quoteattr
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from render import load_cfg  # noqa: E402  checks beats.json, with the keys video-pro needs
+import beats  # noqa: E402  the shared beats.json validator (beats.py + beats.schema.json next to this file)
 
-CFG = load_cfg()
+try:
+    CFG = beats.load_pro(HERE / "beats.json")
+except beats.BeatsError as e:
+    raise SystemExit(str(e)) from None
 STAGE_W, STAGE_H = CFG["width"], CFG["height"]  # beats.json window coordinates are in these pixels
 W, H, FPS = STAGE_W, STAGE_H, CFG["fps"]
 _args, _i = [], 1

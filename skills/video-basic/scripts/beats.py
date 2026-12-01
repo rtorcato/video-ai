@@ -141,6 +141,19 @@ def load(path, require=()):
     return data
 
 
+PRO_KEYS = ("project", "fps", "width", "height", "window", "captions")  # top-level keys video-pro needs
+
+
+def load_pro(path):
+    """load() plus what video-pro's renderer and FCPXML export need: PRO_KEYS, and a mode and name per beat."""
+    data = load(path, require=PRO_KEYS)
+    bad = [f"beats[{i}] ({b['id']}): video-pro needs 'mode' and 'name'" for i, b in enumerate(data["beats"])
+           if "mode" not in b or "name" not in b]
+    if bad:
+        raise BeatsError(path, bad)
+    return data
+
+
 def duration(data):
     return float(data["beats"][-1]["end"])
 
