@@ -1,0 +1,7 @@
+[
+  { "do": "type", "sel": "#t", "text": "Film the real UI" },
+  { "do": "click", "sel": "#add" },
+  { "do": "type", "sel": "#t", "text": "Ship the skill" },
+  { "do": "press", "key": "Enter" },
+  { "do": "wait", "ms": 600 }
+]

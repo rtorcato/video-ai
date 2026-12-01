@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8>
+<style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:linear-gradient(135deg,#3b6cff,#7a4dff);font:600 40px system-ui}
+.card{position:absolute;background:#fff;border-radius:28px;box-shadow:0 30px 80px #0006;overflow:hidden}
+.card b{display:block;padding:14px 24px;font-size:26px;color:#5a6785;background:#eef1f8}
+.card img{display:block;width:100%}
+#a{left:80px;top:150px;width:880px}#b{left:1000px;top:150px;width:840px}
+h1{position:absolute;left:80px;top:40px;margin:0;color:#fff;font-size:54px}
+</style>
+<h1>The real UI, the real terminal</h1>
+<div class=card id=a><b>Web UI (Playwright)</b><img id=web></div>
+<div class=card id=b><b>Terminal (real output)</b><img id=term></div>
+<script src="out/web/capture.meta.js"></script><script src="out/term/capture.meta.js"></script><script src="capture.js"></script>
+<script>
+const web = Capture.load('web', 'out/web'), term = Capture.load('term', 'out/term');
+window.DURATION = Math.max(web.meta.duration, term.meta.duration);
+window.render = t => { web.show(document.getElementById('web'), t); term.show(document.getElementById('term'), t); };
+window.render(0);
+</script>
