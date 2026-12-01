@@ -9,7 +9,7 @@ pip install -r requirements.txt && playwright install chromium   # or use instal
 brew install ffmpeg
 ```
 
-Work in a scratch folder, not in the repo tree: copy `skills/video-basic/scripts/render.py` and a template's `index.html` into it, then:
+Work in a scratch folder, not in the repo tree: copy `skills/video-basic/scripts/{render,beats}.py`, `beats.schema.json`, and a template's `index.html` and `beats.json` into it, then:
 
 ```bash
 python3 render.py stills index.html 4.0 12.5 20.0   # PNG stills at those seconds

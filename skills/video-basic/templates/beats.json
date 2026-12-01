@@ -1,0 +1,67 @@
+{
+  "name": "Personal agents",
+  "beats": [
+    {
+      "id": "b1",
+      "type": "tasks",
+      "start": 0,
+      "end": 4.65,
+      "bg": "purple",
+      "text": "You",
+      "vo": "Four jobs on your plate, and an agent is already working on every one of them.",
+      "tasks": [
+        { "title": "Research", "sub": "Top 5 AI tools report", "color": "#3b5bdb" },
+        { "title": "Inbox", "sub": "Draft 12 replies", "color": "#e64980" },
+        { "title": "Calendar", "sub": "Plan next week", "color": "#f76707" },
+        { "title": "Money", "sub": "Budget template", "color": "#f59f00" }
+      ]
+    },
+    {
+      "id": "b2",
+      "type": "tiles",
+      "start": 4.65,
+      "end": 8.55,
+      "bg": "purple",
+      "title": "*3* skills to master",
+      "vo": "There are three skills to master. Starting with skill one.",
+      "tiles": ["⏰", "🛠️", "👑"],
+      "pill": "Starting with skill one."
+    },
+    {
+      "id": "b3",
+      "type": "split",
+      "start": 8.55,
+      "end": 13.55,
+      "bg": "blue",
+      "kicker": "Skill 1 of 3",
+      "title": "Wake up to *finished work*",
+      "vo": "Skill one: wake up to finished work. Hand off the whole job, close the app, and go do other things.",
+      "bigword": "Skill one",
+      "icon": "⏰",
+      "camLabel": "Your camera here",
+      "rows": [
+        ["Hand off the job", "Give it the whole task"],
+        ["Close the app", "No need to watch it"],
+        ["Go do other things", "It keeps working"]
+      ]
+    },
+    {
+      "id": "b4",
+      "type": "launches",
+      "start": 13.55,
+      "end": 18.4,
+      "bg": "green",
+      "kicker": "The last few months",
+      "text": "Everywhere.",
+      "vo": "In the last few months, personal agents launched everywhere.",
+      "pill": "Personal agents",
+      "products": [
+        ["ATLAS", "🤖", "Atlas"],
+        ["NIMBUS", "🧠", "Nimbus"],
+        ["ORBIT", "🛰️", "Orbit"],
+        ["PULSE", "⚡", "Pulse"]
+      ],
+      "stamp": "Launched"
+    }
+  ]
+}

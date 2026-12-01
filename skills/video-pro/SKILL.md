@@ -26,7 +26,7 @@ Ask the user where to put it (or read `VIDEO_AI_OUTPUT` from the environment) an
 ## 1. Research and script
 
 - Research the project from its repo and docs (README, AGENTS.md, example configs, brand folder, mascot, DESIGN.md, `brand.json`).
-- Write `source/beats.json`: `project`, `kind` (`explainer`, `showcase`…), `fps`, `width`, `height`, `window`, `beats`, `captions`. Each beat has `id, name, mode, bg, start, end, vo`. Modes:
+- Write `source/beats.json`, the same format every video-ai template reads (`scripts/beats.schema.json`; see video-basic's SKILL.md, step 2). video-pro also needs `project`, `kind` (`explainer`, `showcase`…), `fps`, `width`, `height`, `window` and `captions`. Each beat has `id, name, mode, bg, start, end, vo`; beats start at 0 and run back to back. Modes:
   - `cam`: full-frame camera; captions only.
   - `pipL` / `pipR`: camera in the left or right rounded window, graphics on the other side.
   - `gfx`: full-screen graphics (camera hidden, voice continues).
@@ -49,7 +49,7 @@ Cut the hole with an even-odd clip path on the background div (see `templates/in
 
 ## 3. Render
 
-Copy `scripts/render.py` and `scripts/make_fcpxml.py` into `source/`.
+Copy `scripts/render.py`, `scripts/make_fcpxml.py`, `scripts/beats.py` and `scripts/beats.schema.json` into `source/`. `python3 render.py validate` checks `beats.json`; every other command runs the same check first and stops on a problem.
 
 1. `python3 render.py stills preview <t> …` at the busiest moment of every beat; tile them into a contact sheet and look at it at full size. Fix overflow, overlaps and contrast **before** the full render.
 2. `python3 render.py all` renders every clip into `../media/` (camera, graphics, captions, preview). About 6–8 minutes for 75s; run it in the background and poll.
@@ -75,7 +75,7 @@ Copy `scripts/render.py` and `scripts/make_fcpxml.py` into `source/`.
   media/graphics/b<n>-<slug>/ (PNG sequence) or b<n>-<slug>.mp4
   media/captions/c<n>/ (PNG sequence)
   media/preview/preview-flattened.mp4
-  source/  index.html beats.json beats.js render.py make_fcpxml.py assets
+  source/  index.html beats.json beats.js render.py make_fcpxml.py beats.py beats.schema.json assets
   fusion/  *.setting (copy from this skill) + install-fusion-templates.sh
 ```
 

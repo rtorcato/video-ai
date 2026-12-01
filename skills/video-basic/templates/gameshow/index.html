@@ -9,7 +9,7 @@
   Original by rule: genre only. No logo, host character, screen layout, numbered answers, music or SFX
   from any commercial trivia game. Any buzzer/tick SFX you add must be original or CC0.
 
-  Edit the BEATS block (content) and BRAND block (paste your brand.json). Theme: ?theme=light, or change THEME.
+  Edit beats.json (content) and the BRAND block (paste your brand.json). Theme: ?theme=light, or change THEME.
   Render: python3 render.py video index.html out.mp4   (see references/style.md#styles)
 -->
 <html><head><meta charset="utf-8">
@@ -63,6 +63,7 @@ body.light{--stage:#F4F5F8;--surface:#FFFFFF;--ink:#0A0A0C;--muted:#4A4A57;--yel
 </style></head>
 <body>
 <div id="stage"></div>
+<script src="beats.js"></script>
 <script>
 /* ============ 1. CONTENT: edit these ============ */
 const THEME = new URLSearchParams(location.search).get("theme") || "dark";   // "dark" | "light"
@@ -71,26 +72,7 @@ const BRAND = {};   // paste brand.json here; see references/style.md#brand
 // Gameshow has its own quiz sample. Beat types: title, qnum, question, countdown, reveal, score.
 // Wrap a word in *stars* to set it in the buzzer red. Any beat can take a `vo` host line.
 // Options are A–D in order; `answer` is the correct letter, `pick` is the one the contestant locks in.
-const BEATS = {
-  name: "homelab-nut",
-  url: "docs.torcato.dev/homelab-nut",
-  beats: [
-    { type: "title", start: 0, end: 5, kicker: "Open-source tool · Quiz night", lead: "How well do you know",
-      chip: "4 questions · 40 seconds", hint: "Press any key to play" },
-    { type: "qnum", start: 5, end: 9, n: 3, of: 4, kicker: "homelab-nut · The quiz", topic: "Power & shutdown", points: "+1,000",
-      vo: "Easy one. Unless you’ve ever lost a NAS to a brownout." },
-    { type: "question", start: 9, end: 15, n: 3, kicker: "Power & shutdown · 1,000 pts", clock: "0:10",
-      text: "The power cuts out. Which box shuts down *last*?",
-      options: ["the desktop", "the NAS", "the gateway", "the toaster"] },
-    { type: "countdown", start: 15, end: 20, n: 3, kicker: "Lock it in", from: 5, title: "Final answer*?*", pick: "C", pickAt: 1.5,
-      options: ["the desktop", "the NAS", "the gateway", "the toaster"],
-      vo: "Tick. Tock. The toaster is not a trick option. Or is it." },
-    { type: "reveal", start: 20, end: 26, n: 3, kicker: "The answer", text: "Which box shuts down last?", answer: "C", stamp: "Correct",
-      options: ["the desktop", "the NAS", "the gateway", "the toaster"],
-      vo: "The UPS server waits for everyone else to leave. Very polite." },
-    { type: "score", start: 26, end: 32, kicker: "Final score", right: "4 of 4 correct", score: 4000, title: "You know",
-      prize: "Star it on GitHub", cmds: ["gh repo star rtorcato/homelab-nut", "docs.torcato.dev/homelab-nut"],
-      vo: "Thanks for playing. Your homelab thanks you too." } ] };
+const BEATS = window.BEATS;   // the script lives in beats.json; render.py checks it and writes beats.js
 
 /* ============ 2. BRAND: brand.json overrides the board tokens ============ */
 const STYLE = "gameshow";

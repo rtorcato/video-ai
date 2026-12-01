@@ -1,6 +1,6 @@
 # Adding a new style
 
-A style is one self-contained page: `skills/video-basic/templates/<style>/index.html`. This guide walks through adding one, using [Ledger](../skills/video-basic/templates/ledger/index.html) as the worked example. Read [the style guide](../skills/video-basic/references/style.md) first; this page uses its names (`BEATS`, `BRAND`, `render(t)`, tokens).
+A style is one self-contained page: `skills/video-basic/templates/<style>/index.html`. This guide walks through adding one, using [Ledger](../skills/video-basic/templates/ledger/index.html) as the worked example. Read [the style guide](../skills/video-basic/references/style.md) first; this page uses its names (`beats.json`, `BRAND`, `render(t)`, tokens).
 
 This is for adding a look to the repo. To make one video look like a channel you like, use [Copy a style from a video you like](COPY-A-STYLE.md) instead.
 
@@ -67,9 +67,9 @@ Light accents are the usual failure: a colour that looks fine on dark often drop
 
 ## 4. Adapt the beat builders
 
-Content is data. The `BEATS` block at the top of the page holds the beats, and the `B` object builds one section per type (`title`, `card`, `terminal`, `caption`, `outro`). Edit `B` when the board needs a different layout: change the markup and the `data-in` delays, and add CSS classes next to the others.
+Content is data. The style's `beats.json` holds the beats (the page reads it as `BEATS`), and the `B` object builds one section per type (`title`, `card`, `terminal`, `caption`, `outro`). Edit `B` when the board needs a different layout: change the markup and the `data-in` delays, and add CSS classes next to the others.
 
-Keep the sample content the same as the sibling styles (the homelab-nut beats, which Ledger, Prompt and Orbit share) so the looks compare like for like. A style that needs new beat types, like Walkthrough's `step`, Gameshow's `question` and `reveal`, or Market's `chart` and `bars`, adds its own builders and its own sample.
+Keep the sample content the same as the sibling styles (the homelab-nut beats, which Ledger, Prompt and Orbit share) so the looks compare like for like. A style that needs new beat types, like Walkthrough's `step`, Gameshow's `question` and `reveal`, or Market's `chart` and `bars`, adds its own builders and its own sample `beats.json`. Every beat keeps the shared fields (`id`, `start`, `end`, optional `vo`); `python3 render.py validate beats.json` must pass, and CI runs it.
 
 Rules that keep the page renderable:
 

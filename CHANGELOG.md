@@ -15,3 +15,4 @@
 - `scripts/export_remotion.py`: optional export of a finished video-basic or video-pro page as a minimal Remotion project, documented in `docs/REMOTION.md`. The default render path still needs no Remotion.
 - `docs/COPY-A-STYLE.md`: how to turn a video style you like into a worksheet, `brand.json`, style brief and prompt, and what you can and can't copy.
 - `docs/ADD-A-STYLE.md`: how to add a new `video-basic` style (board, template copy, tokens and contrast, beat builders, registering, render and compare), using Ledger as the example.
+- One `beats.json` format for every template (the default page, the six styles and video-pro), described by `beats.schema.json` and checked by `beats.py` / `render.py validate`: the shape, plus beats that start at 0 and run back to back with unique ids. Renderers check it before filming and write `beats.js` for the page. CI validates every shipped `beats.json` and runs the unit tests.

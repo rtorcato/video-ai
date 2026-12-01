@@ -2,7 +2,7 @@
 
   python3 scripts/export_remotion.py <page-folder> <out-folder> [--duration S] [--layer L] [--force]
 
-<page-folder> holds the page's index.html and its assets (video-pro: beats.json too). The export
+<page-folder> holds the page's index.html, its beats.json and its assets. The export
 copies the page into <out-folder>/public/page/ and writes a Remotion project whose single
 <Composition> hosts the page in an <IFrame> and calls the page's own render(frame / fps).
 The page is not rewritten, so the Remotion render matches the Playwright render frame for frame.
@@ -19,9 +19,13 @@ Needs only Python 3. Node files live only in <out-folder>; this repo has no pack
 import argparse, json, math, re, shutil, sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "skills" / "video-basic" / "scripts"))
+import beats  # noqa: E402  the shared beats.json validator
+
 REMOTION_VERSION = "4.0.547"  # pinned: remotion and @remotion/cli must match exactly
 LAYERS = ("preview", "cam", "gfx", "cap")
-SKIP = {"media", "stills", "node_modules", "__pycache__", ".git", ".DS_Store", "render.py",
+SKIP = {"media", "stills", "node_modules", "__pycache__", ".git", ".DS_Store", "render.py", "beats.py",
+        "beats.schema.json",
         "make_fcpxml.py", "install-fusion-templates.sh"}
 SKIP_SUFFIXES = (".mp4", ".mov", ".fcpxml", ".part.mp4")
 COMP_ID = re.compile(r"[^A-Za-z0-9-]+")
@@ -34,12 +38,12 @@ def fail(msg):
 def read_config(page_dir, duration):
     """Return (fps, width, height, seconds, cfg) from beats.json, the page, or the command line."""
     cfg = None
-    beats = page_dir / "beats.json"
-    if beats.is_file():
+    src = page_dir / "beats.json"
+    if src.is_file():
         try:
-            cfg = json.loads(beats.read_text())
-        except json.JSONDecodeError as e:
-            fail(f"{beats} is not valid JSON: {e}")
+            cfg = beats.load(src)
+        except beats.BeatsError as e:
+            fail(str(e))
     fps = int((cfg or {}).get("fps", 30))
     width = int((cfg or {}).get("width", 1920))
     height = int((cfg or {}).get("height", 1080))
@@ -207,7 +211,7 @@ def main():
 
     fps, width, height, seconds, cfg = read_config(page_dir, a.duration)
     frames = int(round(seconds * fps))
-    layer = a.layer or ("preview" if cfg else None)
+    layer = a.layer or ("preview" if cfg and "window" in cfg else None)  # video-pro pages have layers
 
     page_dest = out / "public" / "page"
     if page_dest.is_symlink() or (out / "public").is_symlink():
@@ -215,8 +219,8 @@ def main():
     if page_dest.exists():
         shutil.rmtree(page_dest)
     copy_page(page_dir, page_dest)
-    if cfg is not None:  # video-pro pages read their beats from beats.js, as render.py writes it
-        (page_dest / "beats.js").write_text("window.CFG=" + json.dumps(cfg) + ";\n")
+    if cfg is not None:  # pages read their beats from beats.js, as render.py writes it
+        beats.write_js(cfg, page_dest)
 
     comp_id = COMP_ID.sub("-", a.id or page_dir.name).strip("-") or "Video"
     write_project(out, page_dir.name, comp_id, fps, width, height, frames, layer)

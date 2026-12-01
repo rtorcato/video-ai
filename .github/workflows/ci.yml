@@ -35,6 +35,12 @@ jobs:
       - name: Byte-compile Python
         run: git ls-files -z '*.py' | xargs -0 python -m py_compile
 
+      - name: Validate beats.json
+        run: git ls-files -z '*beats.json' ':!tests/**' | xargs -0 python skills/video-basic/scripts/render.py validate
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
       - name: Shell syntax (bash -n)
         run: git ls-files -z '*.sh' | xargs -0 -n1 bash -n
 

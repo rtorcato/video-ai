@@ -139,7 +139,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;font
 <div id="caps"></div>
 
 <script>
-const C=window.CFG, $=id=>document.getElementById(id);
+const C=window.BEATS, $=id=>document.getElementById(id);
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), P=(t,s,d)=>clamp((t-s)/d);
 const eo=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 const spr=x=>x<=0?0:x>=1?1:1-Math.exp(-6*x)*Math.cos(8.5*x), lerp=(a,b,x)=>a+(b-a)*x;

@@ -11,7 +11,7 @@ It costs nothing to render: no Remotion license, no paid AI video credits. The v
 
 Read `references/style.md` before writing the page. It has the tokens, animation helpers, `render(t)` rules and pitfalls. `templates/index.html` is a complete working page to start from.
 
-**Other looks:** if the user asks for a different style, or the content suits one better, start from one of `templates/<style>/index.html` instead: `ledger` (flat editorial, tutorials), `prompt` (terminal-first, CLI tools and changelogs), `walkthrough` (step-by-step phone how-tos) `gameshow` (quiz-show explainer, short quizzes and myth-busters) `orbit` (space mission control, launches and feature drops for a younger audience) or `market` (finance desk with three hosts, charts and a stock ticker, for market recaps and money explainers). Market's camera windows are styled placeholders: in a real build, swap each window for that host's recorded footage. Each has dark and light themes and reads `brand.json`. You fill in its `BEATS` block rather than writing scenes. See [Styles](references/style.md#styles).
+**Other looks:** if the user asks for a different style, or the content suits one better, start from one of `templates/<style>/index.html` instead: `ledger` (flat editorial, tutorials), `prompt` (terminal-first, CLI tools and changelogs), `walkthrough` (step-by-step phone how-tos) `gameshow` (quiz-show explainer, short quizzes and myth-busters) `orbit` (space mission control, launches and feature drops for a younger audience) or `market` (finance desk with three hosts, charts and a stock ticker, for market recaps and money explainers). Market's camera windows are styled placeholders: in a real build, swap each window for that host's recorded footage. Each has dark and light themes and reads `brand.json`. You fill in its `beats.json` rather than writing scenes. See [Styles](references/style.md#styles).
 
 **Needs:** Python 3 with `pip install playwright` (then `playwright install chromium`, or use an installed Chrome), and ffmpeg.
 
@@ -37,9 +37,18 @@ A proven structure for teaching a dev tool to someone new:
 
 Give each section its own background and blur-dissolve between scenes. Keep caption pills to 2–5 words. Write the spoken line for each beat at about 2.5 words per second, so the user has a script to record.
 
+**The script is `beats.json`.** Every template (the default, the six styles, and video-pro) reads the same format, described by `scripts/beats.schema.json`: a top-level object with a `beats` array, plus optional `name`, `tagline`, `url` and `meta`. Each beat has:
+
+- `id` (`b1`, `b2`…), `start` and `end` in seconds. Beats start at 0 and run back to back: no gaps, no overlaps, unique ids.
+- `vo`: the spoken line. `text`, `title`, `kicker`: on-screen text (`*stars*` mark the emphasis word).
+- Layout hints: `type` picks the template's beat layout, `bg` its background (video-pro uses `mode` instead).
+- Anything else the template's layout needs (`rows`, `options`, `series`…). Copy the template's own `beats.json` and keep its field names.
+
+`python3 render.py validate beats.json` checks a script and lists every problem with its path. `render.py stills` and `video` run the same check first, then write `beats.js` next to the page, which the page loads (browsers can't `fetch()` a file over `file://`).
+
 ## 3. Build the page
 
-Work in one folder per video: `index.html`, a copy of `scripts/render.py`, and any assets next to them. Start from `templates/index.html` and replace its scenes. Set `window.DURATION` to the total length. With a style template, copy `templates/<style>/index.html`, edit `BEATS`, paste `brand.json` into `BRAND`, and set `THEME`. Its `DURATION` comes from the last beat's `end`.
+Work in one folder per video: `index.html`, `beats.json`, a copy of `scripts/render.py`, `scripts/beats.py` and `scripts/beats.schema.json`, and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
 
 ## 4. Check, then render once
 
@@ -50,6 +59,6 @@ Work in one folder per video: `index.html`, a copy of `scripts/render.py`, and a
 
 ## 5. Deliver
 
-- Hand over the MP4 plus `index.html` and `render.py` so the video can be edited and re-rendered.
+- Hand over the MP4 plus `index.html`, `beats.json` and the scripts so the video can be edited and re-rendered.
 - Say what's real (taken from the repo) and what's a placeholder.
 - The video is silent. The talking-head recording supplies the audio once it's composited in. For a layered, editable timeline with the camera in its own track, use **video-pro**.

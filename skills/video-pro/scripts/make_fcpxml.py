@@ -11,13 +11,16 @@ Tracks (Resolve names them V1, V2, V3 on import):
   V3  Captions: caption pills, PNG sequences with alpha.
 Markers on V1 carry each beat's name and the line to say.
 """
-import json, os, sys
+import os, sys
 from pathlib import Path
 from urllib.parse import quote
 from xml.sax.saxutils import escape, quoteattr
 
 HERE = Path(__file__).resolve().parent
-CFG = json.loads((HERE / "beats.json").read_text())
+sys.path.insert(0, str(HERE))
+from render import load_cfg  # noqa: E402  checks beats.json, with the keys video-pro needs
+
+CFG = load_cfg()
 STAGE_W, STAGE_H = CFG["width"], CFG["height"]  # beats.json window coordinates are in these pixels
 W, H, FPS = STAGE_W, STAGE_H, CFG["fps"]
 _args, _i = [], 1
