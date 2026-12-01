@@ -24,6 +24,8 @@ python3 voice.py mix silent.mp4 beats.json final.mp4 --voice-dir voice/ [--music
 
 Always `retime` before rendering. `mix` refuses narration that runs past its beat.
 
+Subtitles come from the same `vo` lines: after `retime`, run video-basic's `python3 render.py subs beats.json` for `subs.srt` and `subs.vtt`, or render with `--captions` to burn them in. Their timing then matches the narration. See video-basic's SKILL.md, *Subtitles and captions*.
+
 ### What each step does
 
 - **narrate**: one wav per beat that has a `vo` line (48 kHz mono). Lines that haven't changed are not re-spoken, so you can edit one beat and re-run in seconds.

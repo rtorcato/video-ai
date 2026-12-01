@@ -48,7 +48,7 @@ Give each section its own background and blur-dissolve between scenes. Keep capt
 
 ## 3. Build the page
 
-Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `scripts/` folder's contents (`render.py`, `check.py`, `parallel.py`, `compose.py`, `publish.py`, `beats.py`, `beats.schema.json` and `fonts/`), and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
+Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `scripts/` folder's contents (`render.py`, `check.py`, `parallel.py`, `compose.py`, `publish.py`, `subs.py`, `beats.py`, `beats.schema.json` and `fonts/`), and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
 
 ## 4. Check, then render once
 
@@ -56,6 +56,17 @@ Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `s
 2. `python3 render.py sheet index.html [times…]` writes `stills/sheet.jpg`, a labelled contact sheet. Look at it at full size.
 3. Fix anything `check` can't see (taste, pacing). Then render once: `python3 render.py video index.html out.mp4`. It films 5-second segments in parallel (`--jobs N`, default half the CPUs up to 4), so a 45s video takes well under a minute. If a render stops part-way, run the same command again and it films only the missing segments (`--fresh` starts over). Add `--offline` to fail the render if the page reaches for the network.
 4. Sample a few frames from the MP4 (`select='eq(n\,N)+…',tile=3x3`) to confirm the transitions.
+
+### Subtitles and captions
+
+Every beat's `vo` line, timed to its beat, makes the subtitles:
+
+```bash
+python3 render.py subs beats.json                  # subs.srt and subs.vtt next to beats.json
+python3 render.py --captions video index.html out.mp4   # the same lines burned into the video
+```
+
+Lines wrap at 42 characters (`--max-chars N`), two lines per cue; a longer line becomes several cues that share its beat's time. Beats with no `vo` get no cue. Ship the `.srt`/`.vtt` beside the MP4 so players and YouTube can switch them on; burn them in (`--captions`, which also works with `stills`) for feeds that autoplay muted. The burned-in bar sits bottom centre in the template's own panel colour, ink and font, so it follows the dark and light themes; a page can override `--cap-bg`, `--cap-ink`, `--cap-font`, `--cap-size` and `--cap-bottom`. Gameshow already shows each `vo` as its host line, so it doesn't need `--captions`. If you narrate with **video-voice**, write the subtitles after `retime` so they match the voice.
 
 ## 5. Put the talking head in
 

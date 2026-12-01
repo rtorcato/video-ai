@@ -9,10 +9,12 @@
                                                        -> the recorded take in the page's camera box, with its audio
   python3 render.py kit <page.html> [out_dir]   -> publish kit: thumb.jpg, PUBLISH.md, loop.gif, loop.webm
                                                    (thumb, publish and loop make one each; see publish.py)
+  python3 render.py subs [beats.json] [--max-chars N] [--out BASE]                  -> BASE.srt + BASE.vtt from the vo lines
 
 Video options: --jobs N films N segments at once (default: half the CPUs, at most 4). An interrupted
 render resumes where it stopped; --fresh starts over. --offline (any mode) fails the render if the page
-tries to load anything from the network.
+tries to load anything from the network. --captions (stills or video) burns the beats' vo lines in as
+captions, the same cues `subs` writes (see subs.py); it needs a beats.json.
 
 Pages are designed on a 1920x1080 stage. --size scales that stage to the output (3840x2160 = 2x, exact).
 A size that is not 16:9 keeps the stage scale and pads the rest; vertical layouts need their own template.
@@ -39,7 +41,7 @@ HERE = Path(__file__).resolve().parent
 FPS = 30
 W, H = 1920, 1080
 JOBS = max(1, min(4, (os.cpu_count() or 2) // 2))
-FLAGS = set()  # --offline, --fresh
+FLAGS = set()  # --offline, --fresh, --captions
 STAGE_W, STAGE_H = 1920, 1080
 
 
@@ -49,7 +51,7 @@ def parse_opts(argv):
     rest, i = [], 0
     while i < len(argv):
         a = argv[i]
-        if a in ("--offline", "--fresh"):
+        if a in ("--offline", "--fresh", "--captions"):
             FLAGS.add(a)
             i += 1
             continue
@@ -107,6 +109,9 @@ def load_beats(page_path):
 def main():
     if len(sys.argv) >= 3 and sys.argv[1] == "validate":
         sys.exit(beats.main(sys.argv[2:]))
+    if len(sys.argv) >= 2 and sys.argv[1] == "subs":
+        import subs
+        sys.exit(subs.main(sys.argv[2:]))
     args = parse_opts(sys.argv[1:])
     if args and args[0] == "compose":
         import compose
@@ -123,6 +128,14 @@ def main():
 
     ensure_fonts(page_path)
     offline = "--offline" in FLAGS
+    captions = None
+    if "--captions" in FLAGS:
+        if not cfg:
+            raise SystemExit("--captions needs a beats.json next to the page: the captions are its vo lines")
+        import subs
+        captions = subs.page_cues(cfg) or None
+        if not captions:
+            print("warning: --captions, but no beat has a vo line; rendering without captions")
     if mode == "video":
         out = Path(args[2]).resolve()
         dur = float(args[3]) if len(args) > 3 else (beats.duration(cfg) if cfg else None)
@@ -133,7 +146,7 @@ def main():
                 b.close()
         if not dur:
             raise SystemExit("Give the duration in seconds, or set window.DURATION in the page.")
-        n = render_video(page_path, out, dur, FPS, W, H, scale, JOBS, offline, "--fresh" in FLAGS)
+        n = render_video(page_path, out, dur, FPS, W, H, scale, JOBS, offline, "--fresh" in FLAGS, captions)
         print("ok", out, n, "frames")
         return
     if mode in ("sheet", "check"):
@@ -157,7 +170,7 @@ def main():
     with sync_playwright() as p:
         b = launch(p)
         warm = beats.duration(cfg) if cfg else max(float(t) for t in args[2:])
-        pg = open_page(b, page_path, W, H, scale, offline, warm)
+        pg = open_page(b, page_path, W, H, scale, offline, warm, captions)
         out_dir = page_path.parent / "stills"
         out_dir.mkdir(exist_ok=True)
         for t in args[2:]:
