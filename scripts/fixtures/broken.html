@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- Deliberately broken: every `render.py check` rule must fail on this page (scripts/ci_render_check.py). -->
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; background: #fff; font: 700 40px sans-serif; overflow: hidden; }
+  .box { position: absolute; }
+  .card { position: absolute; width: 400px; height: 200px; border-radius: 20px; background: #223; color: #fff; padding: 20px; box-sizing: border-box; }
+</style>
+<div class="box" id="overflow" style="left:100px;top:60px;width:200px;height:50px;white-space:nowrap">This sentence is far too long for its box</div>
+<div class="box" id="outside" style="left:1700px;top:200px;white-space:nowrap">Pushed off the right edge of the canvas</div>
+<div class="card" style="left:200px;top:400px">Card A</div>
+<div class="card" style="left:300px;top:500px">Card B</div>
+<div class="box" id="contrast" style="left:900px;top:300px;color:#ccc">Light grey on white</div>
+<div class="box" id="clock" style="left:900px;top:700px"></div>
+<script>
+  window.DURATION = 2;
+  // not a pure function of t: the output depends on how many times it has been called
+  let calls = 0;
+  window.render = function (t) { document.getElementById("clock").style.background = `hsl(${(++calls * 47) % 360} 80% 50%)`; document.getElementById("clock").style.width = "300px"; document.getElementById("clock").style.height = "200px"; };
+  window.render(0);
+</script>

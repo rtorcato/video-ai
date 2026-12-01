@@ -2,6 +2,8 @@
 
   python3 render.py [--size WxH] [--fps N] stills <page.html> <t> [<t> ...]       -> stills/still_<t>.jpg next to the page
   python3 render.py [--size WxH] [--fps N] video  <page.html> <out.mp4> [seconds] -> H.264 MP4 (default 1920x1080 @ 30)
+  python3 render.py sheet <page.html> [<t> ...] [-o out.jpg]  -> contact sheet (default: 8 frames, stills/sheet.jpg)
+  python3 render.py check <page.html> [<t> ...]               -> JSON pass/fail per frame, exit 1 on failure
   python3 render.py validate <beats.json> [...]                                     -> check beats.json files, change nothing
 
 Video options: --jobs N films N segments at once (default: half the CPUs, at most 4). An interrupted
@@ -21,6 +23,7 @@ import os, shutil, sys
 from pathlib import Path
 
 import beats
+import check as checks
 from parallel import open_page, launch, render_video
 
 HERE = Path(__file__).resolve().parent
@@ -97,7 +100,7 @@ def main():
     if len(sys.argv) >= 3 and sys.argv[1] == "validate":
         sys.exit(beats.main(sys.argv[2:]))
     args = parse_opts(sys.argv[1:])
-    if len(args) < 3 or args[0] not in ("stills", "video"):
+    if len(args) < 2 or args[0] not in ("stills", "video", "sheet", "check") or (args[0] in ("stills", "video") and len(args) < 3):
         raise SystemExit(__doc__)
     mode, page_path = args[0], Path(args[1]).resolve()
     scale = min(W / STAGE_W, H / STAGE_H)
@@ -118,6 +121,22 @@ def main():
             raise SystemExit("Give the duration in seconds, or set window.DURATION in the page.")
         n = render_video(page_path, out, dur, FPS, W, H, scale, JOBS, offline, "--fresh" in FLAGS)
         print("ok", out, n, "frames")
+        return
+    if mode in ("sheet", "check"):
+        rest = args[2:]
+        out = page_path.parent / "stills" / "sheet.jpg"
+        if "-o" in rest:
+            i = rest.index("-o")
+            out, rest = Path(rest[i + 1]).resolve(), rest[:i] + rest[i + 2:]
+        with sync_playwright() as p:
+            b = launch(p)
+            pg = open_page(b, page_path, W, H, scale, offline, beats.duration(cfg) if cfg else 0)
+            times = checks.sample_times(pg, rest)
+            if mode == "sheet":
+                checks.sheet(pg, times, out, b)
+            else:
+                checks.check(pg, times, str(page_path))
+            b.close()
         return
     with sync_playwright() as p:
         b = launch(p)

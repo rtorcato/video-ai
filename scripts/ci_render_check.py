@@ -1,0 +1,49 @@
+"""CI check for `render.py check`: the two check.py copies match, a deliberately broken page fails every rule,
+and every shipped template passes. Needs playwright + Chrome. Run from the repo root: python scripts/ci_render_check.py"""
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BASIC = ROOT / "skills" / "video-basic"
+PRO = ROOT / "skills" / "video-pro"
+RULES = {"text-overflow", "outside-canvas", "card-overlap", "contrast", "determinism"}
+errors = []
+
+
+def run(cmd, cwd):
+    return subprocess.run([sys.executable, *cmd], cwd=cwd, capture_output=True, text=True)
+
+
+if (BASIC / "scripts" / "check.py").read_bytes() != (PRO / "scripts" / "check.py").read_bytes():
+    errors.append("skills/video-basic/scripts/check.py and skills/video-pro/scripts/check.py differ; keep them identical")
+
+broken = run([str(BASIC / "scripts" / "render.py"), "check", str(ROOT / "scripts" / "fixtures" / "broken.html")], ROOT)
+if broken.returncode == 0:
+    errors.append("check passed on scripts/fixtures/broken.html; it must fail")
+else:
+    hit = {i["check"] for f in json.loads(broken.stdout)["frames"] for i in f["issues"]}
+    if hit != RULES:
+        errors.append(f"broken fixture should trip {sorted(RULES)}, tripped {sorted(hit)}")
+
+pages = [BASIC / "templates" / "index.html", *sorted(BASIC.glob("templates/*/index.html"))]
+for page in pages:
+    res = run([str(BASIC / "scripts" / "render.py"), "check", str(page)], ROOT)
+    if res.returncode != 0:
+        errors.append(f"{page.relative_to(ROOT)} failed check:\n{res.stderr}")
+
+with tempfile.TemporaryDirectory() as tmp:  # video-pro reads beats.json next to its render.py, like a user's copy
+    for f in (*(PRO / "templates").glob("*"), *(PRO / "scripts" / n for n in ("render.py", "check.py", "beats.py", "beats.schema.json"))):
+        shutil.copy(f, tmp)
+    res = run(["render.py", "check"], tmp)
+    if res.returncode != 0:
+        errors.append(f"video-pro template failed check:\n{res.stderr}")
+
+for e in errors:
+    print("FAIL", e)
+if errors:
+    sys.exit(1)
+print(f"ok: {len(pages)} video-basic pages and the video-pro template pass; the broken fixture fails all {len(RULES)} rules")

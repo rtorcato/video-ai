@@ -48,13 +48,13 @@ Give each section its own background and blur-dissolve between scenes. Keep capt
 
 ## 3. Build the page
 
-Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `scripts/` folder's contents (`render.py`, `parallel.py`, `beats.py`, `beats.schema.json` and `fonts/`), and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
+Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `scripts/` folder's contents (`render.py`, `check.py`, `parallel.py`, `beats.py`, `beats.schema.json` and `fonts/`), and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
 
 ## 4. Check, then render once
 
-1. `python3 render.py stills index.html 4.0 12.5 20.0 …`, picking the busiest moment of each scene.
-2. Tile the stills into one contact sheet (ffmpeg `xstack` or PIL) and look at it at full size.
-3. Fix overlaps, clipping and low contrast. Then render once: `python3 render.py video index.html out.mp4`. It films 5-second segments in parallel (`--jobs N`, default half the CPUs up to 4), so a 45s video takes well under a minute. If a render stops part-way, run the same command again and it films only the missing segments (`--fresh` starts over). Add `--offline` to fail the render if the page reaches for the network.
+1. `python3 render.py check index.html` (add times to pick your own, e.g. `4.0 12.5 20.0`). It samples 8 frames, prints JSON and exits non-zero on text overflowing its box, content off the canvas, overlapping cards, text contrast below WCAG AA, or a `render(t)` that isn't deterministic. Fix what it names and re-run until it passes. Mark a deliberate break (a watermark, a ticker) with `data-check-ignore`.
+2. `python3 render.py sheet index.html [times…]` writes `stills/sheet.jpg`, a labelled contact sheet. Look at it at full size.
+3. Fix anything `check` can't see (taste, pacing). Then render once: `python3 render.py video index.html out.mp4`. It films 5-second segments in parallel (`--jobs N`, default half the CPUs up to 4), so a 45s video takes well under a minute. If a render stops part-way, run the same command again and it films only the missing segments (`--fresh` starts over). Add `--offline` to fail the render if the page reaches for the network.
 4. Sample a few frames from the MP4 (`select='eq(n\,N)+…',tile=3x3`) to confirm the transitions.
 
 ## 5. Deliver

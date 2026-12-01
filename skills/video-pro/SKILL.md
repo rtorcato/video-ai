@@ -49,9 +49,9 @@ Cut the hole with an even-odd clip path on the background div (see `templates/in
 
 ## 3. Render
 
-Copy `scripts/render.py`, `scripts/make_fcpxml.py`, `scripts/beats.py` and `scripts/beats.schema.json` into `source/`. `python3 render.py validate` checks `beats.json`; every other command runs the same check first and stops on a problem.
+Copy `scripts/render.py`, `scripts/check.py`, `scripts/make_fcpxml.py`, `scripts/beats.py` and `scripts/beats.schema.json` into `source/`. `python3 render.py validate` checks `beats.json`; every other command runs the same check first and stops on a problem.
 
-1. `python3 render.py stills preview <t> …` at the busiest moment of every beat; tile them into a contact sheet and look at it at full size. Fix overflow, overlaps and contrast **before** the full render.
+1. `python3 render.py check` samples the middle of every beat on the preview layer, prints JSON and exits non-zero on overflow, off-canvas content, overlapping cards, contrast below WCAG AA or a non-deterministic `render(t)`. Fix what it names **before** the full render. Mark a deliberate break with `data-check-ignore`. Then `python3 render.py sheet` writes `stills/sheet.jpg` to look at full size.
 2. `python3 render.py all` renders every clip into `../media/` (camera, graphics, captions, preview). About 6–8 minutes for 75s; run it in the background and poll.
 
 ## 4. Timeline
