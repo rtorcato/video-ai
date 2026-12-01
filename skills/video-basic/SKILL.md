@@ -48,7 +48,7 @@ Give each section its own background and blur-dissolve between scenes. Keep capt
 
 ## 3. Build the page
 
-Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `scripts/` folder's contents (`render.py`, `parallel.py`, `compose.py`, `beats.py`, `beats.schema.json` and `fonts/`), and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
+Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `scripts/` folder's contents (`render.py`, `parallel.py`, `compose.py`, `publish.py`, `beats.py`, `beats.schema.json` and `fonts/`), and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
 
 ## 4. Check, then render once
 
@@ -70,5 +70,6 @@ python3 render.py compose index.html out.mp4 take.mp4 final.mp4 --offset 8.55
 ## 6. Deliver
 
 - Hand over the MP4 plus `index.html`, `beats.json` and the scripts so the video can be edited and re-rendered.
+- Publish kit: `python3 render.py kit index.html publish/` writes `thumb.jpg` (1280x720), `PUBLISH.md` (title options, a description and YouTube chapters taken from the beat starts, first at 00:00) and a short `loop.gif` + `loop.webm` for a README. Mark the thumbnail beat with `"thumb": true`; `thumb`, `publish` and `loop` make one piece each (see `publish.py`). Beats under 10 s fold into the chapter before them (`--min-chapter 0` keeps every beat). Review the titles and description before posting; they're drafts.
 - Say what's real (taken from the repo) and what's a placeholder.
 - The video is silent. The talking-head take supplies the audio once `render.py compose` puts it in (step 5), or add narration with the **video-voice** skill (retime first, then render, then mux). For a layered, editable timeline with the camera in its own track, use **video-pro**.

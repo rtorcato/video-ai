@@ -5,6 +5,8 @@
   python3 render.py validate <beats.json> [...]                                     -> check beats.json files, change nothing
   python3 render.py compose <page.html> <render.mp4> <take.mp4> <out.mp4> [--offset S] [--box SEL]
                                                        -> the recorded take in the page's camera box, with its audio
+  python3 render.py kit <page.html> [out_dir]   -> publish kit: thumb.jpg, PUBLISH.md, loop.gif, loop.webm
+                                                   (thumb, publish and loop make one each; see publish.py)
 
 Video options: --jobs N films N segments at once (default: half the CPUs, at most 4). An interrupted
 render resumes where it stopped; --fresh starts over. --offline (any mode) fails the render if the page
@@ -26,6 +28,7 @@ import os, shutil, sys
 from pathlib import Path
 
 import beats
+import publish
 from parallel import open_page, launch, render_video
 
 HERE = Path(__file__).resolve().parent
@@ -106,6 +109,8 @@ def main():
         import compose
         compose.main(args[1:], "--offline" in FLAGS)
         return
+    if args and args[0] in publish.MODES:
+        return publish.main(args, lambda pg: (ensure_fonts(pg), load_beats(pg))[1], "--offline" in FLAGS)
     if len(args) < 3 or args[0] not in ("stills", "video"):
         raise SystemExit(__doc__)
     mode, page_path = args[0], Path(args[1]).resolve()

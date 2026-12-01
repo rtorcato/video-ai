@@ -60,6 +60,19 @@ jobs:
           python skills/video-basic/scripts/render.py --size 1920x1080 --fps 60 video "$page" "$t/60.mp4" 1
           check "$t/60.mp4" 1920 1080 60
 
+      - name: Publish kit smoke test
+        run: |
+          t="$RUNNER_TEMP/kit"
+          mkdir -p "$t"
+          cp skills/video-basic/templates/ledger/index.html skills/video-basic/templates/ledger/beats.json "$t/"
+          python skills/video-basic/scripts/render.py --offline kit "$t/index.html" "$t/out"
+          grep -q '^00:00 ' "$t/out/PUBLISH.md"
+          for f in thumb.jpg:1280,720 loop.gif:640,360 loop.webm:640,360; do
+            got=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 "$t/out/${f%%:*}")
+            echo "${f%%:*} -> $got"
+            test "${got%,}" = "${f#*:}"
+          done
+
       - name: FCPXML format smoke test
         run: |
           t="$RUNNER_TEMP/fcpxml"
