@@ -1,0 +1,129 @@
+{
+  "name": "brand-kit",
+  "tagline": "Banner, social card and favicon for any repo.",
+  "url": "docs.torcato.dev/brand-kit",
+  "meta": "CLI \u00b7 SVG sources",
+  "beats": [
+    {
+      "id": "b1",
+      "type": "title",
+      "start": 0.0,
+      "end": 6.122,
+      "vo": "Every repo needs a banner, a social card and a favicon. brand-kit makes them with one command.",
+      "kicker": "Open-source tool",
+      "flags": [
+        "init",
+        "update",
+        "render"
+      ]
+    },
+    {
+      "id": "b2",
+      "type": "terminal",
+      "start": 6.122,
+      "end": 14.491,
+      "vo": "Say your project is called tidepool. Run brand-kit with an accent colour. It reads the name and tagline from package dot json.",
+      "kicker": "Step one",
+      "title": "One *command*.",
+      "label": "zsh \u2014 tidepool",
+      "meta": "sample project",
+      "lines": [
+        {
+          "cmd": "npx @rtorcato/brand-kit --accent '#0ea5a4'"
+        },
+        {
+          "out": "wrote:"
+        },
+        {
+          "out": "  brand/banner.svg"
+        },
+        {
+          "out": "  brand/social-card.svg"
+        },
+        {
+          "out": "  brand/banner.png"
+        },
+        {
+          "out": "  brand/social-card.png"
+        },
+        {
+          "out": "  brand/favicon-512.png"
+        }
+      ]
+    },
+    {
+      "id": "b3",
+      "type": "assets",
+      "start": 14.491,
+      "end": 24.442,
+      "vo": "Out come a banner, a mobile banner, a social card and a favicon. They're SVG sources rendered to PNG, so you can recolour or retitle them later.",
+      "kicker": "Step two",
+      "title": "Real *files*.",
+      "sub": "Rendered by brand-kit from the sample project's package.json.",
+      "files": [
+        "banner.png 1280\u00d7320",
+        "banner-mobile.png 1280\u00d7786",
+        "social-card.png 1280\u00d7640",
+        "favicon-512.png 512\u00d7512"
+      ]
+    },
+    {
+      "id": "b4",
+      "type": "card",
+      "start": 24.442,
+      "end": 33.147,
+      "vo": "When the tagline changes, run update. Render redoes stale PNGs, and doctor reports drift, in CI too with strict.",
+      "kicker": "Step three",
+      "title": "Keep it *current*.",
+      "sub": "The SVG sources stay in the repo, so nothing is a binary nobody can regenerate.",
+      "cardTitle": "Commands",
+      "cardMeta": "3",
+      "cols": [
+        "Command",
+        "What",
+        "Where"
+      ],
+      "rows": [
+        {
+          "name": "--update",
+          "role": "rewrite changed sources",
+          "tag": "edit"
+        },
+        {
+          "name": "render",
+          "role": "re-render stale PNGs",
+          "tag": "png"
+        },
+        {
+          "name": "doctor --strict",
+          "role": "report drift, exit 1",
+          "tag": "ci",
+          "accent": true
+        }
+      ]
+    },
+    {
+      "id": "b5",
+      "type": "outro",
+      "start": 33.147,
+      "end": 43.029,
+      "vo": "No install needed. Run it with npx, and read the docs at docs dot torcato dot dev slash brand-kit. Rendering PNGs needs rsvg-convert.",
+      "kicker": "Get it",
+      "title": "Try it with *npx*.",
+      "links": [
+        [
+          "Docs",
+          "docs.torcato.dev/brand-kit"
+        ],
+        [
+          "Repo",
+          "rtorcato/brand-kit"
+        ],
+        [
+          "Needs",
+          "rsvg-convert for PNGs"
+        ]
+      ]
+    }
+  ]
+}
