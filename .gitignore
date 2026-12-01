@@ -16,3 +16,14 @@ __pycache__/
 node_modules/
 examples/capture-demo/out/
 examples/capture-demo/card.mp4
+
+# docs site (content/docs/{guides,skills} and content/styles/<style>.mdx are generated)
+apps/docs/build/
+apps/docs/.docusaurus/
+apps/docs/.generated/
+apps/docs/content/docs/guides/
+apps/docs/content/docs/skills/
+apps/docs/content/styles/*.mdx
+!apps/docs/content/styles/index.mdx
+apps/docs/static/img/gifs/
+apps/docs/static/fonts/

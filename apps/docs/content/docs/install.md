@@ -1,0 +1,36 @@
+---
+title: Install
+description: Add the video-ai skills to your agent, and install what they need on your machine.
+---
+
+# Install
+
+```bash
+npx skills add rtorcato/video-ai
+```
+
+That works with Claude Code and any agent the skills CLI supports. To add one skill only:
+
+```bash
+npx skills add rtorcato/video-ai --skill video-basic
+```
+
+Or copy a folder from [`skills/`](https://github.com/rtorcato/video-ai/tree/main/skills) into your agent's skills directory (for Claude Code: `~/.claude/skills/`). On claude.ai, zip a skill folder and upload it in the skills settings.
+
+## What the skills need
+
+- **Python 3 and Playwright:** `pip install playwright && playwright install chromium`, or let it use your installed Google Chrome.
+- **ffmpeg:** `brew install ffmpeg`.
+- **For `video-pro`:** [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve). The free version is enough.
+
+## Check it works
+
+Work in a scratch folder, not in the repo. Copy the contents of `skills/video-basic/scripts/` (the scripts and `fonts/`) and a template's `index.html` and `beats.json` into it, then:
+
+```bash
+python3 render.py stills index.html 4.0 12.5 20.0   # PNG stills at those seconds
+python3 render.py check index.html                  # pass/fail: overflow, contrast, determinism
+python3 render.py --offline video index.html out.mp4
+```
+
+Look at the stills before the full render.

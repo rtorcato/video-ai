@@ -1,0 +1,27 @@
+---
+title: Introduction
+slug: /docs
+description: Agent skills that turn a software project into an explainer or showcase video, rendered from HTML with headless Chrome and ffmpeg.
+---
+
+# Introduction
+
+video-ai is a set of agent skills for making explainer and showcase videos for software projects: a talking head and animated UI cards. They're built for Claude and work with any agent that reads `SKILL.md` skills.
+
+Everything renders from HTML with headless Chrome and ffmpeg. You don't need a Remotion license, Adobe or paid AI video credits.
+
+## The skills
+
+| Skill | What you get | Edit it in |
+|---|---|---|
+| [`video-basic`](skills/video-basic.md) | One finished MP4 from a single HTML page | The HTML, then re-render |
+| [`video-pro`](skills/video-pro.md) | A layered DaVinci Resolve timeline (FCPXML): camera, graphics and caption tracks, with Fusion title templates for editable text | DaVinci Resolve (free) or Final Cut |
+| [`video-capture`](skills/video-capture.md) | The real web UI (Playwright) and real terminal output, filmed as clips and frame sequences a card can show | Nothing extra |
+| [`video-voice`](skills/video-voice.md) | Narration for either skill, with beats retimed to the spoken words and a ducked music bed | Nothing extra |
+
+## Where to go next
+
+- [Install](install.md) the skills and what they need on your machine.
+- [How it works](how-it-works.md): beats, one page, filming and the Resolve timeline.
+- [Styles](/styles): pick a look per video. Seven ship with `video-basic`.
+- [Adding a new style](guides/adding-a-style.md), if none of them fit.

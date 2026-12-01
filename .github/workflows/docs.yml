@@ -1,0 +1,35 @@
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/docs/**'
+      # The guides, skill pages and style pages are generated from these.
+      - 'docs/**'
+      - 'skills/**/SKILL.md'
+      - 'skills/video-basic/references/style.md'
+      - 'skills/video-basic/templates/**'
+      - 'skills/video-basic/scripts/fonts/**'
+      - 'brand/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # https://docs.torcato.dev/video-ai/
+  cloudflare:
+    permissions:
+      contents: read
+    uses: rtorcato/repo-tooling/.github/workflows/docs-deploy-cloudflare.yml@fa901ca1beed8e3f7edb90c9393323e31a65c8db # 6.4.0
+    with:
+      build-filter: '@rtorcato/video-ai-docs'
+      worker-name: video-ai-docs
+      base-path: /video-ai/
+      route: docs.torcato.dev/video-ai/*
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
