@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Vertical (9:16) layouts for the default page and all six `video-basic` styles: `--size 1080x1920` (any size taller than wide) lays the page out on a 1080x1920 stage inside the Shorts/Reels/TikTok safe area, with camera beats stacked (camera on top, graphics below; `stack` beat mode in `beats.schema.json`). `render.py check` gains a `safe-zone` rule on the vertical stage, burned-in captions move clear of the platform UI, and CI checks every template at 9:16.
 - `video-basic` skill: one HTML page rendered to an MP4 with Playwright and ffmpeg, with a shared style guide and starter page.
 - `video-pro` skill: layered DaVinci Resolve package (FCPXML timeline, camera/graphics/caption layers as PNG sequences, beat markers with the script) and the torcato.dev showcase as a starter.
 - `Yellow Pill` Fusion title template with an installer for macOS, Linux and Windows.

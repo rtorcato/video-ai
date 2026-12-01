@@ -13,14 +13,16 @@
   Render: python3 render.py video index.html out.mp4   (see references/style.md#styles)
 -->
 <html><head><meta charset="utf-8">
+<meta name="video-ai:stages" content="1920x1080 1080x1920"><!-- render.py gives a vertical output the 1080x1920 stage -->
 <link href="fonts/fonts.css" rel="stylesheet"><!-- vendored OFL fonts; render.py copies fonts/ next to the page -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1920px;height:1080px;overflow:hidden}
+html.v,html.v body{width:1080px;height:1920px}
 body{background:var(--stage);color:var(--ink);position:relative;-webkit-font-smoothing:antialiased;
   --disp:Archivo,"Arial Black",sans-serif;--sans:Archivo,sans-serif;--mono:"JetBrains Mono",monospace}
-body.dark{--stage:#08080A;--surface:#141418;--ink:#FFFFFF;--muted:#A6A6B2;--yel:#FFD60A;--yelInk:#0A0A0C;--red:#FF4D6A;--redInk:#0A0A0C;--out:#73737F;--tick:#26262E}
-body.light{--stage:#F4F5F8;--surface:#FFFFFF;--ink:#0A0A0C;--muted:#4A4A57;--yel:#FFD60A;--yelInk:#0A0A0C;--red:#C8102E;--redInk:#FFFFFF;--out:#83848F;--tick:#DADBE2}
+body.dark{--stage:#08080A;--surface:#141418;--ink:#FFFFFF;--muted:#A6A6B2;--yel:#FFD60A;--yelInk:#0A0A0C;--red:#FF4D6A;--redInk:#0A0A0C;--out:#73737F;--tick:#26262E;--camBg:#141418;--camFg:#26262E;--camLbl:#A6A6B2}
+body.light{--stage:#F4F5F8;--surface:#FFFFFF;--ink:#0A0A0C;--muted:#4A4A57;--yel:#FFD60A;--yelInk:#0A0A0C;--red:#C8102E;--redInk:#FFFFFF;--out:#83848F;--tick:#DADBE2;--camBg:#E4E5EA;--camFg:#C9CAD2;--camLbl:#4A4A57}
 .beat{position:absolute;inset:0;display:none}
 .abs{position:absolute}
 .d{font-family:var(--disp);font-weight:900;font-stretch:125%;text-transform:uppercase;line-height:.92;letter-spacing:-.01em}
@@ -60,11 +62,24 @@ body.light{--stage:#F4F5F8;--surface:#FFFFFF;--ink:#0A0A0C;--muted:#4A4A57;--yel
 .vo{position:absolute;left:120px;bottom:94px;display:flex;align-items:center;gap:28px;max-width:1680px}
 .vo .host{flex:none;background:var(--red);color:var(--redInk);font:800 24px/1 var(--mono);letter-spacing:.16em;padding:10px 14px;text-transform:uppercase}
 .vo q{font:italic 600 38px/1.2 var(--sans);quotes:"\201C" "\201D"}
+/* 9:16 (html.v): one column inside the platform safe area; options stack as full-width rows */
+html.v .opts{grid-template-columns:1fr;gap:20px}
+html.v .opt{white-space:normal}
+html.v .vo{left:84px;bottom:440px;max-width:856px}
+.cam{position:absolute;background:var(--camBg);border:6px solid var(--yel);border-radius:10px;overflow:hidden}
+.cam .hd{position:absolute;left:50%;top:20%;width:250px;height:290px;margin-left:-125px;border-radius:50%;background:var(--camFg)}
+.cam .sh{position:absolute;left:50%;top:66%;width:640px;height:520px;margin-left:-320px;border-radius:280px 280px 0 0;background:var(--camFg)}
+.cam .lbl{position:absolute;left:30px;top:28px;font:800 24px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--camLbl);white-space:nowrap}
+.cam .lbl b{color:var(--red)}
 </style></head>
 <body>
 <div id="stage"></div>
 <script src="beats.js"></script>
 <script>
+/* 9:16: render.py gives a vertical output a 1080x1920 viewport (the meta tag above); every layout branches on V */
+const V = innerHeight > innerWidth;
+document.documentElement.classList.toggle("v", V);
+
 /* ============ 1. CONTENT: edit these ============ */
 const THEME = new URLSearchParams(location.search).get("theme") || "dark";   // "dark" | "light"
 const BRAND = {};   // paste brand.json here; see references/style.md#brand
@@ -72,6 +87,7 @@ const BRAND = {};   // paste brand.json here; see references/style.md#brand
 // Gameshow has its own quiz sample. Beat types: title, qnum, question, countdown, reveal, score.
 // Wrap a word in *stars* to set it in the buzzer red. Any beat can take a `vo` host line.
 // Options are A–D in order; `answer` is the correct letter, `pick` is the one the contestant locks in.
+// 9:16 only: a reveal beat with "mode": "stack" (or cam / pipL / pipR) draws the host camera window on top.
 const BEATS = window.BEATS;   // the script lives in beats.json; render.py checks it and writes beats.js
 
 /* ============ 2. BRAND: brand.json overrides the board tokens ============ */
@@ -141,9 +157,48 @@ const B = {
     <div class="prize" data-in=".9" style="left:1040px;top:190px;width:760px"><div class="tag">Your prize</div><h3>${esc(b.prize)}</h3>${(b.cmds || []).map(c => `<code>${esc(c)}</code>`).join("")}</div>
     <div class="abs d" data-in="1.1" style="left:120px;top:478px;font-size:96px;white-space:nowrap">${esc(b.title)}<br><span class="chip" style="padding:.04em .14em 0">${esc(BEATS.name)}</span>.</div>${vo(b)}`; },
 };
+// 9:16 layouts: same elements, tokens and motion, stacked in one column inside the safe area
+// (text stays in x 84–940 and y 220–1500; the bulbs hug it). Options are 790 wide so the pop overshoot (up to 1.15) stays clear of the right rail.
+const qtagV = (b, extra = "") => `<div class="abs tag" style="left:84px;top:262px"><span class="qchip">Q${esc(b.n)}</span>${esc(b.kicker)}</div>${extra}`;
+const isCam = b => ["cam", "pipL", "pipR", "stack"].includes(b.mode);
+const camBox = (style, lbl) => `<div class="cam" style="${style}"><i class="hd"></i><i class="sh"></i><span class="lbl"><b>●</b> ${lbl}</span></div>`;
+const stampEl = b => `<div class="stamp" data-check-ignore style="visibility:hidden">${esc(b.stamp)}</div>`;
+const BV = {
+  title: (b) => `<div class="abs tag" style="left:84px;top:290px">${esc(b.kicker)}</div>
+    ${bulbs(44, 244, 992, 1232)}
+    <div class="abs" style="left:84px;width:912px;top:480px;text-align:center" data-drop=".2">
+      <div class="d" data-fit="912,150" style="font-size:56px;color:var(--muted)">${esc(b.lead)}</div>
+      <div class="d" data-fit="912,300" style="font-size:150px;margin-top:22px">${esc(BEATS.name)}<span class="red">?</span></div></div>
+    <div class="abs tag" data-in=".9" style="left:84px;width:856px;top:1000px;text-align:center;color:var(--ink);white-space:normal;line-height:1.9"><span class="chip">${esc(b.chip)}</span><br>${esc(b.hint)}</div>
+    <div class="abs tag" style="left:84px;top:1404px">${esc(BEATS.url)}</div>`,
+  qnum: (b) => `<div class="abs tag" style="left:84px;top:262px">${esc(b.kicker)}</div>
+    <div class="abs tag" style="left:84px;top:316px">${esc(b.topic)}</div>
+    <div class="abs d" data-fit="912,140" style="left:84px;top:410px;width:912px;font-size:130px">Question</div>
+    <div class="abs d" style="left:86px;top:545px;font-size:72px;color:var(--muted)">${esc(b.n)} of ${esc(b.of)}</div>
+    <div class="tile" data-spin="0" style="left:300px;top:690px;width:420px;height:500px"><span class="d" style="font-size:400px;line-height:1">${esc(b.n)}</span></div>
+    <div class="sticker" data-slap=".75" style="left:480px;top:1110px;font-size:64px">${esc(b.points)}</div>${vo(b)}`,
+  question: (b) => qtagV(b, `<div class="abs" style="right:84px;top:340px;font:800 48px/1 var(--mono);color:var(--red)">${esc(b.clock)}</div>`) + `
+    <div class="abs d" data-fit="912,400" style="left:84px;top:420px;width:912px;font-size:88px">${em(b.text)}</div>
+    ${opts(b, "pop sm", "left:84px;top:850px;width:790px;gap:18px")}${vo(b)}`,
+  countdown: (b) => qtagV(b) + `
+    <div class="ring" style="left:84px;top:340px;transform:scale(.62);transform-origin:0 0">${Array.from({ length: 10 }, (_, j) => `<i style="transform:rotate(${j * 36}deg)"></i>`).join("")}<b></b></div>
+    <div class="abs d" data-fit="476,300" style="left:520px;top:450px;width:476px;font-size:100px">${em(b.title).replace(" ", "<br>")}</div>
+    ${opts(b, "sm", "left:84px;top:780px;width:790px;gap:18px")}${vo(b)}`,
+  reveal: (b) => isCam(b) ? `${camBox("left:84px;top:262px;width:912px;height:420px", "Host cam")}
+    ${opts(b, "", "left:84px;top:712px;width:790px;gap:12px")}${stampEl(b)}${vo(b)}` : qtagV(b) + `
+    <div class="abs d" data-fit="912,240" style="left:84px;top:340px;width:912px;font-size:72px;color:var(--muted)">${em(b.text)}</div>
+    ${opts(b, "", "left:84px;top:580px;width:790px")}${stampEl(b)}${vo(b)}`,
+  score: (b) => { const digits = String(b.score).padStart(4, "0").split("");
+    const flaps = digits.map((d, j) => (j && (digits.length - j) % 3 === 0 ? `<span class="comma">,</span>` : "") + `<span class="flap" data-final="${d}" data-k="${j}">${d}</span>`).join("");
+    return `<div class="abs tag" style="left:84px;top:262px">${esc(b.kicker)}</div>
+    <div class="abs tag" style="right:84px;top:262px">${esc(b.right)}</div>
+    <div class="abs" style="left:84px;top:330px;white-space:nowrap">${flaps}</div>
+    <div class="prize" data-in=".9" style="left:84px;top:900px;width:790px"><div class="tag">Your prize</div><h3>${esc(b.prize)}</h3>${(b.cmds || []).map(c => `<code>${esc(c)}</code>`).join("")}</div>
+    <div class="abs d" data-in="1.1" data-fit="912,230" style="left:84px;top:620px;width:912px;font-size:96px">${esc(b.title)}<br><span class="chip" style="padding:.04em .14em 0">${esc(BEATS.name)}</span>.</div>${vo(b)}`; },
+};
 const stage = document.getElementById("stage");
 const S = BEATS.beats.map((b) => {
-  const el = document.createElement("section"); el.className = "beat"; el.innerHTML = B[b.type](b); stage.appendChild(el);
+  const el = document.createElement("section"); el.className = "beat"; el.innerHTML = (V ? BV : B)[b.type](b); stage.appendChild(el);
   const q = sel => [...el.querySelectorAll(sel)];
   return { b, el, fits: q("[data-fit]"), fitted: false,
     ins: q("[data-in]").map(e => ({ e, d: +e.dataset.in })), drops: q("[data-drop]"), bulbs: q(".bulb"), spins: q("[data-spin]"),

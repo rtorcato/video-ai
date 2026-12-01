@@ -57,6 +57,12 @@ Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `s
 3. Fix anything `check` can't see (taste, pacing). Then render once: `python3 render.py video index.html out.mp4`. It films 5-second segments in parallel (`--jobs N`, default half the CPUs up to 4), so a 45s video takes well under a minute. If a render stops part-way, run the same command again and it films only the missing segments (`--fresh` starts over). Add `--offline` to fail the render if the page reaches for the network.
 4. Sample a few frames from the MP4 (`select='eq(n\,N)+…',tile=3x3`) to confirm the transitions.
 
+### Vertical (9:16) for Shorts, Reels and TikTok
+
+`python3 render.py --size 1080x1920 video index.html short.mp4` (or `stills`, `check`, `sheet` with the same `--size`). Every shipped template has a vertical layout: when the output is taller than wide, the page gets a 1080x1920 stage and lays itself out for it, from the same `beats.json`. Each style keeps its colours, fonts and motion; only the layout changes. Camera beats become a **stack**: the camera window on top, the graphics underneath (in `beats.json`, `mode: "stack"`; `pipL`/`pipR` draw as a stack on a vertical size). `compose` fills the window the same way: a 16:9 take is centre-cropped to it, a 9:16 phone take fills it. Gameshow and Orbit have no camera beat in their samples: give a `reveal` (Gameshow) or `card` (Orbit) beat `mode: "stack"` to put the camera window on top of it in the vertical render (the 16:9 render ignores it).
+
+Nothing readable goes where the platform UI covers the frame: the top 220px, the bottom 420px, and the right-hand button rail (x > 940 from y 880). On the vertical stage `check` adds a `safe-zone` rule for exactly that, and burned-in `--captions` sit 440px up, at most 800px wide. A page of your own opts in with `<meta name="video-ai:stages" content="1920x1080 1080x1920">` and branches its layout on `innerHeight > innerWidth`; without the tag a vertical size keeps the 16:9 stage and pads the rest. video-pro has no vertical layout yet.
+
 ### Subtitles and captions
 
 Every beat's `vo` line, timed to its beat, makes the subtitles:

@@ -29,6 +29,7 @@ Ask the user where to put it (or read `VIDEO_AI_OUTPUT` from the environment) an
 - Write `source/beats.json`, the same format every video-ai template reads (`scripts/beats.schema.json`; see video-basic's SKILL.md, step 2). video-pro also needs `project`, `kind` (`explainer`, `showcase`…), `fps`, `width`, `height`, `window` and `captions`. Each beat has `id, name, mode, bg, start, end, vo`; beats start at 0 and run back to back. Modes:
   - `cam`: full-frame camera; captions only.
   - `pipL` / `pipR`: camera in the left or right rounded window, graphics on the other side.
+  - video-pro is 16:9 only for now: a vertical `width`/`height` or a `stack` beat fails validation. For 9:16, use video-basic with `--size 1080x1920`.
   - `gfx`: full-screen graphics (camera hidden, voice continues).
 - Mix the modes: open on pipL, alternate pip, gfx and cam, close on pipL. Beats of 4–12s. About 2.5 spoken words per second.
 - `captions`: short pills (2–5 words) with `id, text, start, end, x, y` in global time. In pip beats, place them over the graphics column, not the window.

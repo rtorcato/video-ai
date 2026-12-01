@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
+<meta name="video-ai:stages" content="1920x1080 1080x1920">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family:"Inter Display","Inter",sans-serif;-webkit-font-smoothing:antialiased}
@@ -33,6 +34,9 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family
 .pc .em{width:150px;height:150px;margin:28px auto 0;border-radius:36px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font:90px "Noto Color Emoji"}
 .pc h5{text-align:center;font-size:46px;font-weight:900;letter-spacing:-.04em;margin-top:18px;color:#14141c}
 .pc .lb{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:900 20px "Inter Display";letter-spacing:.08em;color:#15785a;border:3px solid #15785a;border-radius:8px;padding:3px 12px;background:#fff;white-space:nowrap}
+/* 9:16 (html.v): a 1080x1920 stage. Text stays inside the platform-safe area: y 220-1500, and left of x 940 below y 880 */
+html.v,html.v body{width:1080px;height:1920px}
+.chip{position:absolute;font:850 30px "Inter Display","Inter",sans-serif;letter-spacing:.04em;color:#fff;border:3px solid rgba(255,255,255,.7);border-radius:40px;padding:6px 22px;text-transform:uppercase;white-space:nowrap;text-shadow:0 2px 14px rgba(30,20,110,.55)}
 </style></head>
 <body>
 <div class="bg" id="bgPurple"></div><div class="bg" id="bgBlue"></div><div class="bg" id="bgGreen"></div>
@@ -45,6 +49,10 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family
 // scene layout below: tasks, tiles, split, launches. `bg` picks the background. Scenes blur-dissolve
 // across each beat boundary, and every animation time inside a scene is relative to the beat.
 const BEATS=window.BEATS;
+// 9:16: render.py gives a vertical page a 1080x1920 viewport. Every layout below branches on V; motion is the same.
+const V=innerHeight>innerWidth;
+document.documentElement.classList.toggle("v",V);
+const CX=V?540:960, CY=V?870:540;   // centre of the frame's graphics (the "You" hub, centred rows)
 const $=id=>document.getElementById(id);
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const P=(t,s,d)=>clamp((t-s)/d);
@@ -57,13 +65,49 @@ const em=(s,c)=>esc(s).replace(/\*(.+?)\*/g,`<span style="color:${c}">$1</span>`
 const pad=i=>String(i+1).padStart(2,"0");
 const XF=.15;   // half the crossfade: a scene fades in from start-XF and out until end+XF
 
+// ---- 9:16 camera beat ("stack"): a split beat on the vertical stage. The camera is a 984x860 window at the top
+// with a 5px white ring; the title pill, the kicker chip and the checklist rows stack full width under it (y 1030-1492),
+// clear of the window, because render.py compose lays the recorded take over the whole .cam box. The big word runs
+// up the left edge. Same timings and easing as the 16:9 split.
+const STACK={
+  build(el,b){
+    el.innerHTML=`<div class="abs bigword" data-check-ignore style="top:1920px;left:-70px;font-size:340px;font-weight:900;letter-spacing:-.05em;color:rgba(255,255,255,.16);white-space:nowrap;text-transform:uppercase;transform-origin:0 0">${esc(b.bigword||"")}</div>
+  <div class="abs cam" style="left:48px;top:150px;width:984px;height:860px;border-radius:44px;overflow:hidden;background:radial-gradient(ellipse at 70% 20%,rgba(160,110,255,.45),transparent 60%),linear-gradient(170deg,#262b3d,#16182a);box-shadow:0 0 0 5px #fff,0 30px 70px rgba(20,10,80,.45)">
+    <div class="abs" style="left:392px;top:230px;width:200px;height:230px;border-radius:50%;background:#3b4157"></div>
+    <div class="abs" style="left:252px;top:480px;width:480px;height:460px;border-radius:200px 200px 0 0;background:#3b4157"></div>
+    <div class="abs" style="left:36px;top:84px;font:700 24px 'Inter Display';color:#fff;background:rgba(0,0,0,.4);padding:8px 16px;border-radius:12px"><span class="rec" style="color:#ff4d4f">●</span> ${esc(b.camLabel||"Your camera here")}</div>
+  </div>
+  <div class="abs" style="left:72px;top:1040px;width:868px;height:452px;display:flex;flex-direction:column;gap:14px">
+    <div class="pill hd3" style="position:relative;align-self:flex-start;max-width:868px;white-space:normal;line-height:1.05;transform-origin:0 50%">${em(b.title,"#4263eb")}</div>
+    <div class="chip clk" style="position:relative;align-self:flex-start">${b.icon?esc(b.icon)+" ":""}${esc(b.kicker)}</div>
+    ${b.rows.map((r,i)=>`<div class="chk" style="position:relative;width:868px;height:auto;flex:1 1 0;min-height:0"><div class="b">${i+1}</div><div><h4>${esc(r[0])}</h4><p>${esc(r[1])}</p></div></div>`).join("")}
+  </div>`;
+  },
+  anim(el,b,u,t){
+    el.querySelector(".bigword").style.transform=`rotate(-90deg) translateX(${lerp(260,-120,P(u,0,b.end-b.start+2*XF))}px)`;
+    const c=spr(P(u,.2,.9));
+    el.querySelector(".cam").style.transform=`translateX(${(1-c)*-1100}px)`;
+    el.querySelector(".rec").style.opacity=(Math.floor(t*2)%2)?1:.25;
+    // the title pill wipes in where the 16:9 heading card drops in; the chip takes the icon tile's spring
+    const hd=el.querySelector(".hd3"), x=eo(P(u,.6,.4)), sc=spr(P(u,.6,.6));
+    hd.style.clipPath=`inset(0 ${(1-x)*100}% 0 0 round 14px)`;
+    hd.style.transform=`rotate(-1.5deg) scale(${lerp(.9,1,sc)})`;
+    hd.style.opacity=x>0?1:0;
+    const ck=spr(P(u,.85,.8)), clk=el.querySelector(".clk");
+    clk.style.opacity=clamp(P(u,.85,.2)); clk.style.transform=`scale(${lerp(.4,1,ck)}) rotate(${(1-ck)*-20}deg)`;
+    L.split.rows(el,u);
+  }
+};
+
 // ---- scene layouts: build(el, beat) adds the markup once; anim(el, beat, u, t) draws it at u = t - scene in-time
-const TASK_POS=[[250,180],[250,700],[1250,180],[1250,700]];
+// 9:16: 2x2 cards 390 wide, the right column ending at x 940 so it stays left of the platform's button rail
+const TASK_POS=V?[[140,400],[140,1140],[550,400],[550,1140]]:[[250,180],[250,700],[1250,180],[1250,700]];
+const TASK_W=V?390:420;
 const L={
   tasks:{
     build(el,b){
-      el.innerHTML=`<svg class="abs" width="1920" height="1080" style="left:0;top:0"><g class="lines" stroke="rgba(255,255,255,.75)" stroke-width="4" fill="none" stroke-linecap="round"></g></svg>
-  <div class="abs you" style="left:810px;top:390px;width:300px;height:300px;border-radius:50%;background:#fff;box-shadow:0 0 0 14px rgba(255,255,255,.35),0 30px 70px rgba(40,20,120,.35);display:flex;flex-direction:column;align-items:center;justify-content:center">
+      el.innerHTML=`<svg class="abs" width="${V?1080:1920}" height="${V?1920:1080}" style="left:0;top:0"><g class="lines" stroke="rgba(255,255,255,.75)" stroke-width="4" fill="none" stroke-linecap="round"></g></svg>
+  <div class="abs you" style="left:${CX-150}px;top:${CY-150}px;width:300px;height:300px;border-radius:50%;background:#fff;box-shadow:0 0 0 14px rgba(255,255,255,.35),0 30px 70px rgba(40,20,120,.35);display:flex;flex-direction:column;align-items:center;justify-content:center">
     <div style="font-size:96px;font-weight:900;letter-spacing:-.05em;color:#121218;line-height:1">${esc(b.text)}</div>
     <div class="cnt" style="font-size:26px;font-weight:700;color:#5b5f72;margin-top:6px"></div>
   </div>`;
@@ -71,15 +115,15 @@ const L={
       b.tasks.forEach((k,i)=>{
         const [x,y]=TASK_POS[i%4];
         const d=document.createElement("div");d.className="card tc";
-        d.style.left=x+"px";d.style.top=y+"px";
+        d.style.left=x+"px";d.style.top=y+"px";if(V) d.style.width=TASK_W+"px";
         d.innerHTML=`<div class="dots"><i style="background:#ff6b6b"></i><i style="background:#fcc419"></i><i style="background:#51cf66"></i></div>
   <div class="row"><div class="ic" style="border-color:${esc(k.color)}"></div><div><h3>${esc(k.title)}</h3><p>${esc(k.sub)}</p></div></div>
   <div class="bar"><b style="background:${esc(k.color)}"></b></div><div class="st"></div>`;
         el.appendChild(d);
-        const cx=x+210, cy=y+100;
+        const cx=x+TASK_W/2, cy=y+100;
         const l=document.createElementNS("http://www.w3.org/2000/svg","line");
-        l.setAttribute("x1",960);l.setAttribute("y1",540);l.setAttribute("x2",cx);l.setAttribute("y2",cy);
-        const len=Math.hypot(cx-960,cy-540);l.setAttribute("stroke-dasharray",len);l.dataset.len=len;
+        l.setAttribute("x1",CX);l.setAttribute("y1",CY);l.setAttribute("x2",cx);l.setAttribute("y2",cy);
+        const len=Math.hypot(cx-CX,cy-CY);l.setAttribute("stroke-dasharray",len);l.dataset.len=len;
         lines.appendChild(l);
       });
     },
@@ -90,7 +134,7 @@ const L={
       });
       let done=0;
       el.querySelectorAll(".tc").forEach((c,i)=>{
-        const s=spr(P(u,.6+i*.15,.9)), fromX=(TASK_POS[i%4][0]<960?-1:1)*120;
+        const s=spr(P(u,.6+i*.15,.9)), fromX=(TASK_POS[i%4][0]<CX?-1:1)*120;
         c.style.opacity=clamp(P(u,.6+i*.15,.25));
         c.style.transform=`translateX(${(1-s)*fromX}px) scale(${lerp(.85,1,s)})`;
         const fs=1.4+i*.4, f=eio(P(u,fs,1.3));
@@ -106,9 +150,14 @@ const L={
   tiles:{
     build(el,b){
       const n=b.tiles.length, x0=960-(n*290+(n-1)*70)/2;
-      el.innerHTML=`<div class="abs t2" style="left:0;width:1920px;top:150px;text-align:center;font-size:110px;font-weight:900;letter-spacing:-.05em;color:#fff;text-shadow:0 8px 30px rgba(40,20,120,.35)">${em(b.title,"#ffd43b")}</div>
-  ${b.tiles.map((k,i)=>`<div class="tile" style="left:${x0+i*360}px;top:400px"><span class="n">${pad(i)}</span>${esc(k)}</div>`).join("")}
-  ${b.pill?`<div class="pill" style="left:960px;top:800px">${esc(b.pill)}</div>`:""}`;
+      // 9:16: tiles go two to a row (a lone last tile is centred), the title wraps above them, the pill below
+      const tpos=i=>{ if(!V) return [x0+i*360,400];
+        const r=Math.floor(i/2), solo=i===n-1&&n%2===1;
+        return [solo?CX-145:CX-325+(i%2)*360, 640+r*360]; };
+      const rowsV=Math.ceil(n/2);
+      el.innerHTML=`<div class="abs t2" style="${V?"left:140px;width:800px;top:300px":"left:0;width:1920px;top:150px"};text-align:center;font-size:110px;font-weight:900;letter-spacing:-.05em;color:#fff;text-shadow:0 8px 30px rgba(40,20,120,.35)">${em(b.title,"#ffd43b")}</div>
+  ${b.tiles.map((k,i)=>`<div class="tile" style="left:${tpos(i)[0]}px;top:${tpos(i)[1]}px"><span class="n">${pad(i)}</span>${esc(k)}</div>`).join("")}
+  ${b.pill?`<div class="pill" style="left:${CX}px;top:${V?640+rowsV*360-20:800}px">${esc(b.pill)}</div>`:""}`;
     },
     anim(el,b,u){
       const tt=eo(P(u,.2,.6)), t2=el.querySelector(".t2");
@@ -125,6 +174,7 @@ const L={
   },
   split:{
     build(el,b){
+      if(V) return STACK.build(el,b);
       el.innerHTML=`<div class="abs bigword" data-check-ignore style="top:760px;left:0;font-size:340px;font-weight:900;letter-spacing:-.05em;color:rgba(255,255,255,.16);white-space:nowrap;text-transform:uppercase">${esc(b.bigword||"")}</div>
   <div class="abs cam" style="left:60px;top:90px;width:780px;height:900px;border-radius:30px;overflow:hidden;background:radial-gradient(ellipse at 70% 20%,rgba(160,110,255,.45),transparent 60%),linear-gradient(170deg,#262b3d,#16182a);box-shadow:0 30px 70px rgba(20,10,80,.45);border:4px solid rgba(255,255,255,.55)">
     <div class="abs" style="left:290px;top:250px;width:200px;height:230px;border-radius:50%;background:#3b4157"></div>
@@ -139,6 +189,7 @@ const L={
   ${b.rows.map((r,i)=>`<div class="chk" style="left:960px;top:${400+i*150}px"><div class="b">${i+1}</div><div><h4>${esc(r[0])}</h4><p>${esc(r[1])}</p></div></div>`).join("")}`;
     },
     anim(el,b,u,t){
+      if(V) return STACK.anim(el,b,u,t);
       el.querySelector(".bigword").style.transform=`translateX(${lerp(260,-120,P(u,0,b.end-b.start+2*XF))}px)`;
       const c=spr(P(u,.2,.9));
       el.querySelector(".cam").style.transform=`translateX(${(1-c)*-900}px)`;
@@ -147,6 +198,9 @@ const L={
       hd.style.opacity=clamp(P(u,.6,.2)); hd.style.transform=`translateY(${(1-h)*-60}px)`;
       const ck=spr(P(u,.85,.8)), clk=el.querySelector(".clk");
       clk.style.opacity=clamp(P(u,.85,.2)); clk.style.transform=`scale(${lerp(.4,1,ck)}) rotate(${(1-ck)*-20}deg)`;
+      L.split.rows(el,u);
+    },
+    rows(el,u){
       el.querySelectorAll(".chk").forEach((r,i)=>{
         const a=spr(P(u,1.2+i*.15,.8));
         r.style.opacity=clamp(P(u,1.2+i*.15,.25));
@@ -172,10 +226,13 @@ const L={
   launches:{
     build(el,b){
       const n=b.products.length, x0=960-(n*330+(n-1)*40)/2;
-      el.innerHTML=`<div class="abs h4" style="left:0;width:1920px;top:90px;text-align:center;font-size:30px;font-weight:800;letter-spacing:.12em;color:#fff;text-shadow:0 2px 14px rgba(30,20,110,.55);text-transform:uppercase">• ${esc(b.kicker)}</div>
-  ${b.products.map((p,i)=>`<div class="card pc" style="left:${x0+i*370}px;top:230px"><div class="hd">${esc(p[0])}</div><div class="em">${esc(p[1])}</div><h5>${esc(p[2])}</h5><div class="lb">${esc((b.stamp||"Launched").toUpperCase())}</div></div>`).join("")}
-  ${b.pill?`<div class="pill" style="left:960px;top:780px">${esc(b.pill)}</div>`:""}
-  <div class="abs lit" style="left:0;width:1920px;top:890px;text-align:center;font-size:120px;font-weight:900;letter-spacing:-.05em;color:#fff;text-shadow:0 10px 30px rgba(0,60,40,.3)">${esc(b.text)}</div>`;
+      // 9:16: product cards go two to a row; the pill and the closing word stack under them
+      const rowsV=Math.ceil(n/2), endV=350+rowsV*410-30;
+      const ppos=i=>V?[(i===n-1&&n%2===1)?CX-165:CX-350+(i%2)*370, 350+Math.floor(i/2)*410]:[x0+i*370,230];
+      el.innerHTML=`<div class="abs h4" style="left:0;width:${V?1080:1920}px;top:${V?280:90}px;text-align:center;font-size:30px;font-weight:800;letter-spacing:.12em;color:#fff;text-shadow:0 2px 14px rgba(30,20,110,.55);text-transform:uppercase">• ${esc(b.kicker)}</div>
+  ${b.products.map((p,i)=>`<div class="card pc" style="left:${ppos(i)[0]}px;top:${ppos(i)[1]}px"><div class="hd">${esc(p[0])}</div><div class="em">${esc(p[1])}</div><h5>${esc(p[2])}</h5><div class="lb">${esc((b.stamp||"Launched").toUpperCase())}</div></div>`).join("")}
+  ${b.pill?`<div class="pill" style="left:${CX}px;top:${V?endV+40:780}px">${esc(b.pill)}</div>`:""}
+  <div class="abs lit" style="${V?`left:140px;width:800px;top:${endV+150}px`:"left:0;width:1920px;top:890px"};text-align:center;font-size:120px;font-weight:900;letter-spacing:-.05em;color:#fff;text-shadow:0 10px 30px rgba(0,60,40,.3)">${esc(b.text)}</div>`;
     },
     anim(el,b,u){
       const hh=eo(P(u,.2,.5)), h4=el.querySelector(".h4"); h4.style.opacity=hh; h4.style.transform=`translateY(${(1-hh)*-20}px)`;
