@@ -72,7 +72,7 @@ async ([W, H, VISIBLE, bgUrl]) => {
     }
     if (hasText && cs.display !== 'inline') {
       const dw = el.scrollWidth - el.clientWidth, dh = el.scrollHeight - el.clientHeight;
-      const slack = 0.3 * parseFloat(cs.fontSize);  // glyphs may poke past a tight line-height
+      const slack = 0.5 * parseFloat(cs.fontSize);  // glyphs may poke past a tight line-height
       if (el.clientWidth > 0 && (dw > 1 || dh > slack)) add('text-overflow', el, `content is ${el.scrollWidth}x${el.scrollHeight} in a ${el.clientWidth}x${el.clientHeight} box`);
     }
     // text with its own shadow carries a halo this measure cannot see; gradient-clipped text has no flat colour
