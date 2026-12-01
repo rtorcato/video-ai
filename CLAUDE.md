@@ -22,6 +22,7 @@ Look at the stills before the full render. `video-pro` additionally needs DaVinc
 
 - `skills/video-basic/`: `SKILL.md`, `references/style.md` (tokens, helpers, pitfalls), `scripts/` (`render.py`, `parallel.py` for segmented parallel renders, `beats.py`, vendored `fonts/`), `templates/` (default `index.html` plus one folder per style: gameshow, ledger, market, orbit, prompt, walkthrough)
 - `skills/video-pro/`: layered Resolve timeline, `fusion/` title templates, `scripts/`
+- `skills/video-voice/`: `voice.py` (narrate, retime, mix); keeps its own copy of `beats.py` + schema, which CI checks
 - `examples/`: finished sample projects
 - `docs/`: guides (`ADD-A-STYLE.md`, `COPY-A-STYLE.md`, editing, Remotion) and style preview GIFs in `docs/styles/`
 - `scripts/export_remotion.py`: optional Remotion export
