@@ -58,6 +58,17 @@ class TextTest(unittest.TestCase):
         self.assertIn("example.com", md)
         self.assertNotIn("only with 3 or more", md)
 
+    def test_backticks_in_beat_text_keep_the_fence_closed(self):
+        data = make([12, 12, 12], name="x", tagline="run ```rm``` first")
+        md = publish.publish_md(data)
+        self.assertIn("````text\n", md)
+        self.assertIn("\n````\n", md)
+
+    def test_bad_time_is_a_clean_error(self):
+        with self.assertRaises(SystemExit) as e:
+            publish._num("soon", "t")
+        self.assertIn("number of seconds", str(e.exception))
+
     def test_every_template_makes_a_publish_md(self):
         for f in (ROOT / "skills" / "video-basic" / "templates").rglob("beats.json"):
             md = publish.publish_md(beats.load(f))
