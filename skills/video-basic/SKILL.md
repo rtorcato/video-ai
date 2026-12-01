@@ -5,7 +5,7 @@ description: Make a short MP4 explainer or promo video for a software project in
 
 # video-basic: one HTML page → one MP4
 
-Turns a software project (a repo, README, docs site) into a 30–60s 1080p30 MP4: gradient backgrounds, white UI cards that spring in, terminals typing real commands, checklists that tick off, highlighter caption pills, and a rounded box for the presenter's talking head.
+Turns a software project (a repo, README, docs site) into a 30–60s MP4 (1080p30 by default; `--size WxH` and `--fps N` for 4K, 60 fps, etc.): gradient backgrounds, white UI cards that spring in, terminals typing real commands, checklists that tick off, highlighter caption pills, and a rounded box for the presenter's talking head.
 
 It costs nothing to render: no Remotion license, no paid AI video credits. The video is one self-contained `index.html` with a deterministic `render(t)`, filmed frame by frame by Playwright and piped into ffmpeg.
 

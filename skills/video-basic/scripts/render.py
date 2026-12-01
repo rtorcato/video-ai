@@ -1,7 +1,10 @@
 """Film an HTML video page frame by frame with headless Chrome and encode it with ffmpeg.
 
-  python3 render.py stills <page.html> <t> [<t> ...]        -> stills/still_<t>.jpg next to the page
-  python3 render.py video  <page.html> <out.mp4> [seconds]  -> 1080p30 H.264 MP4
+  python3 render.py [--size WxH] [--fps N] stills <page.html> <t> [<t> ...]       -> stills/still_<t>.jpg next to the page
+  python3 render.py [--size WxH] [--fps N] video  <page.html> <out.mp4> [seconds] -> H.264 MP4 (default 1920x1080 @ 30)
+
+Pages are designed on a 1920x1080 stage. --size scales that stage to the output (3840x2160 = 2x, exact).
+A size that is not 16:9 keeps the stage scale and pads the rest; vertical layouts need their own template.
 
 The page must expose a deterministic window.render(t) (t in seconds). The duration comes from the
 command line, or from window.DURATION in the page.
@@ -13,6 +16,36 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 FPS = 30
+W, H = 1920, 1080
+STAGE_W, STAGE_H = 1920, 1080
+
+
+def parse_opts(argv):
+    """Pull --size WxH / --fps N out of argv (before or after the mode); return the remaining args."""
+    global FPS, W, H
+    rest, i = [], 0
+    while i < len(argv):
+        a = argv[i]
+        if a in ("--size", "--fps") and i + 1 < len(argv):
+            v = argv[i + 1]
+            i += 2
+        elif a.startswith(("--size=", "--fps=")):
+            a, v = a.split("=", 1)
+            i += 1
+        else:
+            rest.append(a)
+            i += 1
+            continue
+        try:
+            if a == "--size":
+                W, H = (int(x) for x in v.lower().split("x"))
+            else:
+                FPS = int(v)
+        except ValueError:
+            raise SystemExit(f"bad {a} value: {v!r} (use --size WxH, --fps N)")
+        if min(W, H, FPS) < 1 or W % 2 or H % 2:
+            raise SystemExit("--size must be positive even numbers (H.264 yuv420p) and --fps >= 1")
+    return rest
 
 
 def launch(p):
@@ -27,25 +60,27 @@ def launch(p):
 
 
 def main():
-    if len(sys.argv) < 4 or sys.argv[1] not in ("stills", "video"):
+    args = parse_opts(sys.argv[1:])
+    if len(args) < 3 or args[0] not in ("stills", "video"):
         raise SystemExit(__doc__)
-    mode, page_path = sys.argv[1], Path(sys.argv[2]).resolve()
+    mode, page_path = args[0], Path(args[1]).resolve()
+    scale = min(W / STAGE_W, H / STAGE_H)
     with sync_playwright() as p:
         b = launch(p)
-        pg = b.new_page(viewport={"width": 1920, "height": 1080}, device_scale_factor=1)
+        pg = b.new_page(viewport={"width": round(W / scale), "height": round(H / scale)}, device_scale_factor=scale)
         pg.goto(page_path.as_uri())
         pg.evaluate("document.fonts.ready.then(() => true)")  # web fonts (the style templates) before frame 0
         pg.wait_for_timeout(600)
         if mode == "stills":
             out_dir = page_path.parent / "stills"
             out_dir.mkdir(exist_ok=True)
-            for t in sys.argv[3:]:
+            for t in args[2:]:
                 pg.evaluate(f"render({float(t)})")
                 pg.screenshot(path=str(out_dir / f"still_{t}.jpg"), type="jpeg", quality=92)
             print("stills in", out_dir)
         else:
-            out = Path(sys.argv[3]).resolve()
-            dur = float(sys.argv[4]) if len(sys.argv) > 4 else pg.evaluate("window.DURATION")
+            out = Path(args[2]).resolve()
+            dur = float(args[3]) if len(args) > 3 else pg.evaluate("window.DURATION")
             if not dur:
                 raise SystemExit("Give the duration in seconds, or set window.DURATION in the page.")
             tmp = out.with_name(out.stem + ".part.mp4")
