@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<!--
+  repo-ai, video-pro. The layered package (camera, graphics, captions) in the Prompt look:
+  JetBrains Mono, flat panels, one mint accent, hard cuts. Beat timing comes from beats.json (retimed to the narration),
+  so every animation is a fraction of its beat, not a fixed second.
+-->
+<html><head><meta charset="utf-8">
+<link href="fonts/fonts.css" rel="stylesheet">
+<script src="beats.js"></script>
+<script src="captures/cli/capture.meta.js"></script><script src="captures/docs/capture.meta.js"></script><script src="capture.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0A0D0B;--panel:#111612;--line:#2E3A31;--ink:#DCE6DE;--muted:#8B9B8F;--acc:#4ADE9B;--accInk:#06120B;--hi:#FFC547;--hiInk:#140F02;--mono:"JetBrains Mono",monospace}
+html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;font-family:var(--mono);color:var(--ink);-webkit-font-smoothing:antialiased}
+.abs{position:absolute}
+#bg{position:absolute;inset:0;background:var(--bg)}
+#ring{position:absolute;border:4px solid var(--acc);border-radius:34px;display:none}
+.scene{position:absolute;inset:0;display:none}
+.tabs{position:absolute;left:0;right:0;top:0;height:64px;border-bottom:2px solid var(--line);display:flex;align-items:center;font:700 22px/1 var(--mono);color:var(--muted)}
+.tabs span{padding:0 34px;height:100%;display:flex;align-items:center;border-right:2px solid var(--line)}
+.tabs span.on{color:var(--ink);background:var(--panel);box-shadow:inset 0 -4px 0 var(--acc)}
+.box{position:absolute;border:3px solid var(--line);background:var(--panel)}
+.box .t{position:absolute;top:-22px;left:30px;background:var(--bg);padding:0 14px;font:700 26px/1.4 var(--mono);color:var(--acc)}
+.chip{display:inline-block;border:2px solid var(--line);padding:6px 14px;font:700 24px/1.2 var(--mono);color:var(--ink);margin-right:10px}
+.chip.g{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.chip.y{background:var(--hi);border-color:var(--hi);color:var(--hiInk)}
+.acc{color:var(--acc)}.mut{color:var(--muted)}
+.cur{display:inline-block;width:.55em;height:.95em;background:var(--acc);vertical-align:-.1em;margin-left:.08em}
+.stage{position:absolute;width:310px;height:300px;border:3px solid var(--line);background:var(--panel);padding:26px 24px}
+.stage .n{font:700 26px var(--mono);color:var(--muted)}
+.stage h3{font:800 38px/1.15 var(--mono);margin-top:18px}
+.stage p{font:400 24px/1.4 var(--mono);color:var(--muted);margin-top:14px}
+.stage.on{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.stage.on .n,.stage.on p{color:var(--accInk)}
+.arrow{position:absolute;font:800 46px var(--mono);color:var(--muted);width:40px;text-align:center}
+.row{position:absolute;left:160px;width:1600px;height:118px;border:3px solid var(--line);background:var(--panel);display:flex;align-items:center;padding:0 34px;font:400 34px var(--mono)}
+.row b{font:800 38px var(--mono);width:560px;white-space:nowrap}
+.row i{font-style:normal;color:var(--muted);width:680px;white-space:nowrap}
+.row u{text-decoration:none;font:700 28px var(--mono);margin-left:auto;border:2px solid var(--line);padding:6px 16px}
+.row.on{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.row.on i{color:var(--accInk)}.row.on u{border-color:var(--accInk)}
+.pill{position:absolute;background:var(--hi);color:var(--hiInk);font:800 50px/1 var(--mono);letter-spacing:-.03em;padding:14px 26px;white-space:nowrap}
+/* camera placeholder */
+#cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:960px 540px;display:none;overflow:hidden;background:#151B17}
+#cam .hd{position:absolute;left:830px;top:250px;width:260px;height:300px;border-radius:50%;background:#26302A}
+#cam .sh{position:absolute;left:640px;top:580px;width:640px;height:560px;border-radius:280px 280px 0 0;background:#26302A}
+#cam .lb{position:absolute;left:520px;top:170px;font:700 26px var(--mono);color:#fff;background:rgba(0,0,0,.55);padding:10px 18px}
+#cam .tc{position:absolute;right:520px;top:170px;font:700 26px var(--mono);color:#AFC0B3;background:rgba(0,0,0,.55);padding:10px 16px}
+#cam .vo{position:absolute;left:520px;width:880px;bottom:70px;font:700 32px/1.3 var(--mono);color:#fff;background:rgba(0,0,0,.65);padding:18px 24px;text-align:center}
+#cam .vo small{display:block;font:800 18px var(--mono);letter-spacing:.14em;color:#4ADE9B;margin-bottom:6px}
+</style></head>
+<body>
+<div id="cam" data-check-ignore><div class="hd"></div><div class="sh"></div><div class="lb"><span id="recdot" style="color:#ff4d4f">●</span> A-ROLL PLACEHOLDER</div><div class="tc" id="tc">00:00</div><div class="vo"><small>SAY THIS</small><span id="voline"></span></div></div>
+<div id="bg"></div>
+<div id="ring"></div>
+
+<!-- b1 hook (camera left) -->
+<div class="scene" id="b1">
+  <div class="abs mut" style="left:980px;top:90px;font:700 24px var(--mono)">sample repo · illustration</div>
+  <div class="box" id="i1" style="left:980px;top:170px;width:860px;height:230px;padding:36px 34px">
+    <div class="t">issue #42</div>
+    <div style="font:800 44px/1.2 var(--mono)">Retry failed uploads</div>
+    <div style="margin-top:30px"><span class="chip g" id="lab1">ai-ready</span></div>
+  </div>
+  <div class="abs acc" id="ar1" style="left:980px;width:860px;top:420px;text-align:center;font:800 56px var(--mono)">↓ loop</div>
+  <div class="box" id="p1" style="left:980px;top:540px;width:860px;height:300px;padding:36px 34px">
+    <div class="t">pull request #43</div>
+    <div style="font:800 44px/1.2 var(--mono)">Retry failed uploads</div>
+    <div style="margin-top:30px"><span class="chip" id="c1a">ai-ok-code</span><span class="chip" id="c1b">ai-ok-sec</span></div>
+    <div style="margin-top:22px"><span class="chip y" id="c1c">merge-ready</span></div>
+  </div>
+</div>
+
+<!-- b2 hero -->
+<div class="scene" id="b2">
+  <div class="tabs"><span class="on">repo-ai</span><span>setup</span></div>
+  <img src="icon.png" id="ic2" class="abs" style="left:150px;top:210px;width:180px;height:180px">
+  <div class="abs" id="w2" style="left:150px;top:420px;font:800 118px/1 var(--mono);letter-spacing:-.04em;white-space:nowrap"><span class="mut">@rtorcato/</span>repo-ai</div>
+  <div class="abs" id="g2" style="left:150px;top:580px;font:400 40px/1.4 var(--mono);color:var(--muted);white-space:nowrap">issue → loop → PR → two reviews → <span class="acc">you merge</span></div>
+  <div class="box" id="cmd2" style="left:150px;top:720px;width:1180px;height:120px;padding:0 34px;display:flex;align-items:center;font:700 40px var(--mono)"><span class="acc">$&nbsp;</span><span id="t2"></span></div>
+</div>
+
+<!-- b3 loop -->
+<div class="scene" id="b3">
+  <div class="tabs"><span class="on">the loop</span><span>label-driven</span></div>
+  <div class="stage" id="s0" style="left:105px;top:300px"><div class="n">01</div><h3>ai-ready issue</h3><p>you label it</p></div>
+  <div class="stage" id="s1" style="left:455px;top:300px"><div class="n">02</div><h3>own git worktree</h3><p>one per issue</p></div>
+  <div class="stage" id="s2" style="left:805px;top:300px"><div class="n">03</div><h3>pull request</h3><p>opened by the agent</p></div>
+  <div class="stage" id="s3" style="left:1155px;top:300px"><div class="n">04</div><h3>two agent reviews</h3><p>code · security</p></div>
+  <div class="stage" id="s4" style="left:1505px;top:300px"><div class="n">05</div><h3>you merge</h3><p>merge-ready</p></div>
+  <div class="arrow" style="left:415px;top:420px">→</div><div class="arrow" style="left:765px;top:420px">→</div><div class="arrow" style="left:1115px;top:420px">→</div><div class="arrow" style="left:1465px;top:420px">→</div>
+  <div class="abs" id="n3" style="left:105px;top:700px;width:1710px;font:400 38px/1.5 var(--mono);color:var(--muted)">Label-driven. State lives in GitHub labels, so a restart costs nothing.</div>
+</div>
+
+<!-- b5 real CLI (camera right, column x 60..900) -->
+<div class="scene" id="b5">
+  <div class="abs" id="k5" style="left:60px;top:90px;font:800 34px var(--mono);color:var(--acc)">THE CLI · REAL OUTPUT</div>
+  <div class="box" id="term5" style="left:60px;top:170px;width:840px;height:492px;padding:10px;overflow:hidden"><img id="im5" style="width:818px;height:460px;display:block;margin-top:2px;object-fit:cover"></div>
+  <div class="box" id="x5" style="left:60px;top:740px;width:840px;height:200px;padding:30px 34px;font:400 30px/1.5 var(--mono)"><div class="t">loop tier</div><span class="acc">both</span> docs-only PR, one reviewer<br><span class="acc">split</span> code + security reviewers</div>
+</div>
+
+<!-- b6 docs -->
+<div class="scene" id="b6">
+  <div class="tabs"><span class="on">docs.torcato.dev/repo-ai</span><span>captured live</span></div>
+  <div class="box" id="f6" style="left:256px;top:112px;width:1408px;height:802px;padding:5px;overflow:hidden"><img id="im6" style="width:1398px;height:786px;display:block"></div>
+  <div class="abs mut" id="n6" style="left:256px;top:950px;font:400 30px var(--mono)">Minimum path · Getting started · The AI Loop · Run in Docker</div>
+</div>
+
+<!-- b7 labels -->
+<div class="scene" id="b7">
+  <div class="tabs"><span class="on">labels</span><span>whose turn</span></div>
+  <div class="row" id="r0" style="top:130px"><b>ai-ready</b><i>issue is queued</i><u>the loop</u></div>
+  <div class="row" id="r1" style="top:270px"><b>ai-wip</b><i>claimed, worktree exists</i><u>the agent</u></div>
+  <div class="row" id="r2" style="top:410px"><b>ai-review</b><i>PR open, reviews run</i><u>reviewers</u></div>
+  <div class="row" id="r3" style="top:550px"><b>ai-ok-code + ai-ok-sec</b><i>both passed</i><u>the loop</u></div>
+  <div class="row" id="r4" style="top:690px"><b>merge-ready</b><i>green and mergeable</i><u>YOU</u></div>
+  <div class="abs mut" id="n7" style="left:160px;top:860px;font:400 32px/1.5 var(--mono)">A claim label that sits for 45 minutes means its agent died; the next tick clears it.</div>
+</div>
+
+<!-- b9 outro (camera left) -->
+<div class="scene" id="b9">
+  <div class="box" id="o1" style="left:980px;top:110px;width:860px;height:190px;padding:0 34px;display:flex;align-items:center;font:700 34px/1.3 var(--mono)"><div class="t">try it</div><div><span class="acc">$</span> npx @rtorcato/repo-ai setup</div></div>
+  <div class="box" id="o2" style="left:980px;top:360px;width:860px;height:250px;padding:34px;font:400 32px/1.8 var(--mono)"><div class="t">read more</div>docs.torcato.dev/repo-ai<br>github.com/rtorcato/repo-ai<br><span class="mut">MIT · Claude Code only for now</span></div>
+  <div class="box" id="o3" style="left:980px;top:680px;width:860px;height:250px;padding:34px;font:700 32px/1.5 var(--mono);border-color:var(--hi)"><div class="t" style="color:var(--hi)">before you run it</div>Agents run unattended and spend your credits. <span style="color:var(--hi)">Set spend limits.</span></div>
+</div>
+
+<div id="caps"></div>
+
+<script>
+const C=window.BEATS,$=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const cli=Capture.load("cli","captures/cli"),docs=Capture.load("docs","captures/docs");
+window.LAYER="preview";
+C.captions.forEach(c=>{const d=document.createElement("div");d.className="pill";d.id=c.id;d.style.left=c.x+"px";d.style.top=c.y+"px";d.style.transform="translateX(-50%)";d.textContent=c.text;$("caps").appendChild(d);});
+// hard cuts: an element is either there or not, at a fraction f of its beat
+const show=(el,on)=>{el.style.visibility=on?"visible":"hidden";};
+const on=(el,f,at)=>show(el,f>=at);
+const setOn=(el,v)=>el.classList.toggle("on",v);
+function typed(el,text,u,s,cps){const n=Math.floor(clamp((u-s)*cps,0,text.length));el.innerHTML=text.slice(0,n).replace(/&/g,"&amp;")+(n<text.length||Math.floor(u*2.5)%2===0?'<span class="cur"></span>':'');}
+function holePath(w){const {x,y,w:W,h:H,r}=w;return `path(evenodd,"M0 0H1920V1080H0Z M${x+r} ${y}H${x+W-r}A${r} ${r} 0 0 1 ${x+W} ${y+r}V${y+H-r}A${r} ${r} 0 0 1 ${x+W-r} ${y+H}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+H-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z")`;}
+const anim={
+ b1(u,f){on($("i1"),f,.08);on($("lab1"),f,.15);on($("ar1"),f,.38);on($("p1"),f,.5);on($("c1a"),f,.62);on($("c1b"),f,.72);on($("c1c"),f,.86);
+   $("c1a").classList.toggle("g",f>=.62);$("c1b").classList.toggle("g",f>=.72);},
+ b2(u,f){on($("ic2"),f,.05);on($("w2"),f,.1);on($("g2"),f,.2);on($("cmd2"),f,.3);typed($("t2"),"npx @rtorcato/repo-ai setup",u,2.6,16);},
+ b3(u,f){for(let i=0;i<5;i++){setOn($("s"+i),f>=.06+i*.15);}on($("n3"),f,.84);},
+ b5(u,f){on($("k5"),f,.04);on($("term5"),f,.08);cli.show($("im5"),u-.5);on($("x5"),f,.62);},
+ b6(u,f){docs.show($("im6"),u-.3);on($("n6"),f,.15);},
+ b7(u,f){const at=[.05,.2,.35,.52,.7];let cur=-1;for(let i=0;i<5;i++){show($("r"+i),f>=at[i]);if(f>=at[i])cur=i;}
+   for(let i=0;i<5;i++)setOn($("r"+i),i===cur);on($("n7"),f,.88);},
+ b9(u,f){on($("o1"),f,.06);on($("o2"),f,.25);on($("o3"),f,.5);}
+};
+window.render=function(t){
+  const L=window.LAYER,beat=C.beats.find(b=>t>=b.start&&t<b.end)||C.beats[C.beats.length-1],u=t-beat.start,f=u/(beat.end-beat.start);
+  const showCam=L==="cam"||L==="preview",showGfx=L==="gfx"||L==="preview",showCap=L==="cap"||L==="preview";
+  const cam=$("cam");cam.style.display=showCam?"block":"none";
+  $("voline").textContent=beat.vo;$("recdot").style.opacity=(Math.floor(t*2)%2)?1:.25;
+  $("tc").textContent=String(Math.floor(t/60)).padStart(2,"0")+":"+String(Math.floor(t%60)).padStart(2,"0");
+  const win=beat.mode==="pipL"?C.window.left:beat.mode==="pipR"?C.window.right:null;
+  if(L==="preview"&&win){const k=C.window.cameraScale;cam.style.transform=`translate(${(win.x+win.w/2)-960}px,${(win.y+win.h/2)-540}px) scale(${k})`;}else cam.style.transform="none";
+  const bg=$("bg"),ring=$("ring");
+  if(showGfx&&beat.mode!=="cam"){bg.style.display="block";bg.style.clipPath=win?holePath(win):"none";
+    if(win){ring.style.display="block";Object.assign(ring.style,{left:(win.x-4)+"px",top:(win.y-4)+"px",width:(win.w+8)+"px",height:(win.h+8)+"px"});}else ring.style.display="none";}
+  else{bg.style.display="none";ring.style.display="none";}
+  document.querySelectorAll(".scene").forEach(s=>s.style.display="none");
+  if(showGfx&&beat.mode!=="cam"&&$(beat.id)){$(beat.id).style.display="block";anim[beat.id](u,f);}
+  C.captions.forEach(c=>{const el=$(c.id);el.style.display=(showCap&&t>=c.start&&t<c.end)?"block":"none";});
+};
+Promise.all([cli.ready(),docs.ready()]).then(()=>{window.__ready=true;});
+window.render(0);
+</script>
+</body></html>
