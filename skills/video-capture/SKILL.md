@@ -42,6 +42,6 @@ Frames are plain images, so the page stays a pure function of `t` and `render.py
 
 ## 3. Check
 
-Run `render.py stills` at a few times and look: the web UI should show the real state, the terminal should show the real output. `examples/capture-demo/make.sh` does the whole loop for a local page plus a terminal session and renders them side by side in one card.
+Run `render.py stills` at a few times and look: the web UI should show the real state, the terminal should show the real output. The capture-demo example (make.sh, in the repo's examples folder) does the whole loop for a local page plus a terminal session and renders them side by side in one card.
 
 Don't capture pages you don't own or that show secrets, tokens or personal data; the frames are filmed exactly as rendered.
