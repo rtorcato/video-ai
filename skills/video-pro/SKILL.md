@@ -29,11 +29,11 @@ Ask the user where to put it (or read `VIDEO_AI_OUTPUT` from the environment) an
 - Write `source/beats.json`, the same format every video-ai template reads (`scripts/beats.schema.json`; see video-basic's SKILL.md, step 2). video-pro also needs `project`, `kind` (`explainer`, `showcase`…), `fps`, `width`, `height`, `window` and `captions`. Each beat has `id, name, mode, bg, start, end, vo`; beats start at 0 and run back to back. Modes:
   - `cam`: full-frame camera; captions only.
   - `pipL` / `pipR`: camera in the left or right rounded window, graphics on the other side.
-  - video-pro is 16:9 only for now: a vertical `width`/`height` or a `stack` beat fails validation. For 9:16, use video-basic with `--size 1080x1920`.
+  - `stack`: camera window on top, graphics below, for the vertical 9:16 stage (1080x1920). On a vertical size `pipL` and `pipR` draw as `stack` too; on 16:9 `stack` draws like `pipL`. Set `width`/`height` to 1080x1920 in `beats.json` or pass `--size 1080x1920` to `render.py` and `make_fcpxml.py`.
   - `gfx`: full-screen graphics (camera hidden, voice continues).
 - Mix the modes: open on pipL, alternate pip, gfx and cam, close on pipL. Beats of 4–12s. About 2.5 spoken words per second.
 - `captions`: short pills (2–5 words) with `id, text, start, end, x, y` in global time. In pip beats, place them over the graphics column, not the window.
-- Window geometry (1920×1080): left `x60 y60 w840 h960 r34`, right `x1020`. Camera scale `0.9`.
+- Window geometry (1920×1080): left `x60 y60 w840 h960 r34`, right `x1020`. Camera scale `0.9`. Vertical (1080×1920): `window.stack` `x48 y235 w984 h600 r44`, graphics in y 870–1490, same tokens, fonts and motion. Text stays in the platform safe zone (top 220px, bottom 420px, button rail x > 940 from y 880) and `check` runs its `safe-zone` rule. Captions sit centred over the bottom of the camera window, or at y 1400 when there is no window.
 
 ## 2. One page, four layers
 

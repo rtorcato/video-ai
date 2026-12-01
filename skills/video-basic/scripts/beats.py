@@ -149,9 +149,6 @@ def load_pro(path):
     data = load(path, require=PRO_KEYS)
     bad = [f"beats[{i}] ({b['id']}): video-pro needs 'mode' and 'name'" for i, b in enumerate(data["beats"])
            if "mode" not in b or "name" not in b]
-    if data["height"] > data["width"] or any(b.get("mode") == "stack" for b in data["beats"]):
-        bad.append("video-pro has no vertical (9:16) layout yet: keep width > height and use pipL/pipR. "
-                   "video-basic renders 9:16 with --size 1080x1920.")
     if bad:
         raise BeatsError(path, bad)
     return data

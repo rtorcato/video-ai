@@ -50,6 +50,9 @@ with tempfile.TemporaryDirectory() as tmp:  # video-pro reads beats.json next to
     res = run(["render.py", "check"], tmp)
     if res.returncode != 0:
         errors.append(f"video-pro template failed check:\n{res.stderr}")
+    res = run(["render.py", "--size", "1080x1920", "check"], tmp)
+    if res.returncode != 0:
+        errors.append(f"video-pro template failed check at 1080x1920:\n{res.stderr}")
 
 for e in errors:
     print("FAIL", e)

@@ -30,6 +30,10 @@
       "properties": {
         "left": { "$ref": "#/$defs/rect" },
         "right": { "$ref": "#/$defs/rect" },
+        "stack": {
+          "$ref": "#/$defs/rect",
+          "description": "The camera window on a vertical (taller than wide) stage, where pipL, pipR and stack all draw as stack. Defaults to x48 y235 w984 h600 r44 on the 1080x1920 stage."
+        },
         "cameraScale": { "type": "number", "exclusiveMinimum": 0 }
       }
     },

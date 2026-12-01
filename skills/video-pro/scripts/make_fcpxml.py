@@ -24,8 +24,7 @@ try:
     CFG = beats.load_pro(HERE / "beats.json")
 except beats.BeatsError as e:
     raise SystemExit(str(e)) from None
-STAGE_W, STAGE_H = CFG["width"], CFG["height"]  # beats.json window coordinates are in these pixels
-W, H, FPS = STAGE_W, STAGE_H, CFG["fps"]
+W, H, FPS = CFG["width"], CFG["height"], CFG["fps"]
 _args, _i = [], 1
 while _i < len(sys.argv):
     _a = sys.argv[_i]
@@ -47,6 +46,11 @@ while _i < len(sys.argv):
         raise SystemExit(f"bad {_a} value: {_v!r} (use --size WxH, --fps N)")
     if min(W, H, FPS) < 1:
         raise SystemExit("--size and --fps must be positive")
+# the page is laid out on 1920x1080, or on 1080x1920 for an output taller than wide; beats.json window
+# coordinates are in those pixels (render.py picks the stage the same way)
+STAGE_W, STAGE_H = (1080, 1920) if H > W else (1920, 1080)
+WINDOW_MODES = ("pipL", "pipR", "stack")
+STACK_DEFAULT = {"x": 48, "y": 235, "w": 984, "h": 600, "r": 44}  # the vertical camera window when beats.json has no window.stack
 ROOT = Path(_args[0]) if _args else HERE.parent
 KIND = CFG.get("kind", "explainer")  # used in the timeline and file names
 
@@ -85,7 +89,7 @@ for b in CFG["beats"]:
     if b["mode"] != "cam":
         # Transparent layers are PNG sequences: Resolve ignores alpha in ffmpeg-made ProRes 4444,
         # but reads it from PNG frames. Pointing at frame 0001 makes Resolve pick up the whole sequence.
-        rel = (f"media/graphics/{slug(b)}/{slug(b)}_0001.png" if b["mode"] in ("pipL", "pipR")
+        rel = (f"media/graphics/{slug(b)}/{slug(b)}_0001.png" if b["mode"] in WINDOW_MODES
                else f"media/graphics/{slug(b)}.mp4")
         assets.append(f'<asset id="g_{b["id"]}" name="{slug(b)}" start="0s" duration="{tm(b["end"] - b["start"])}" '
                       f'hasVideo="1" format="r1"><media-rep kind="original-media" '
@@ -98,9 +102,14 @@ for c in CFG["captions"]:
 for b in CFG["beats"]:
     s, e = b["start"], b["end"]
     inner = []
-    if b["mode"] in ("pipL", "pipR"):
-        w = CFG["window"]["left" if b["mode"] == "pipL" else "right"]
-        k = CFG["window"]["cameraScale"]
+    if b["mode"] in WINDOW_MODES:
+        # on a vertical stage pipL, pipR and stack all draw the camera in the one stack window
+        if H > W:
+            w = CFG["window"].get("stack", STACK_DEFAULT)
+            k = max(CFG["window"]["cameraScale"], w["w"] / STAGE_W + 0.01)
+        else:
+            w = CFG["window"]["right" if b["mode"] == "pipR" else "left"]
+            k = CFG["window"]["cameraScale"]
         # FCPXML position is in percent of frame height, origin at centre, +y up.
         # Window coordinates are stage pixels, and percent-of-height is the same at any uniform scale.
         px = ((w["x"] + w["w"] / 2) - STAGE_W / 2) / STAGE_H * 100
