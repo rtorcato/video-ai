@@ -13,6 +13,7 @@ The output is as long as the render; audio past the take's end is silence.
 """
 import argparse
 import json
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -99,20 +100,29 @@ def make_mask(path, w, h, r):
                     "-vf", f"format=gray,geq=lum='{expr}'", "-frames:v", "1", str(path)], check=True)
 
 
-def sendcmd_script(track, fps, groups, offscreen_x):
-    """sendcmd lines that move overlay@cK to the box on frames that use size group K, offscreen otherwise."""
-    lines, last = [], {}
-    for i, box in enumerate(track):
-        t = max(0.0, (i - 0.5) / fps)
-        cmds = []
-        for k, size in enumerate(groups):
-            pos = (box[0], box[1]) if box and box[2:] == size else (offscreen_x, 0)
-            if last.get(k) != pos:
-                last[k] = pos
-                cmds += [f"overlay@c{k} x {pos[0]}", f"overlay@c{k} y {pos[1]}"]
-        if cmds:
-            lines.append(f"{t:.6f} " + ", ".join(cmds) + ";")
-    return "\n".join(lines) + "\n"
+def position_exprs(track, groups, offscreen_x):
+    """Per size group, overlay x/y expressions in the frame number n: the box where that group is in use,
+    offscreen elsewhere. Evaluated by overlay itself on each frame, so the take cannot drift a frame or two
+    off the box the way sendcmd can when overlay queues frames."""
+    exprs = []
+    for size in groups:
+        runs = []  # [first frame, last frame, x, y]
+        for i, box in enumerate(track):
+            if box and box[2:] == size:
+                if runs and runs[-1][1] == i - 1 and runs[-1][2:] == [box[0], box[1]]:
+                    runs[-1][1] = i
+                else:
+                    runs.append([i, i, box[0], box[1]])
+        x = "+".join([str(offscreen_x)] + [f"between(n,{a},{b})*{bx - offscreen_x}" for a, b, bx, _ in runs])
+        y = "+".join(["0"] + [f"between(n,{a},{b})*{by}" for a, b, _, by in runs if by])
+        exprs.append((x, y))
+    return exprs
+
+
+def ffmpeg_major():
+    out = subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True).stdout
+    m = re.match(r"ffmpeg version n?(\d+)\.", out)
+    return int(m.group(1)) if m else 0
 
 
 def compose(page, render, take, out, offset=0.0, sel=".cam", offline=False):
@@ -134,7 +144,7 @@ def compose(page, render, take, out, offset=0.0, sel=".cam", offline=False):
 
     with tempfile.TemporaryDirectory(prefix="compose_") as tmp:
         tmp = Path(tmp)
-        (tmp / "cmds.txt").write_text(sendcmd_script(track, fps, groups, w + 16))
+        exprs = position_exprs(track, groups, w + 16)
         cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(render)]
         if offset < 0:
             cmd += ["-ss", f"{-offset:.6f}"]
@@ -143,7 +153,7 @@ def compose(page, render, take, out, offset=0.0, sel=".cam", offline=False):
         splits = "".join(f"[tk{k}]" for k in range(len(groups)))
         f = [f"[1:v]fps={fps:.6f},setpts=PTS-STARTPTS{shift},format=yuva420p"
              + (f",split={len(groups)}{splits}" if len(groups) > 1 else "[tk0]")]
-        f.append(f"[0:v]sendcmd=f='{(tmp / 'cmds.txt').as_posix()}'[v0]")
+        f.append("[0:v]null[v0]")
         for k, (bw, bh, r) in enumerate(groups):
             make_mask(tmp / f"mask{k}.png", bw, bh, r)
             cmd += ["-loop", "1", "-i", str(tmp / f"mask{k}.png")]
@@ -151,7 +161,8 @@ def compose(page, render, take, out, offset=0.0, sel=".cam", offline=False):
             f.append(f"[tk{k}]scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},setsar=1[s{k}]")
             f.append(f"[{m}:v]format=gray[m{k}]")
             f.append(f"[s{k}][m{k}]alphamerge[a{k}]")
-            f.append(f"[v{k}][a{k}]overlay@c{k}=x={w + 16}:y=0:eof_action=pass:repeatlast=0:format=auto[v{k + 1}]")
+            x, y = exprs[k]
+            f.append(f"[v{k}][a{k}]overlay=x='{x}':y='{y}':eval=frame:eof_action=pass:repeatlast=0:format=auto[v{k + 1}]")
         vout = f"[v{len(groups)}]"
         maps = ["-map", vout]
         if take_audio:
@@ -161,7 +172,10 @@ def compose(page, render, take, out, offset=0.0, sel=".cam", offline=False):
         else:
             print(f"warning: {take.name} has no audio; the output keeps the render's audio, if any")
             maps += ["-map", "0:a?", "-c:a", "copy"]
-        cmd += ["-filter_complex", ";".join(f), *maps, "-t", f"{dur:.6f}", "-r", f"{fps:.6f}",
+        # The graph goes in a file: a long moving-box track would overflow one argv string.
+        (tmp / "graph.txt").write_text(";".join(f))
+        graph_opt = "-/filter_complex" if ffmpeg_major() >= 7 else "-filter_complex_script"
+        cmd += [graph_opt, str(tmp / "graph.txt"), *maps, "-t", f"{dur:.6f}", "-r", f"{fps:.6f}",
                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
                 "-movflags", "+faststart", str(out)]
         r = subprocess.run(cmd)
