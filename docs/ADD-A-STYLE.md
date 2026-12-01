@@ -27,7 +27,7 @@ Then change the identity of the copy, in the page itself:
 
 - the header comment (name, what it's for, fonts, motion in one line);
 - `const STYLE = "ledger"` to `"<style>"`. This single string sets the body class and the key read from `brand.json` `styles`, so it must match the folder name;
-- the `<link>` to Google Fonts and the `document.fonts.load(...)` calls near the end of the BUILD section, so `render.py` waits for the right fonts.
+- the `document.fonts.load(...)` calls near the end of the BUILD section, so `render.py` waits for the right fonts. Keep the `<link href="fonts/fonts.css">`; if the style needs a family that isn't vendored yet, add it to `FAMILIES` in `scripts/vendor_fonts.py` (Google Fonts, OFL only) and run it from the repo root.
 
 ## 3. Swap tokens and fonts, then check contrast
 
@@ -95,7 +95,8 @@ From a scratch folder outside the repo:
 ```sh
 mkdir -p ~/Movies/<style>-test && cd ~/Movies/<style>-test
 cp <repo>/skills/video-basic/templates/<style>/index.html .
-cp <repo>/skills/video-basic/scripts/render.py .
+cp <repo>/skills/video-basic/templates/<style>/beats.json .
+cp -R <repo>/skills/video-basic/scripts/. .      # render.py, parallel.py, beats.py, schema, fonts/
 ```
 
 Render a still from each beat in each theme. The theme comes from `?theme=` when you preview in a browser, but `render.py` loads the page without a query string, so for light set `THEME` in the page:

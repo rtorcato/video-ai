@@ -16,3 +16,6 @@
 - `docs/COPY-A-STYLE.md`: how to turn a video style you like into a worksheet, `brand.json`, style brief and prompt, and what you can and can't copy.
 - `docs/ADD-A-STYLE.md`: how to add a new `video-basic` style (board, template copy, tokens and contrast, beat builders, registering, render and compare), using Ledger as the example.
 - One `beats.json` format for every template (the default page, the six styles and video-pro), described by `beats.schema.json` and checked by `beats.py` / `render.py validate`: the shape, plus beats that start at 0 and run back to back with unique ids. Renderers check it before filming and write `beats.js` for the page. CI validates every shipped `beats.json` and runs the unit tests.
+- Renders need no network: the style templates' Google Fonts (all SIL OFL) are vendored in `skills/video-basic/scripts/fonts/` by `scripts/vendor_fonts.py`, and `render.py` copies them next to the page. `--offline` fails a render that reaches for the network.
+- `render.py video` films 5-second segments in parallel (`--jobs N`) and resumes an interrupted render from the finished segments (`--fresh` starts over).
+- CI renders every template, the iPhone example and video-pro with the network blocked, and parses the FCPXML. The iPhone example's stale copy of `render.py` is gone; it uses the skill's.

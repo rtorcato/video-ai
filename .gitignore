@@ -6,6 +6,10 @@ stills/
 *.part.*
 *.fcpxml
 beats.js
+# render.py copies the vendored fonts next to a page, and keeps resumable segments in <out>.parts/
+skills/video-basic/templates/**/fonts/
+examples/**/fonts/
+*.parts/
 __pycache__/
 .DS_Store
 .claude/settings.local.json

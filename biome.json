@@ -2,6 +2,6 @@
   "$schema": "https://biomejs.dev/schemas/latest/schema.json",
   "extends": ["@rtorcato/repo-tooling/biome"],
   "files": {
-    "includes": ["!.claude", "!**/*.html", "!**/beats.json"]
+    "includes": ["!.claude", "!**/*.html", "!**/beats.json", "!skills/video-basic/scripts/fonts"]
   }
 }

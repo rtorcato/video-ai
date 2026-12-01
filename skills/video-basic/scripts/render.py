@@ -4,6 +4,10 @@
   python3 render.py [--size WxH] [--fps N] video  <page.html> <out.mp4> [seconds] -> H.264 MP4 (default 1920x1080 @ 30)
   python3 render.py validate <beats.json> [...]                                     -> check beats.json files, change nothing
 
+Video options: --jobs N films N segments at once (default: half the CPUs, at most 4). An interrupted
+render resumes where it stopped; --fresh starts over. --offline (any mode) fails the render if the page
+tries to load anything from the network.
+
 Pages are designed on a 1920x1080 stage. --size scales that stage to the output (3840x2160 = 2x, exact).
 A size that is not 16:9 keeps the stage scale and pads the rest; vertical layouts need their own template.
 
@@ -13,26 +17,35 @@ duration comes from the command line, else the last beat's end, else window.DURA
 
 Needs: pip install playwright && playwright install chromium   (or set CHROME=/path/to/chrome), ffmpeg.
 """
-import os, subprocess, sys
+import os, shutil, sys
 from pathlib import Path
 
 import beats
+from parallel import open_page, launch, render_video
+
+HERE = Path(__file__).resolve().parent
 
 FPS = 30
 W, H = 1920, 1080
+JOBS = max(1, min(4, (os.cpu_count() or 2) // 2))
+FLAGS = set()  # --offline, --fresh
 STAGE_W, STAGE_H = 1920, 1080
 
 
 def parse_opts(argv):
-    """Pull --size WxH / --fps N out of argv (before or after the mode); return the remaining args."""
-    global FPS, W, H
+    """Pull the options out of argv (before or after the mode); return the remaining args."""
+    global FPS, W, H, JOBS
     rest, i = [], 0
     while i < len(argv):
         a = argv[i]
-        if a in ("--size", "--fps") and i + 1 < len(argv):
+        if a in ("--offline", "--fresh"):
+            FLAGS.add(a)
+            i += 1
+            continue
+        if a in ("--size", "--fps", "--jobs") and i + 1 < len(argv):
             v = argv[i + 1]
             i += 2
-        elif a.startswith(("--size=", "--fps=")):
+        elif a.startswith(("--size=", "--fps=", "--jobs=")):
             a, v = a.split("=", 1)
             i += 1
         else:
@@ -42,24 +55,29 @@ def parse_opts(argv):
         try:
             if a == "--size":
                 W, H = (int(x) for x in v.lower().split("x"))
+            elif a == "--jobs":
+                JOBS = int(v)
             else:
                 FPS = int(v)
         except ValueError:
-            raise SystemExit(f"bad {a} value: {v!r} (use --size WxH, --fps N)")
+            raise SystemExit(f"bad {a} value: {v!r} (use --size WxH, --fps N, --jobs N)")
+        if JOBS < 1:
+            raise SystemExit("--jobs must be >= 1")
         if min(W, H, FPS) < 1 or W % 2 or H % 2:
             raise SystemExit("--size must be positive even numbers (H.264 yuv420p) and --fps >= 1")
     return rest
 
 
-def launch(p):
-    chrome = os.environ.get("CHROME")
-    if chrome:
-        opts = {"executable_path": chrome}
-    elif sys.platform == "darwin":
-        opts = {"channel": "chrome"}  # uses the installed Google Chrome
-    else:
-        opts = {}
-    return p.chromium.launch(args=["--force-color-profile=srgb"], **opts)
+def ensure_fonts(page_path):
+    """Copy the vendored fonts/ (see scripts/vendor_fonts.py) next to a page that links fonts/fonts.css."""
+    src, dest = HERE / "fonts", page_path.parent / "fonts"
+    if "fonts/fonts.css" not in page_path.read_text(encoding="utf-8", errors="replace"):
+        return
+    if src.is_dir() and src.resolve() != dest.resolve():
+        shutil.copytree(src, dest, dirs_exist_ok=True)
+    if not (dest / "fonts.css").is_file():
+        raise SystemExit(f"{page_path.name} links fonts/fonts.css, but there is no fonts/ folder next to it or to "
+                         "render.py. Copy the skill's scripts/fonts/ folder next to the page.")
 
 
 def load_beats(page_path):
@@ -86,42 +104,31 @@ def main():
     cfg = load_beats(page_path)
     from playwright.sync_api import sync_playwright
 
+    ensure_fonts(page_path)
+    offline = "--offline" in FLAGS
+    if mode == "video":
+        out = Path(args[2]).resolve()
+        dur = float(args[3]) if len(args) > 3 else (beats.duration(cfg) if cfg else None)
+        if dur is None:  # no beats.json: ask the page
+            with sync_playwright() as p:
+                b = launch(p)
+                dur = open_page(b, page_path, W, H, scale, offline).evaluate("window.DURATION")
+                b.close()
+        if not dur:
+            raise SystemExit("Give the duration in seconds, or set window.DURATION in the page.")
+        n = render_video(page_path, out, dur, FPS, W, H, scale, JOBS, offline, "--fresh" in FLAGS)
+        print("ok", out, n, "frames")
+        return
     with sync_playwright() as p:
         b = launch(p)
-        pg = b.new_page(viewport={"width": round(W / scale), "height": round(H / scale)}, device_scale_factor=scale)
-        pg.goto(page_path.as_uri())
-        pg.evaluate("document.fonts.ready.then(() => true)")  # web fonts (the style templates) before frame 0
-        pg.wait_for_timeout(600)
-        if mode == "stills":
-            out_dir = page_path.parent / "stills"
-            out_dir.mkdir(exist_ok=True)
-            for t in args[2:]:
-                pg.evaluate(f"render({float(t)})")
-                pg.screenshot(path=str(out_dir / f"still_{t}.jpg"), type="jpeg", quality=92)
-            print("stills in", out_dir)
-        else:
-            out = Path(args[2]).resolve()
-            if len(args) > 3:
-                dur = float(args[3])
-            else:
-                dur = beats.duration(cfg) if cfg else pg.evaluate("window.DURATION")
-            if not dur:
-                raise SystemExit("Give the duration in seconds, or set window.DURATION in the page.")
-            tmp = out.with_name(out.stem + ".part.mp4")
-            ff = subprocess.Popen(
-                ["ffmpeg", "-y", "-v", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", str(FPS), "-i", "-",
-                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
-                 "-movflags", "+faststart", str(tmp)],
-                stdin=subprocess.PIPE)
-            n = int(round(dur * FPS))
-            for i in range(n):
-                pg.evaluate(f"render({i / FPS:.6f})")
-                ff.stdin.write(pg.screenshot(type="jpeg", quality=92))
-            ff.stdin.close()
-            if ff.wait() != 0:
-                raise SystemExit("ffmpeg failed")
-            os.replace(tmp, out)
-            print("ok", out, n, "frames")
+        warm = beats.duration(cfg) if cfg else max(float(t) for t in args[2:])
+        pg = open_page(b, page_path, W, H, scale, offline, warm)
+        out_dir = page_path.parent / "stills"
+        out_dir.mkdir(exist_ok=True)
+        for t in args[2:]:
+            pg.evaluate(f"render({float(t)})")
+            pg.screenshot(path=str(out_dir / f"still_{t}.jpg"), type="jpeg", quality=92)
+        print("stills in", out_dir)
         b.close()
 
 
