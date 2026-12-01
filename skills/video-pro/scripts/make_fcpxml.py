@@ -1,6 +1,8 @@
 """Build the DaVinci Resolve / Final Cut timeline (FCPXML 1.9) from beats.json.
 
-  python3 make_fcpxml.py [/absolute/path/to/package]   (defaults to the folder above this script)
+  python3 make_fcpxml.py [--size WxH] [--fps N] [/absolute/path/to/package]   (package defaults to the folder above this script)
+
+--size / --fps override beats.json (use the same values you gave render.py) and pick the matching sequence format.
 
 Tracks (Resolve names them V1, V2, V3 on import):
   V1  A-roll: one camera clip, cut at every beat. Window beats carry position + scale so the
@@ -16,14 +18,44 @@ from xml.sax.saxutils import escape, quoteattr
 
 HERE = Path(__file__).resolve().parent
 CFG = json.loads((HERE / "beats.json").read_text())
-ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent
-FPS = CFG["fps"]
+STAGE_W, STAGE_H = CFG["width"], CFG["height"]  # beats.json window coordinates are in these pixels
+W, H, FPS = STAGE_W, STAGE_H, CFG["fps"]
+_args, _i = [], 1
+while _i < len(sys.argv):
+    _a = sys.argv[_i]
+    if _a in ("--size", "--fps") and _i + 1 < len(sys.argv):
+        _v, _i = sys.argv[_i + 1], _i + 2
+    elif _a.startswith(("--size=", "--fps=")):
+        _a, _v = _a.split("=", 1)
+        _i += 1
+    else:
+        _args.append(_a)
+        _i += 1
+        continue
+    try:
+        if _a == "--size":
+            W, H = (int(x) for x in _v.lower().split("x"))
+        else:
+            FPS = int(_v)
+    except ValueError:
+        raise SystemExit(f"bad {_a} value: {_v!r} (use --size WxH, --fps N)")
+    if min(W, H, FPS) < 1:
+        raise SystemExit("--size and --fps must be positive")
+ROOT = Path(_args[0]) if _args else HERE.parent
 KIND = CFG.get("kind", "explainer")  # used in the timeline and file names
-H = CFG["height"]
+
+
+def format_name():
+    """FCPXML names the standard formats; custom sizes get no name and just carry width/height."""
+    if (W, H) in ((1920, 1080), (1280, 720)):
+        return f"FFVideoFormat{H}p{FPS}"
+    if (W, H) == (3840, 2160):
+        return f"FFVideoFormat3840x2160p{FPS}"
+    return None
 
 
 def tm(seconds):
-    """Seconds -> FCPXML rational time on the 30p frame grid."""
+    """Seconds -> FCPXML rational time on the FPS frame grid."""
     frames = round(seconds * FPS)
     return f"{frames * 100}/{FPS * 100}s" if frames else "0s"
 
@@ -64,8 +96,9 @@ for b in CFG["beats"]:
         w = CFG["window"]["left" if b["mode"] == "pipL" else "right"]
         k = CFG["window"]["cameraScale"]
         # FCPXML position is in percent of frame height, origin at centre, +y up.
-        px = ((w["x"] + w["w"] / 2) - CFG["width"] / 2) / H * 100
-        py = -((w["y"] + w["h"] / 2) - H / 2) / H * 100 + 0.0
+        # Window coordinates are stage pixels, and percent-of-height is the same at any uniform scale.
+        px = ((w["x"] + w["w"] / 2) - STAGE_W / 2) / STAGE_H * 100
+        py = -((w["y"] + w["h"] / 2) - STAGE_H / 2) / STAGE_H * 100 + 0.0
         py = 0.0 if abs(py) < 1e-9 else py
         inner.append(f'<adjust-transform position="{px:.4f} {py:.4f}" scale="{k} {k}"/>')
     # connected clips: offset is in the parent clip's own time (its start = s)
@@ -81,11 +114,12 @@ for b in CFG["beats"]:
     spine.append(f'<asset-clip ref="cam" offset="{tm(s)}" name="A-roll · {escape(b["name"])}" start="{tm(s)}" '
                  f'duration="{tm(e - s)}" format="r1" tcFormat="NDF" audioRole="dialogue">' + "".join(inner) + '</asset-clip>')
 
+FMT_NAME = f' name="{format_name()}"' if format_name() else ""
 xml = f'''<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE fcpxml>
 <fcpxml version="1.9">
   <resources>
-    <format id="r1" name="FFVideoFormat1080p30" frameDuration="100/3000s" width="1920" height="1080" colorSpace="1-1-1 (Rec. 709)"/>
+    <format id="r1"{FMT_NAME} frameDuration="100/{FPS * 100}s" width="{W}" height="{H}" colorSpace="1-1-1 (Rec. 709)"/>
     {chr(10).join("    " + a for a in assets).strip()}
   </resources>
   <library>

@@ -1,7 +1,7 @@
 """Render the layers of a layered video page (index.html + beats.json in this folder).
 
-  python3 render.py stills <layer> <t> [<t> ...]   -> stills/<layer>_<t>.png
-  python3 render.py all                            -> every clip the timeline needs, into ../media/
+  python3 render.py [--size WxH] [--fps N] stills <layer> <t> [<t> ...]   -> stills/<layer>_<t>.png
+  python3 render.py [--size WxH] [--fps N] all                            -> every clip the timeline needs, into ../media/
 
 Layers: preview (everything composited), cam (A-roll placeholder), gfx (graphics), cap (caption pills).
 Transparent layers are written as PNG sequences (Resolve ignores alpha in ffmpeg-made ProRes 4444).
@@ -12,7 +12,37 @@ from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
 CFG = json.loads((HERE / "beats.json").read_text())
+STAGE_W, STAGE_H = 1920, 1080  # the pages are laid out on this stage
 FPS = CFG["fps"]
+W, H = CFG.get("width", STAGE_W), CFG.get("height", STAGE_H)
+
+
+def parse_opts(argv):
+    """Pull --size WxH / --fps N out of argv; they override beats.json width/height/fps."""
+    global FPS, W, H
+    rest, i = [], 0
+    while i < len(argv):
+        a = argv[i]
+        if a in ("--size", "--fps") and i + 1 < len(argv):
+            v = argv[i + 1]
+            i += 2
+        elif a.startswith(("--size=", "--fps=")):
+            a, v = a.split("=", 1)
+            i += 1
+        else:
+            rest.append(a)
+            i += 1
+            continue
+        try:
+            if a == "--size":
+                W, H = (int(x) for x in v.lower().split("x"))
+            else:
+                FPS = int(v)
+        except ValueError:
+            raise SystemExit(f"bad {a} value: {v!r} (use --size WxH, --fps N)")
+        if min(W, H, FPS) < 1 or W % 2 or H % 2:
+            raise SystemExit("--size must be positive even numbers (H.264 yuv420p) and --fps >= 1")
+    return rest
 MEDIA = HERE.parent / "media"
 
 
@@ -21,6 +51,7 @@ def slug(b):
 
 
 def write_cfg():
+    CFG["fps"], CFG["width"], CFG["height"] = FPS, W, H
     (HERE / "beats.js").write_text("window.CFG=" + json.dumps(CFG) + ";\n")
 
 
@@ -55,20 +86,24 @@ def render_pngseq(pg, layer, start, end, folder):
 
 
 def main():
+    args = parse_opts(sys.argv[1:])
+    if not args or args[0] not in ("stills", "all"):
+        raise SystemExit(__doc__)
     write_cfg()
-    mode = sys.argv[1]
+    mode = args[0]
+    scale = min(W / STAGE_W, H / STAGE_H)
     with sync_playwright() as p:
         chrome = os.environ.get("CHROME", "/usr/bin/google-chrome")
         opts = {"executable_path": chrome} if os.path.exists(chrome) else ({"channel": "chrome"} if sys.platform == "darwin" else {})
         b = p.chromium.launch(args=["--force-color-profile=srgb"], **opts)
-        pg = b.new_page(viewport={"width": 1920, "height": 1080}, device_scale_factor=1)
+        pg = b.new_page(viewport={"width": round(W / scale), "height": round(H / scale)}, device_scale_factor=scale)
         pg.goto((HERE / "index.html").as_uri())
         pg.wait_for_timeout(800)
         if mode == "stills":
-            layer = sys.argv[2]
+            layer = args[1]
             (HERE / "stills").mkdir(exist_ok=True)
             pg.evaluate(f"window.LAYER='{layer}'")
-            for t in sys.argv[3:]:
+            for t in args[2:]:
                 pg.evaluate(f"render({t})")
                 pg.screenshot(path=str(HERE / "stills" / f"{layer}_{t}.png"), omit_background=True)
         elif mode == "all":

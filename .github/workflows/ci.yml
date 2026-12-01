@@ -48,6 +48,33 @@ jobs:
           echo "duration: $dur"
           awk -v d="$dur" 'BEGIN { exit !(d > 0) }'
 
+      - name: Render smoke test (4K30 and 1080p60)
+        run: |
+          t="$RUNNER_TEMP/smoke"
+          page=skills/video-basic/templates/ledger/index.html
+          check() { # file width height fps
+            got=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "$1")
+            got=${got%,}
+            echo "$1 -> $got"
+            test "$got" = "$2,$3,$4/1"
+          }
+          python skills/video-basic/scripts/render.py --size 3840x2160 --fps 30 video "$page" "$t/4k.mp4" 1
+          check "$t/4k.mp4" 3840 2160 30
+          python skills/video-basic/scripts/render.py --size 1920x1080 --fps 60 video "$page" "$t/60.mp4" 1
+          check "$t/60.mp4" 1920 1080 60
+
+      - name: FCPXML format smoke test
+        run: |
+          t="$RUNNER_TEMP/fcpxml"
+          mkdir -p "$t"
+          cp skills/video-pro/templates/beats.json skills/video-pro/scripts/make_fcpxml.py "$t/"
+          python "$t/make_fcpxml.py" --size 3840x2160 --fps 30 "$t"
+          grep -q 'width="3840" height="2160"' "$t"/*.fcpxml
+          grep -q 'frameDuration="100/3000s"' "$t"/*.fcpxml
+          python "$t/make_fcpxml.py" --size 1920x1080 --fps 60 "$t"
+          grep -q 'name="FFVideoFormat1080p60"' "$t"/*.fcpxml
+          python -c "import glob, xml.dom.minidom as m; [m.parse(f) for f in glob.glob('$t/*.fcpxml')]"
+
   tooling:
     name: tooling
     runs-on: ubuntu-latest
