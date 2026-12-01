@@ -65,14 +65,16 @@ class ComposeTest(unittest.TestCase):
         return out
 
     def probe(self, out, entries):
-        return subprocess.run(["ffprobe", "-v", "error", "-show_entries", entries, "-of", "csv=p=0", str(out)],
-                              capture_output=True, text=True, check=True).stdout.split()
+        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", entries, "-of", "csv=p=0", str(out)],
+                              capture_output=True, text=True, check=True).stdout
+        # Newer ffprobe adds an empty side-data field to video rows ("video,"), so drop trailing commas.
+        return [line.rstrip(",") for line in out.split() if line.rstrip(",")]
 
     def test_take_fills_the_box_with_its_audio(self):
         out = self.compose("out.mp4")
         self.assertEqual(self.probe(out, "stream=codec_type"), ["video", "audio"])
         self.assertAlmostEqual(float(self.probe(out, "format=duration")[0]), 2.0, delta=0.1)
-        self.assertEqual(self.probe(out, "stream=width,height")[0].rstrip(","), f"{W},{H}")
+        self.assertEqual(self.probe(out, "stream=width,height")[0], f"{W},{H}")
         # Resting box (t=1.0): inner rect is 104..704 x 104..504 on the stage.
         self.assertTrue(red(pixel(out, 1.0, 400, 300)), "take not in the box")
         self.assertFalse(red(pixel(out, 1.0, 900, 300)), "take spills outside the box")
