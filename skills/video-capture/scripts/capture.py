@@ -263,7 +263,9 @@ def cmd_term(pos, cmds, opts):
     (out / "session.json").write_text(json.dumps(session, indent=2) + "\n")
     ev, dur = timeline(session, max_gap=opts["max_gap"])
     w, h = opts["size"]
-    page_html = TERM_PAGE.replace("@FS@", str(round(h / opts["rows"] / 1.45))).replace("@EVENTS@", json.dumps(ev)).replace("@TYPING@", "0.035")
+    # @EVENTS@ is filled last, and "<" is escaped so captured output containing </script> cannot end the inline script.
+    page_html = TERM_PAGE.replace("@FS@", str(round(h / opts["rows"] / 1.45))).replace("@TYPING@", "0.035")
+    page_html = page_html.replace("@EVENTS@", json.dumps(ev).replace("<", "\\u003c"))
     (out / "terminal.html").write_text(page_html)
     (out / "frames").mkdir(exist_ok=True)
     for old in (out / "frames").glob("*.jpg"):
