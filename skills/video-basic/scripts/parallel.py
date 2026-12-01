@@ -43,10 +43,11 @@ WARM_JS = """async (d) => {
 }"""
 
 
-def open_page(browser, page_path, w, h, scale, offline=False, warm=None):
+def open_page(browser, page_path, w, h, scale, offline=False, warm=None, captions=None):
     """Load the page at w x h (stage scaled by `scale`) and wait for its fonts. With warm=seconds, draw
     the whole video once first so every font it uses is loaded. With offline, any request that would
-    leave this machine fails the render instead of silently changing the layout."""
+    leave this machine fails the render instead of silently changing the layout. With captions (cues
+    from subs.page_cues), a caption bar is drawn over every frame."""
     pg = browser.new_page(viewport={"width": round(w / scale), "height": round(h / scale)}, device_scale_factor=scale)
     blocked = []
     if offline:
@@ -61,6 +62,9 @@ def open_page(browser, page_path, w, h, scale, offline=False, warm=None):
     pg.goto(Path(page_path).resolve().as_uri())
     pg.evaluate("document.fonts.ready.then(() => true)")  # web fonts before frame 0
     pg.wait_for_timeout(600)
+    if captions:
+        from subs import CAPTION_JS
+        pg.evaluate(CAPTION_JS, captions)
     if warm:
         pg.evaluate(WARM_JS, float(warm))
     if blocked:
@@ -88,13 +92,13 @@ def _film(pg, fps, first, last, out):
     os.replace(tmp, out)
 
 
-def _worker(page_path, w, h, scale, fps, offline, warm, segs):
+def _worker(page_path, w, h, scale, fps, offline, warm, segs, captions=None):
     """One browser filming a list of (index, first, last, path) segments. Runs in its own process."""
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
         b = launch(p)
-        pg = open_page(b, page_path, w, h, scale, offline, warm)
+        pg = open_page(b, page_path, w, h, scale, offline, warm, captions)
         for k, first, last, path in segs:
             _film(pg, fps, first, last, Path(path))
             print(f"  segment {k + 1} done ({last - first} frames)", flush=True)
@@ -133,16 +137,16 @@ def _run_workers(parts, jobs):
                 pr.kill()
 
 
-def job_key(page_path, w, h, fps, frames):
+def job_key(page_path, w, h, fps, frames, captions=None):
     h_ = hashlib.sha256()
     page_path = Path(page_path)
     for f in (page_path, page_path.parent / "beats.json"):
         h_.update(f.read_bytes() if f.is_file() else b"-")
-    h_.update(json.dumps([w, h, fps, frames, SEG_SECONDS]).encode())
+    h_.update(json.dumps([w, h, fps, frames, SEG_SECONDS] + ([captions] if captions else [])).encode())
     return h_.hexdigest()
 
 
-def render_video(page_path, out, dur, fps, w, h, scale, jobs=1, offline=False, fresh=False):
+def render_video(page_path, out, dur, fps, w, h, scale, jobs=1, offline=False, fresh=False, captions=None):
     out = Path(out).resolve()
     n = int(round(dur * fps))
     if n < 1:
@@ -150,7 +154,7 @@ def render_video(page_path, out, dur, fps, w, h, scale, jobs=1, offline=False, f
     seg = max(1, SEG_SECONDS * fps)
     segs = [(k, a, min(a + seg, n)) for k, a in enumerate(range(0, n, seg))]
     parts = out.with_name(out.stem + ".parts")
-    key = job_key(page_path, w, h, fps, n)
+    key = job_key(page_path, w, h, fps, n, captions)
     manifest = parts / "manifest.json"
     if parts.exists() and not manifest.is_file():
         raise SystemExit(f"{parts} exists but wasn't made by render.py; move it away and run again")
@@ -165,7 +169,8 @@ def render_video(page_path, out, dur, fps, w, h, scale, jobs=1, offline=False, f
     jobs = max(1, min(jobs, len(todo))) if todo else 0
     print(f"{n} frames in {len(segs)} segments: {done} already done, {len(todo)} to film with {jobs} browser(s)", flush=True)
     if todo:
-        _run_workers(parts, [(str(page_path), w, h, scale, fps, offline, dur, todo[i::jobs]) for i in range(jobs)])
+        _run_workers(parts, [(str(page_path), w, h, scale, fps, offline, dur, todo[i::jobs], captions)
+                               for i in range(jobs)])
 
     listing = parts / "concat.txt"
     listing.write_text("".join(f"file '{path(k).name}'\n" for k, _, _ in segs))

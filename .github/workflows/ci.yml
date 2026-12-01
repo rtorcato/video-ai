@@ -44,7 +44,7 @@ jobs:
       - name: Shell syntax (bash -n)
         run: git ls-files -z '*.sh' | xargs -0 -n1 bash -n
 
-      - name: Render smoke test (4K30 and 1080p60)
+      - name: Render smoke test (4K30, 1080p60, burned-in captions)
         run: |
           t="$RUNNER_TEMP/smoke"
           page=skills/video-basic/templates/ledger/index.html
@@ -59,6 +59,13 @@ jobs:
           check "$t/4k.mp4" 3840 2160 30
           python skills/video-basic/scripts/render.py --size 1920x1080 --fps 60 video "$page" "$t/60.mp4" 1
           check "$t/60.mp4" 1920 1080 60
+          d="$t/captions"
+          mkdir -p "$d"
+          cp skills/video-basic/templates/index.html skills/video-basic/templates/beats.json "$d/"
+          python skills/video-basic/scripts/render.py --captions --offline video "$d/index.html" "$d/cap.mp4" 2
+          check "$d/cap.mp4" 1920 1080 30
+          python skills/video-basic/scripts/render.py subs "$d/beats.json"
+          head -n 4 "$d/subs.srt" "$d/subs.vtt"
 
       - name: FCPXML format smoke test
         run: |
