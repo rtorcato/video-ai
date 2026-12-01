@@ -352,10 +352,10 @@ def _mix(args, total, voice):
         music_idx = 2
     graph, label = build_graph(total, music_idx, args.music_gain)
     meas = measure_loudness(inputs, graph, label, args.lufs)
-    # Second pass is a plain gain plus a peak limiter. Output is always stereo (-ac 2): some ffmpeg
-    # builds spin forever encoding a mono mix to AAC at 192k.
-    gain = args.lufs - float(meas["input_i"])
-    norm = f"volume={gain:.2f}dB,alimiter=limit=0.84:level=disabled"
+    # Output is always stereo (-ac 2): some ffmpeg builds spin forever encoding a mono mix to AAC at 192k.
+    norm = (f"{loudness_args(args.lufs)}:measured_I={meas['input_i']}:measured_TP={meas['input_tp']}:"
+            f"measured_LRA={meas['input_lra']}:measured_thresh={meas['input_thresh']}:"
+            f"offset={meas['target_offset']}:linear=true")
     out = Path(args.out)
     tmp = out.with_name(out.stem + ".part" + out.suffix)
     run(["ffmpeg", "-nostdin", "-y", "-v", "error"] + inputs + [
