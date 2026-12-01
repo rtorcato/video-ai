@@ -27,7 +27,7 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Install ffmpeg
-        run: sudo apt-get install -y --no-install-recommends ffmpeg
+        run: sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng
 
       - name: Skill lint
         run: python scripts/ci_skill_lint.py

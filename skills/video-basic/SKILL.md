@@ -61,4 +61,4 @@ Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `s
 
 - Hand over the MP4 plus `index.html`, `beats.json` and the scripts so the video can be edited and re-rendered.
 - Say what's real (taken from the repo) and what's a placeholder.
-- The video is silent. The talking-head recording supplies the audio once it's composited in. For a layered, editable timeline with the camera in its own track, use **video-pro**.
+- The video is silent. The talking-head recording supplies the audio once it's composited in, or add narration with the **video-voice** skill (retime first, then render, then mux). For a layered, editable timeline with the camera in its own track, use **video-pro**.
