@@ -8,9 +8,9 @@ The source of truth is `index.html`, which sits next to the MP4. Change the page
 
 1. Change `index.html`, either by hand or by asking your agent to.
 2. Check the result with stills: `python3 render.py stills index.html 4.0 12.5 20.0` (pick the busiest moment of each scene).
-3. Render once: `python3 render.py video index.html out.mp4`. A 45-second video takes about a minute.
+3. Render once: `python3 render.py video index.html out.mp4`. A 45-second video takes under a minute. If it stops part-way, run the same command again: it picks up where it left off.
 
-`render.py` is in the same folder as `index.html` and `beats.json`, with `beats.py` and `beats.schema.json`. If you no longer have them, copy them from [`skills/video-basic/scripts/`](../skills/video-basic/scripts/render.py). Change the words or timing in `beats.json`; `python3 render.py validate beats.json` checks it.
+`render.py` is in the same folder as `index.html` and `beats.json`, with `parallel.py`, `beats.py`, `beats.schema.json` and the `fonts/` folder. If you no longer have them, copy them from [`skills/video-basic/scripts/`](../skills/video-basic/scripts/render.py). Change the words or timing in `beats.json`; `python3 render.py validate beats.json` checks it.
 
 ## Asking for a change
 

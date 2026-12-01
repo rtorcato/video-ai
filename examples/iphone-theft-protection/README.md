@@ -28,8 +28,8 @@ Mock rows other than the ones Apple names (the Settings list, "Change Passcode",
 ## Render
 
 ```sh
-python3 render.py stills index.html 8 28     # check frames
-python3 render.py video index.html out.mp4
+python3 ../../skills/video-basic/scripts/render.py stills index.html 8 28     # check frames
+python3 ../../skills/video-basic/scripts/render.py video index.html out.mp4
 ```
 
-`render.py` is a copy of `skills/video-basic/scripts/render.py`. For the light theme set `THEME` near the top of `index.html` to `"light"`. Needs Python 3 with `playwright`, and ffmpeg.
+This uses the skill's own `render.py`, which copies the vendored fonts next to the page. For the light theme set `THEME` near the top of `index.html` to `"light"`. Needs Python 3 with `playwright`, and ffmpeg.
