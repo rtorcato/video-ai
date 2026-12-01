@@ -1,5 +1,5 @@
 """CI check for `render.py check`: the two check.py copies match, a deliberately broken page fails every rule,
-and every shipped template passes. Needs playwright + Chrome. Run from the repo root: python scripts/ci_render_check.py"""
+and every shipped template passes at 16:9 and, on its vertical layout, at 9:16 (1080x1920, safe-zone rule included). Needs playwright + Chrome. Run from the repo root: python scripts/ci_render_check.py"""
 import json
 import shutil
 import subprocess
@@ -30,10 +30,19 @@ else:
         errors.append(f"broken fixture should trip {sorted(RULES)}, tripped {sorted(hit)}")
 
 pages = [BASIC / "templates" / "index.html", *sorted(BASIC.glob("templates/*/index.html"))]
+sys.path.insert(0, str(BASIC / "scripts"))
+from parallel import VERTICAL_STAGE, stage_for  # noqa: E402
+
 for page in pages:
     res = run([str(BASIC / "scripts" / "render.py"), "check", str(page)], ROOT)
     if res.returncode != 0:
         errors.append(f"{page.relative_to(ROOT)} failed check:\n{res.stderr}")
+    if stage_for(page, 1080, 1920) != VERTICAL_STAGE:
+        errors.append(f"{page.relative_to(ROOT)} has no vertical layout (<meta name=\"video-ai:stages\" ...>)")
+        continue
+    res = run([str(BASIC / "scripts" / "render.py"), "--size", "1080x1920", "check", str(page)], ROOT)
+    if res.returncode != 0:
+        errors.append(f"{page.relative_to(ROOT)} failed check at 1080x1920:\n{res.stderr}")
 
 with tempfile.TemporaryDirectory() as tmp:  # video-pro reads beats.json next to its render.py, like a user's copy
     for f in (*(PRO / "templates").glob("*"), *(PRO / "scripts" / n for n in ("render.py", "check.py", "beats.py", "beats.schema.json"))):
@@ -46,4 +55,4 @@ for e in errors:
     print("FAIL", e)
 if errors:
     sys.exit(1)
-print(f"ok: {len(pages)} video-basic pages and the video-pro template pass; the broken fixture fails all {len(RULES)} rules")
+print(f"ok: {len(pages)} video-basic pages (16:9 and 9:16) and the video-pro template pass; the broken fixture fails all {len(RULES)} rules")

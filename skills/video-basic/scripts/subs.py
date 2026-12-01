@@ -10,7 +10,8 @@ length, so they read at an even pace. Beats without `vo` get no cue. Cues never 
 where the next one starts at the latest. Run it after video-voice retimes the beats, so the cues
 match the narration.
 
-The burned-in layer sits bottom centre on the 1920x1080 stage and takes its colours from the page:
+The burned-in layer sits bottom centre on the 1920x1080 stage (on the vertical 1080x1920 stage, 34px type, 440px up and at
+most 800px wide, clear of the Shorts/Reels/TikTok caption area and button rail) and takes its colours from the page:
 the template's panel colour (--panel, --surf or --surface) behind its --ink text, so it follows the
 dark and light themes. A page without those variables gets white on near-black. Its font is the page's --sans
 (else --mono, else the body font). Pages can override --cap-bg, --cap-ink, --cap-font, --cap-size and
@@ -100,7 +101,8 @@ CAPTION_JS = """(cues) => {
     font-family:var(--cap-font,var(--sans,var(--mono,inherit)));font-size:var(--cap-size,44px);font-weight:600;line-height:1.25;letter-spacing:0;
     color:var(--cap-ink,var(--ink,#FFFFFF));
     background:var(--cap-bg,var(--panel,var(--surf,var(--surface,rgba(10,12,16,.88)))));
-    box-shadow:0 6px 24px rgba(0,0,0,.25)}`;
+    box-shadow:0 6px 24px rgba(0,0,0,.25)}
+    @media (orientation:portrait){#vai-captions{bottom:var(--cap-bottom,440px);max-width:800px;font-size:var(--cap-size,34px)}}`;
   document.head.appendChild(css);
   const bar = document.createElement("div");
   bar.id = "vai-captions";

@@ -12,6 +12,7 @@ pass --fresh after changing only those.
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,20 @@ from pathlib import Path
 
 SEG_SECONDS = 5
 LOCAL_SCHEMES = ("file:", "data:", "blob:", "about:")
+HORIZONTAL_STAGE, VERTICAL_STAGE = (1920, 1080), (1080, 1920)
+
+
+def stage_for(page_path, w, h):
+    """The stage (width, height) a page is laid out on for a w x h output. Pages are designed on 1920x1080.
+    A page that also has a vertical layout says so with <meta name="video-ai:stages" content="1920x1080 1080x1920">;
+    an output taller than wide then uses the 1080x1920 stage and the page lays itself out for it
+    (innerHeight > innerWidth). Any other page keeps the 1920x1080 stage, scaled to fit and padded."""
+    if h > w:
+        txt = Path(page_path).read_text(encoding="utf-8", errors="replace")
+        m = re.search(r'<meta\s+name="video-ai:stages"\s+content="([^"]*)"', txt)
+        if m and "1080x1920" in m.group(1).split():
+            return VERTICAL_STAGE
+    return HORIZONTAL_STAGE
 
 
 def launch(p):

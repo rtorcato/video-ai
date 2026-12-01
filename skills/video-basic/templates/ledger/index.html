@@ -8,6 +8,7 @@
   Render: python3 render.py video index.html out.mp4   (see references/style.md#styles)
 -->
 <html><head><meta charset="utf-8">
+<meta name="video-ai:stages" content="1920x1080 1080x1920">
 <link href="fonts/fonts.css" rel="stylesheet"><!-- vendored OFL fonts; render.py copies fonts/ next to the page -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -46,6 +47,18 @@ h2{font:800 104px/0.95 var(--sans);letter-spacing:-.04em}
 .cam .body{position:absolute;left:50%;top:52%;width:560px;height:420px;border-radius:200px 200px 0 0;background:var(--camFg);transform:translateX(-50%)}
 .cam .lbl{position:absolute;left:28px;top:24px;font:600 22px/1 var(--mono);color:var(--camLbl);letter-spacing:.04em}
 .cam .lbl b{color:#ff4d4d}
+/* 9:16 (html.v): a 1080x1920 stage, one 868px column at x 72 on a 120px grid. Text stays inside the platform-safe
+   area: y 220-1500, and left of x 940 below y 880. Table rows go two-line (name over role), badge on the right. */
+html.v,html.v body{width:1080px;height:1920px}
+html.v .grid{background-image:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 120px)}
+html.v .card .hd{padding:30px 36px 26px}
+html.v .row{grid-template-columns:90px 1fr auto;grid-template-rows:auto auto;align-content:center;row-gap:10px;height:140px;padding:0 36px;font-size:48px}
+html.v .row .n{grid-row:1/3}
+html.v .row .r{grid-column:2;grid-row:2;font-size:30px}
+html.v .row .chip{grid-column:3;grid-row:1/3}
+html.v .term{font-size:32px;padding:44px}
+html.v .links{grid-template-columns:1fr;row-gap:26px}
+html.v .cam .lbl{left:72px;top:250px}
 </style></head>
 <body>
 <div id="stage"></div>
@@ -76,6 +89,10 @@ document.body.className = STYLE + " " + THEME;
 applyBrand(BRAND, THEME);
 
 /* ============ 3. BUILD ============ */
+// 9:16: render.py gives a vertical page a 1080x1920 viewport. Every position below branches on V; motion is the same.
+const V = innerHeight > innerWidth;
+document.documentElement.classList.toggle("v", V);
+const at = (h, v) => V ? v : h;   // the 16:9 style, or the 9:16 one
 const esc = s => String(s).replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]));
 const plain = s => esc(s).replace(/\*(.+?)\*/g, "$1");
 const pad = i => String(i + 1).padStart(2, "0");
@@ -83,17 +100,17 @@ const kick = (i, k) => `<i>${pad(i)}</i> — ${esc(k)}`;
 // data-in = entrance delay (s); data-fx = slide | wipe | grow | type
 const B = {
   title: (b, i) => `<div class="grid"></div>
-    <div class="abs kick" data-in=".1" style="left:160px;top:200px">${kick(i, b.kicker)}</div>
-    <h1 class="abs" data-in=".25" style="left:150px;top:300px">${esc(BEATS.name)}</h1>
-    <div class="abs bar" data-in=".6" data-fx="grow" style="left:160px;top:540px;width:320px"></div>
-    <div class="abs sub" data-in=".75" style="left:160px;top:600px;width:1200px">${esc(BEATS.tagline)}</div>
-    <div class="abs kick" data-in="1.1" style="left:160px;top:900px">${esc(BEATS.url)}</div>
-    <div class="abs kick" data-in="1.2" style="right:160px;top:900px">${esc(BEATS.meta)}</div>`,
+    <div class="abs kick" data-in=".1" style="${at("left:160px;top:200px", "left:72px;top:400px")}">${kick(i, b.kicker)}</div>
+    <h1 class="abs" data-in=".25" style="${at("left:150px;top:300px", "left:66px;top:470px;font-size:150px")}">${esc(BEATS.name)}</h1>
+    <div class="abs bar" data-in=".6" data-fx="grow" style="${at("left:160px;top:540px", "left:72px;top:660px")};width:320px"></div>
+    <div class="abs sub" data-in=".75" style="${at("left:160px;top:600px;width:1200px", "left:72px;top:710px;width:868px")}">${esc(BEATS.tagline)}</div>
+    <div class="abs kick" data-in="1.1" style="${at("left:160px;top:900px", "left:72px;top:1360px")}">${esc(BEATS.url)}</div>
+    <div class="abs kick" data-in="1.2" style="${at("right:160px;top:900px", "left:72px;top:1410px")}">${esc(BEATS.meta)}</div>`,
   card: (b, i) => `<div class="grid"></div>
-    <div class="abs kick" data-in=".1" style="left:160px;top:160px">${kick(i, b.kicker)}</div>
-    <h2 class="abs" data-in=".2" style="left:156px;top:220px;width:560px">${plain(b.title)}</h2>
-    <div class="abs sub" data-in=".4" style="left:160px;top:470px;width:520px;font-size:40px">${esc(b.sub)}</div>
-    <div class="abs card" data-in=".5" style="left:800px;top:250px;width:960px">
+    <div class="abs kick" data-in=".1" style="${at("left:160px;top:160px", "left:72px;top:270px")}">${kick(i, b.kicker)}</div>
+    <h2 class="abs" data-in=".2" style="${at("left:156px;top:220px;width:560px", "left:68px;top:330px;width:540px;font-size:132px")}">${plain(b.title)}</h2>
+    <div class="abs sub" data-in=".4" style="${at("left:160px;top:470px;width:520px;font-size:40px", "left:72px;top:740px;width:820px;font-size:38px")}">${esc(b.sub)}</div>
+    <div class="abs card" data-in=".5" style="${at("left:800px;top:250px;width:960px", "left:72px;top:920px;width:868px")}">
       <div class="hd">${esc(b.cardTitle)} <span class="kick" style="align-self:center">${esc(b.cardMeta)}</span></div>
       ${b.rows.map((r, j) => `<div class="row" data-in="${.9 + j * .2}"><span class="n">${pad(j)}</span>${esc(r.name)}<span class="r">${esc(r.role)}</span><span class="chip${r.accent ? " a" : ""}">${esc(r.tag)}</span></div>`).join("")}
       <div style="height:36px"></div>
@@ -107,21 +124,22 @@ const B = {
         rows += `<div data-in="${c}" data-fx="show">${h}<span class="cur"></span></div>`; c += .3; }
     }
     return `<div class="grid"></div>
-    <div class="abs kick" data-in=".1" style="left:160px;top:160px">${kick(i, b.kicker)}</div>
-    <h2 class="abs" data-in=".2" style="left:156px;top:220px;width:520px">${plain(b.title)}</h2>
-    <div class="abs term" data-in=".45" style="left:800px;top:160px;width:960px;height:760px">
+    <div class="abs kick" data-in=".1" style="${at("left:160px;top:160px", "left:72px;top:270px")}">${kick(i, b.kicker)}</div>
+    <h2 class="abs" data-in=".2" style="${at("left:156px;top:220px;width:520px", "left:68px;top:330px;width:720px;font-size:132px")}">${plain(b.title)}</h2>
+    <div class="abs term" data-in=".45" style="${at("left:800px;top:160px;width:960px;height:760px", "left:72px;top:640px;width:868px;height:720px")}">
       <div class="tbar"><span>${esc(b.label)}</span><span>${esc(b.meta)}</span></div>${rows}</div>`; },
-  caption: (b, i) => `<div class="cam" style="inset:0"><div class="head"></div><div class="body"></div><div class="lbl"><b>●</b> TALKING HEAD</div></div>
-    <div class="abs" style="left:120px;bottom:120px">
+  // 9:16: the camera beat becomes a stack, a flat full-width camera on the top half with a ruled edge, the caption under it
+  caption: (b, i) => `${at("", '<div class="grid"></div>')}<div class="cam" style="${at("inset:0", "left:0;top:0;width:1080px;height:960px;border-bottom:2px solid var(--rule)")}"><div class="head"></div><div class="body"></div><div class="lbl"><b>●</b> TALKING HEAD</div></div>
+    <div class="abs" style="${at("left:120px;bottom:120px", "left:72px;top:1020px")}">
       <div class="kick" data-in=".2" style="background:var(--bg);color:var(--ink);display:inline-block;padding:14px 20px">${kick(i, b.kicker)}</div>
       <div class="cap" data-in=".35" data-fx="wipe">${plain(b.text)}</div>
     </div>`,
   outro: (b, i) => `<div class="grid"></div>
-    <div class="abs num" data-check-ignore data-in=".1" style="right:110px;top:150px">${pad(i)}</div>
-    <div class="abs kick" data-in=".2" style="left:160px;top:200px">${kick(i, b.kicker)}</div>
-    <h1 class="abs" data-in=".3" style="left:150px;top:270px;font-size:170px;width:1100px;white-space:normal">${plain(b.title)}</h1>
-    <div class="abs hr" data-in=".7" data-fx="grow" style="left:160px;top:700px;width:1600px"></div>
-    <div class="abs links" style="left:160px;top:740px">
+    <div class="abs num" data-check-ignore data-in=".1" style="${at("right:110px;top:150px", "left:56px;top:1060px")}">${pad(i)}</div>
+    <div class="abs kick" data-in=".2" style="${at("left:160px;top:200px", "left:72px;top:300px")}">${kick(i, b.kicker)}</div>
+    <h1 class="abs" data-in=".3" style="${at("left:150px;top:270px;font-size:170px;width:1100px", "left:66px;top:360px;font-size:132px;width:874px")};white-space:normal">${plain(b.title)}</h1>
+    <div class="abs hr" data-in=".7" data-fx="grow" style="${at("left:160px;top:700px;width:1600px", "left:72px;top:650px;width:868px")}"></div>
+    <div class="abs links" style="${at("left:160px;top:740px", "left:72px;top:690px")}">
       ${b.links.map((l, j) => `<div data-in="${.9 + j * .15}"><div class="kick">${esc(l[0])}</div>${esc(l[1])}</div>`).join("")}
     </div>`,
 };

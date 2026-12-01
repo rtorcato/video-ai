@@ -17,7 +17,9 @@ tries to load anything from the network. --captions (stills or video) burns the 
 captions, the same cues `subs` writes (see subs.py); it needs a beats.json.
 
 Pages are designed on a 1920x1080 stage. --size scales that stage to the output (3840x2160 = 2x, exact).
-A size that is not 16:9 keeps the stage scale and pads the rest; vertical layouts need their own template.
+A vertical size (taller than wide, e.g. --size 1080x1920 for Shorts, Reels and TikTok) uses a 1080x1920
+stage instead when the page has a vertical layout (every shipped template does; see parallel.stage_for).
+Any other size keeps the stage scale and pads the rest.
 
 The page must expose a deterministic window.render(t) (t in seconds). If a beats.json sits next to
 the page, it is checked first (see beats.py) and written to beats.js, which the page loads. The
@@ -34,7 +36,7 @@ from pathlib import Path
 import beats
 import publish
 import check as checks
-from parallel import open_page, launch, render_video
+from parallel import open_page, launch, render_video, stage_for
 
 HERE = Path(__file__).resolve().parent
 
@@ -42,7 +44,6 @@ FPS = 30
 W, H = 1920, 1080
 JOBS = max(1, min(4, (os.cpu_count() or 2) // 2))
 FLAGS = set()  # --offline, --fresh, --captions
-STAGE_W, STAGE_H = 1920, 1080
 
 
 def parse_opts(argv):
@@ -122,7 +123,8 @@ def main():
     if len(args) < 2 or args[0] not in ("stills", "video", "sheet", "check") or (args[0] in ("stills", "video") and len(args) < 3):
         raise SystemExit(__doc__)
     mode, page_path = args[0], Path(args[1]).resolve()
-    scale = min(W / STAGE_W, H / STAGE_H)
+    stage_w, stage_h = stage_for(page_path, W, H)
+    scale = min(W / stage_w, H / stage_h)
     cfg = load_beats(page_path)
     from playwright.sync_api import sync_playwright
 

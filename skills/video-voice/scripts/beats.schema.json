@@ -81,8 +81,8 @@
           "description": "Layout hint (video-basic): which beat layout the template draws."
         },
         "mode": {
-          "enum": ["gfx", "cam", "pipL", "pipR"],
-          "description": "Layout hint (video-pro): full graphics, full camera, or camera in the left/right window."
+          "enum": ["gfx", "cam", "pipL", "pipR", "stack"],
+          "description": "Layout hint: full graphics, full camera, camera in the left/right window, or stack (camera window on top, graphics below). On a vertical size, pipL and pipR draw as stack."
         },
         "bg": { "type": "string", "description": "Layout hint: background name." }
       }

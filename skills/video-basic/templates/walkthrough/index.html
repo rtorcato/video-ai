@@ -10,6 +10,7 @@
   Theme: ?theme=light, or change THEME. Render: python3 render.py video index.html out.mp4
 -->
 <html><head><meta charset="utf-8">
+<meta name="video-ai:stages" content="1920x1080 1080x1920"><!-- also lays out on a 1080x1920 stage for vertical renders -->
 <link href="fonts/fonts.css" rel="stylesheet"><!-- vendored OFL fonts; render.py copies fonts/ next to the page -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -70,6 +71,11 @@ h2{font:800 88px/1.02 var(--sans);letter-spacing:-.03em}
 .cam .body{position:absolute;left:50%;top:48%;width:560px;height:440px;border-radius:200px 200px 0 0;background:var(--camFg);transform:translateX(-50%)}
 .cam .lbl{position:absolute;left:28px;top:24px;font:600 22px/1 var(--mono);color:var(--camLbl);letter-spacing:.06em}
 .cam .lbl b{color:#ff4d4d}
+/* vertical 1080x1920 stage (html.v): step block on top, the phone 1.5x and bleeding off the bottom, camera on top in stack beats */
+html.v,html.v body{width:1080px;height:1920px}
+html.v .kick{font-size:28px;letter-spacing:.2em}
+html.v .phone{left:150px;transform:scale(1.5);transform-origin:0 0}
+html.v .cap{font-size:40px;padding:18px 28px}
 </style></head>
 <body>
 <!-- generic drawn glyphs for the settings rows; no platform icons -->
@@ -118,45 +124,50 @@ function applyBrand(b, theme) {
   for (const k in tok) s.setProperty(k.startsWith("--") ? k : "--" + k, tok[k]);
 }
 document.body.className = STYLE + " " + THEME;
+// Vertical stage: render.py gives this page a 1080x1920 viewport for a taller-than-wide output (see the meta tag)
+const V = innerHeight > innerWidth;
+document.documentElement.classList.toggle("v", V);
+const PS = 1.5, FOLD = 1490;   // vertical: phone scale, and the frame y where the platform UI starts (nothing is drawn below it)
 applyBrand(BRAND, THEME);
 
 /* ============ 3. BUILD ============ */
 const esc = s => String(s).replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]));
+const at = (h, v) => V ? v : h;   // 16:9 value, vertical value
 const ic = (id, c) => `<span class="ic" style="background:${c}"><svg><use href="#${id}"/></svg></span>`;
 const row = r => `<div class="r"${r.id ? ` data-id="${r.id}"` : ""}>${r.icon ? ic(r.icon, r.color) : ""}<span>${esc(r.label)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span>${
   r.end === "chev" ? '<span class="chev">›</span>' : r.end === "check" ? '<span class="chk">✓</span>' : r.end === "toggle" ? '<span class="tg"><i></i></span>' : ""}</div>`;
 const screen = k => { const s = SCREENS[k];
   return `${s.back ? `<div class="back">‹ ${esc(s.back)}</div>` : ""}<div class="ttl">${s.title}</div>${s.groups.map(g => Array.isArray(g)
     ? `<div class="grp">${g.map(row).join("")}</div>` : `<div class="note${g.head ? " h" : ""}">${esc(g.note)}</div>`).join("")}`; };
-const phone = k => `<div class="phone"><div class="scr"><div class="cam-dot"></div><div class="in"><div class="sbar"></div>${screen(k)}</div>
+const phone = (k, top) => `<div class="phone"${V ? ` style="top:${top}px"` : ""}><div class="scr"><div class="cam-dot"></div><div class="in"><div class="sbar"></div>${screen(k)}</div>
   <div class="hl" style="display:none"></div><div class="tapring" style="display:none"></div></div></div>`;
-const dots = n => `<div class="abs dots" data-in=".1" style="left:140px;top:760px">${Array.from({ length: BEATS.steps }, (_, j) => `<i${j < n ? ' class="on"' : ""}></i>`).join("")}</div>`;
+const dots = n => `<div class="abs dots" data-in=".1" style="${at("left:140px;top:760px", "left:72px;top:506px")}">${Array.from({ length: BEATS.steps }, (_, j) => `<i${j < n ? ' class="on"' : ""}></i>`).join("")}</div>`;
 // data-in = crossfade-in time (s), 0.2s
 const B = {
-  title: b => `<div class="abs kick" data-in=".1" style="left:140px;top:250px"><b>${esc(b.kicker)}</b> · ${esc(b.meta)}</div>
-    <h1 class="abs" data-in=".2" style="left:134px;top:310px;width:1000px">${esc(b.title)}</h1>
-    <div class="abs sub" data-in=".4" style="left:140px;top:700px;width:900px">${esc(b.sub)}</div>${phone(b.screen)}`,
-  card: b => `<div class="abs kick" data-in=".1" style="left:140px;top:170px"><b>${esc(b.kicker)}</b> · ${esc(b.meta)}</div>
-    <h2 class="abs" data-in=".2" style="left:140px;top:230px;width:640px">${esc(b.title)}</h2>
-    <div class="abs card" data-in=".3" style="left:860px;top:150px;width:920px">${b.items.map((it, j) =>
+  title: b => `<div class="abs kick" data-in=".1" style="${at("left:140px;top:250px", "left:72px;top:250px")}"><b>${esc(b.kicker)}</b> · ${esc(b.meta)}</div>
+    <h1 class="abs" data-in=".2" style="${at("left:134px;top:310px;width:1000px", "left:66px;top:300px;width:936px;font-size:88px")}">${esc(b.title)}</h1>
+    <div class="abs sub" data-in=".4" style="${at("left:140px;top:700px;width:900px", "left:72px;top:510px;width:860px;font-size:36px")}">${esc(b.sub)}</div>${phone(b.screen, 700)}`,
+  card: b => `<div class="abs kick" data-in=".1" style="${at("left:140px;top:170px", "left:72px;top:250px")}"><b>${esc(b.kicker)}</b> · ${esc(b.meta)}</div>
+    <h2 class="abs" data-in=".2" style="${at("left:140px;top:230px;width:640px", "left:72px;top:300px;width:868px")}">${esc(b.title)}</h2>
+    <div class="abs card" data-in=".3" style="${at("left:860px;top:150px;width:920px", "left:72px;top:540px;width:868px")}">${b.items.map((it, j) =>
       `<div class="ck" data-in="${.6 + j * .25}"><span class="t${it.done ? "" : " o"}">${it.done ? "✓" : j + 1}</span><span>${esc(it.text)}<small>${esc(it.note)}</small></span></div>`).join("")}</div>`,
-  step: b => `<div class="abs kick" data-in=".05" style="left:140px;top:170px">Step ${b.n} of ${BEATS.steps}</div>
-    <div class="abs" data-in=".05" style="left:140px;top:230px"><span class="badge">${b.n}</span></div>
-    <div class="abs" style="left:140px;top:400px;width:900px"><h2 data-in=".1">${esc(b.title)}</h2>
-      <div class="sub" data-in=".2" style="margin-top:20px;width:880px">${esc(b.sub)}</div></div>
-    ${dots(b.n)}<div class="abs" data-in=".3" style="left:140px;top:850px"><div class="cap">${esc(b.caption)}</div></div>${phone(b.screen)}`,
-  terminal: b => `<div class="abs kick" data-in=".1" style="left:140px;top:170px"><b>${esc(b.kicker)}</b> · ${esc(b.meta)}</div>
-    <h2 class="abs" data-in=".2" style="left:140px;top:230px;width:1600px">${esc(b.title)}</h2>
-    <div class="abs path" data-in=".3" style="left:140px;top:420px;width:1640px">${b.path.map((p, j) =>
+  step: b => `<div class="abs kick" data-in=".05" style="${at("left:140px;top:170px", "left:72px;top:250px")}">Step ${b.n} of ${BEATS.steps}</div>
+    <div class="abs" data-in=".05" style="${at("left:140px;top:230px", "left:72px;top:300px")}"><span class="badge"${V ? ' style="width:96px;height:96px;font-size:52px"' : ""}>${b.n}</span></div>
+    <div class="abs" style="${at("left:140px;top:400px;width:900px", "left:192px;top:296px;width:760px")}"><h2 data-in=".1"${V ? ' style="font-size:64px;line-height:1.04;letter-spacing:-.02em"' : ""}>${esc(b.title)}</h2>
+      <div class="sub" data-in=".2" style="${at("margin-top:20px;width:880px", "margin-top:10px;font-size:30px")}">${esc(b.sub)}</div></div>
+    ${dots(b.n)}<div class="abs" data-in=".3" style="${at("left:140px;top:850px", "left:72px;top:542px")}"><div class="cap">${esc(b.caption)}</div></div>${phone(b.screen, 690)}`,
+  terminal: b => `<div class="abs kick" data-in=".1" style="${at("left:140px;top:170px", "left:72px;top:250px")}"><b>${esc(b.kicker)}</b> · ${esc(b.meta)}</div>
+    <h2 class="abs" data-in=".2" style="${at("left:140px;top:230px;width:1600px", "left:72px;top:300px;width:868px")}">${esc(b.title)}</h2>
+    <div class="abs path" data-in=".3" style="${at("left:140px;top:420px;width:1640px", "left:72px;top:540px;width:868px;font-size:34px;line-height:1.7;padding:44px 48px")}">${b.path.map((p, j) =>
       `<div data-in="${.6 + j * .35}"><span class="n">${j + 1}</span>${j ? '<span class="s">›</span> ' : ""}${esc(p).replace(/\*(.+?)\*/, '<span class="hit">$1</span>').replace("→", '<span class="s">→</span>')}</div>`).join("")}</div>`,
-  caption: b => `<div class="cam" style="inset:0"><div class="head"></div><div class="body"></div><div class="lbl"><b>●</b> TALKING HEAD</div></div>
-    <div class="abs" data-in=".1" style="left:110px;bottom:110px;display:flex;align-items:center;gap:22px">
-      <span class="badge" style="width:96px;height:96px;font-size:54px">${b.n}</span><div class="cap" style="max-width:1200px;font-size:56px">${esc(b.text)}</div></div>`,
-  outro: b => `<div class="abs kick" data-in=".1" style="left:140px;top:200px"><b>${esc(b.kicker)}</b> · ${esc(b.meta)}</div>
-    <h1 class="abs" data-in=".2" style="left:134px;top:260px;width:1000px">${esc(b.title)}</h1>
-    <div class="abs dots" data-in=".3" style="left:140px;top:420px">${"<i class=\"on\"></i>".repeat(BEATS.steps)}</div>
-    <div class="abs sub" data-in=".4" style="left:140px;top:500px;width:940px">${esc(b.sub)}</div>
-    <div class="abs" data-in=".6" style="left:140px;top:820px"><div class="cap">${esc(b.next)}</div></div>${phone(b.screen)}`,
+  caption: b => `<div class="cam" style="${at("inset:0", "left:0;top:0;width:1080px;height:980px")}"><div class="head"></div><div class="body"></div><div class="lbl"${V ? ' style="top:250px;left:72px"' : ""}><b>●</b> TALKING HEAD</div></div>
+    <div class="abs" data-in=".1" style="${at("left:110px;bottom:110px", "left:72px;top:1040px")};display:flex;align-items:center;gap:22px">
+      <span class="badge" style="width:96px;height:96px;font-size:54px;flex:none">${b.n}</span><div class="cap" style="${at("max-width:1200px;font-size:56px", "max-width:750px;font-size:52px")}">${esc(b.text)}</div></div>`,
+  outro: b => `<div class="abs kick" data-in=".1" style="${at("left:140px;top:200px", "left:72px;top:250px")}"><b>${esc(b.kicker)}</b> · ${esc(b.meta)}</div>
+    <h1 class="abs" data-in=".2" style="${at("left:134px;top:260px;width:1000px", "left:66px;top:290px;width:936px;font-size:88px")}">${esc(b.title)}</h1>
+    <div class="abs dots" data-in=".3" style="${at("left:140px;top:420px", "left:72px;top:410px")}">${"<i class=\"on\"></i>".repeat(BEATS.steps)}</div>
+    <div class="abs sub" data-in=".4" style="${at("left:140px;top:500px;width:940px", "left:72px;top:450px;width:860px;font-size:36px")}">${esc(b.sub)}</div>
+    <div class="abs" data-in=".6" style="${at("left:140px;top:820px", "left:72px;top:630px")}"><div class="cap">${esc(b.next)}</div></div>${phone(b.screen, 780)}`,
 };
 const stage = document.getElementById("stage");
 let prevScreen = null, flipped = new Set();
@@ -171,6 +182,7 @@ const S = BEATS.beats.map((b, i) => {
       .map(r => ({ r, on: flipped.has(r.dataset.id), flip: b.flip && r.dataset.id === b.tap }));
     if (b.flip) flipped.add(b.tap);
     s.phone = el.querySelector(".phone");
+    s.fold = [...s.inner.querySelectorAll(".back,.ttl,.r,.note")];   // vertical: hidden once they reach the platform UI
   }
   return s;
 });
@@ -192,10 +204,22 @@ window.render = function (t) {
     const u = t - b.start;
     for (const it of items) it.e.style.opacity = eo(P(u, it.d, .2));     // 0.2s crossfades
     if (!s.phone) return;
-    if (b.type === "title") s.phone.style.transform = `translateX(${(1 - eo(P(u, .2, .5))) * 700}px)`;
-    s.inner.style.transform = s.slide && b.type !== "title" ? `translateX(${(1 - eio(P(u, 0, .3))) * 100}%)` : "none";
+    if (b.type === "title") s.phone.style.transform = `translateX(${(1 - eo(P(u, .2, .5))) * 700}px)${V ? ` scale(${PS})` : ""}`;
+    const sx = s.slide && b.type !== "title" ? (1 - eio(P(u, 0, .3))) * 100 : 0;
+    // vertical: the phone runs off the bottom, so scroll the screen until the tapped row sits above y 1320 (static per beat)
+    const top0 = V ? s.phone.offsetTop + PS * 22 : 0;             // frame y of the screen's top edge
+    const sy = V && s.target ? Math.max(0, (top0 + PS * (s.target.offsetTop + s.target.offsetHeight / 2) - 1320) / PS) : 0;
+    s.inner.style.transform = sx || sy ? `translate(${sx}%,${-sy}px)` : "none";
+    if (V) {   // nothing drawn under the platform UI: rows that reach the fold are hidden and the screen is clipped there;
+      // a scrolled screen also hides what has scrolled up under its status bar (the top 70px)
+      const sb = s.inner.querySelector(".sbar").offsetHeight;
+      let cut = Infinity;
+      for (const e of s.fold) { const y0 = e.offsetTop - sy, hide = top0 + PS * (y0 + e.offsetHeight) > FOLD || (sy > 0 && y0 < sb);
+        e.style.visibility = hide ? "hidden" : "visible"; if (hide && y0 >= sb) cut = Math.min(cut, y0); }
+      s.inner.style.clipPath = cut < Infinity || sy > 0 ? `inset(${sy > 0 ? sy + sb : 0}px 0 ${cut < Infinity ? `calc(100% - ${cut + sy}px)` : 0} 0)` : "none";
+    }
     if (s.target) {
-      const r = s.target, x = r.offsetLeft, y = r.offsetTop;   // relative to .in, which shares the screen origin
+      const r = s.target, x = r.offsetLeft, y = r.offsetTop - sy;   // relative to .in, which shares the screen origin
       const d = eio(P(u, .45, .3));                                     // highlight draws left to right
       Object.assign(s.hl.style, { display: d > 0 ? "block" : "none", left: x + "px", top: y + "px", width: r.offsetWidth + "px",
         height: r.offsetHeight + "px", clipPath: `inset(0 ${(1 - d) * 100}% 0 0)` });

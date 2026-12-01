@@ -20,6 +20,7 @@
   Render: python3 render.py video index.html out.mp4   (see references/style.md#styles)
 -->
 <html><head><meta charset="utf-8">
+<meta name="video-ai:stages" content="1920x1080 1080x1920"><!-- 9:16 layout when the stage is taller than wide -->
 <link href="fonts/fonts.css" rel="stylesheet"><!-- vendored OFL fonts; render.py copies fonts/ next to the page -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -74,6 +75,17 @@ h2 .up,h2 .down{font-style:normal}
 .tape .it em{font-style:normal;margin-left:12px}
 .tape .u{color:#34D399} .tape .d{color:#F87171}
 .tape .sep{color:#4B5563;padding:0 23px}
+/* 9:16 (html.v): a 1080x1920 stage; camera beats stack (camera on top, graphics below); every label stays
+   inside the platform-safe area (y 220-1500, clear of the right rail x>940 below y 880) */
+html.v,html.v body{width:1080px;height:1920px}
+html.v .tape{top:1428px;bottom:auto}
+html.v h1{font-size:210px;line-height:.86;white-space:normal;width:880px}
+html.v h2{white-space:normal}
+html.v .sub{font-size:40px;width:880px}
+html.v .host .cam{width:80px;height:80px}
+html.v .host .n{font-size:30px}
+html.v .cam.sm .lt{display:none}
+html.v .row{padding:16px 30px}
 </style></head>
 <body>
 <div id="stage"></div>
@@ -106,6 +118,10 @@ function applyBrand(b, theme) {
   if (b.name) BEATS.show = b.name;
 }
 document.body.className = STYLE + " " + THEME;
+// 9:16: render.py gives this page a 1080x1920 viewport for a vertical output (see the video-ai:stages meta)
+const V = innerHeight > innerWidth;
+if (V) document.documentElement.classList.add("v");
+const SW = V ? 1080 : 1920, SH = V ? 1920 : 1080;
 applyBrand(BRAND, THEME);
 
 /* ============ 3. BUILD ============ */
@@ -151,63 +167,71 @@ function lineChart({ data, x, y, w, h, rows = 3, axis = [], ref, refLabel, d = .
     <circle class="dot" r="11" fill="${col}" opacity="0"/>`;
 }
 
-const hdr = (l, r) => `<div class="abs kick" style="left:96px;top:56px"><b>●</b> ${esc(l)}</div>
-  <div class="abs kick" style="right:96px;top:56px;display:flex;gap:22px;align-items:center">${r}</div>`;
+const HX = V ? 60 : 96, HY = V ? 240 : 56;   // header inset; 9:16 drops it below the platform header
+const hdr = (l, r) => `<div class="abs kick" style="left:${HX}px;top:${HY}px"><b>●</b> ${esc(l)}</div>
+  <div class="abs kick" style="right:${HX}px;top:${HY}px;display:flex;gap:22px;align-items:center">${r}</div>`;
 const live = `<span class="live"><i></i>LIVE</span>`;
 
+const PANEL_SLOTS = [[60, 300, 960, 560], [60, 880, 430, 210], [510, 880, 430, 210]];   // 9:16 panel: on-air, then the others
 // data-in = entrance delay (s); data-fx = rise (default) | fade | count | grow | print
 const B = {
   title: b => `${hdr(BEATS.show, `${live}<span>${esc(BEATS.clock)}</span>`)}
-    <svg class="full" width="1920" height="1080">${lineChart({ data: b.series, x: 96, y: 130, w: 1728, h: 300, d: .2 })}</svg>
-    <h1 class="abs" data-in=".5" style="left:96px;top:470px">${mark(b.title)}</h1>
-    <div class="abs sub" data-in=".9" data-fx="fade" style="left:96px;top:660px">${esc(b.sub)}</div>
-    <div class="abs" style="left:96px;top:790px;display:flex;gap:56px">${BEATS.hosts.map((h, i) => `<div class="host" data-in="${1.2 + i * .15}" data-fx="fade">
-      <div class="cam">${sil(100, 96, i)}</div><div><div class="n">${esc(h[0])}</div><div class="kick" style="font-size:18px;margin-top:8px">${esc(h[1])}</div></div></div>`).join("")}</div>`,
+    <svg class="full" width="${SW}" height="${SH}">${V ? lineChart({ data: b.series, x: 60, y: 310, w: 960, h: 360, d: .2 }) : lineChart({ data: b.series, x: 96, y: 130, w: 1728, h: 300, d: .2 })}</svg>
+    <h1 class="abs" data-in=".5" style="left:${HX}px;top:${V ? 700 : 470}px">${mark(b.title)}</h1>
+    <div class="abs sub" data-in=".9" data-fx="fade" style="left:${HX}px;top:${V ? 1062 : 660}px">${esc(b.sub)}</div>
+    <div class="abs" style="left:${HX}px;top:${V ? 1136 : 790}px;display:flex;${V ? "flex-direction:column;gap:14px" : "gap:56px"}">${BEATS.hosts.map((h, i) => `<div class="host" data-in="${1.2 + i * .15}" data-fx="fade">
+      <div class="cam">${V ? sil(72, 70, i) : sil(100, 96, i)}</div><div><div class="n">${esc(h[0])}</div><div class="kick" style="font-size:18px;margin-top:8px">${esc(h[1])}</div></div></div>`).join("")}</div>`,
   chart: b => {
     const last = b.series.at(-1), d = last - b.prevClose, pct = d / b.prevClose * 100;
-    return `${cam(60, 60, 840, 880, b.cam)}
-    <div class="abs kick" style="left:960px;top:96px"><b>●</b> ${esc(b.symbol)} · ${esc(b.period)}</div>
-    <div class="abs num" data-fx="count" data-in=".2" data-from="${b.prevClose}" data-to="${last}" data-dp="${b.dp}" style="left:960px;top:150px;font-size:120px;letter-spacing:-.03em;line-height:1.1"></div>
-    <div class="abs" data-in=".6" data-fx="fade" style="left:960px;top:300px;display:flex;gap:16px">
+    // 9:16 stacks it: camera on top, then the number, chips and chart (ending at x 940, clear of the right rail)
+    const G = V ? { x: 60, k: 810, n: 840, c: 990, cy: 1110, cw: 880, ch: 230 } : { x: 960, k: 96, n: 150, c: 300, cy: 420, cw: 880, ch: 440 };
+    return `${V ? cam(60, 240, 960, 540, b.cam) : cam(60, 60, 840, 880, b.cam)}
+    <div class="abs kick" style="left:${G.x}px;top:${G.k}px"><b>●</b> ${esc(b.symbol)} · ${esc(b.period)}</div>
+    <div class="abs num" data-fx="count" data-in=".2" data-from="${b.prevClose}" data-to="${last}" data-dp="${b.dp}" style="left:${G.x}px;top:${G.n}px;font-size:120px;letter-spacing:-.03em;line-height:1.1"></div>
+    <div class="abs" data-in=".6" data-fx="fade" style="left:${G.x}px;top:${G.c}px;display:flex;gap:16px">
       <span class="chip ${dir(d)}">${chg(d, b.dp)}</span><span class="chip ${dir(d)}">${chg(pct, 2, "%")}</span><span class="chip m">VOL ${esc(b.vol)}</span></div>
-    <svg class="full" width="1920" height="1080">${lineChart({ data: b.series, x: 960, y: 420, w: 880, h: 440, rows: 4, axis: b.axis,
+    <svg class="full" width="${SW}" height="${SH}">${lineChart({ data: b.series, x: G.x, y: G.cy, w: G.cw, h: G.ch, rows: 4, axis: b.axis,
       ref: b.prevClose, refLabel: "PREV CLOSE " + fmt(b.prevClose, b.dp), d: .5 })}</svg>`; },
   bars: b => {
-    const zx = 640, top = 330, pitch = 96, max = Math.max(...b.sectors.map(s => Math.abs(s[1]))), sc = 340 / max;
+    // 9:16: bars under the headline, the candle panel full width below them
+    const zx = V ? 500 : 640, top = V ? 520 : 330, pitch = V ? 64 : 96, bh = V ? 44 : 52, max = Math.max(...b.sectors.map(s => Math.abs(s[1]))), sc = (V ? 280 : 340) / max;
     const bars = b.sectors.map(([n, v], i) => {
       const yy = top + i * pitch, w = Math.abs(v) * sc, up = v >= 0;
-      return `<text x="96" y="${yy + 42}" fill="var(--ink)" font-family="IBM Plex Sans" font-weight="600" font-size="34">${esc(n)}</text>
-        <rect data-fx="grow" data-in="${.5 + i * .08}" data-x0="${zx}" data-w="${w}" data-up="${up ? 1 : 0}" x="${zx}" y="${yy + 6}" width="0" height="52" rx="8" fill="var(--${dir(v)})"/>
-        <text data-fx="fade" data-in="${.9 + i * .08}" x="${up ? zx + w + 16 : zx - w - 16}" y="${yy + 44}" fill="var(--${dir(v)})" font-family="IBM Plex Mono" font-weight="700" font-size="30" text-anchor="${up ? "start" : "end"}">${chg(v, 1, "%")}</text>`;
+      return `<text x="${HX}" y="${yy + (V ? 38 : 42)}" fill="var(--ink)" font-family="IBM Plex Sans" font-weight="600" font-size="34">${esc(n)}</text>
+        <rect data-fx="grow" data-in="${.5 + i * .08}" data-x0="${zx}" data-w="${w}" data-up="${up ? 1 : 0}" x="${zx}" y="${yy + (V ? 4 : 6)}" width="0" height="${bh}" rx="8" fill="var(--${dir(v)})"/>
+        <text data-fx="fade" data-in="${.9 + i * .08}" x="${up ? zx + w + 16 : zx - w - 16}" y="${yy + (V ? 38 : 44)}" fill="var(--${dir(v)})" font-family="IBM Plex Mono" font-weight="700" font-size="30" text-anchor="${up ? "start" : "end"}">${chg(v, 1, "%")}</text>`;
     }).join("");
-    const K = b.candles, lo = Math.min(...K.map(k => k[3])), hi = Math.max(...K.map(k => k[2])), Y = v => 870 - (v - lo) / (hi - lo) * 380;
-    const cw = 34, step = 560 / K.length;
+    const K = b.candles, lo = Math.min(...K.map(k => k[3])), hi = Math.max(...K.map(k => k[2])), Y = v => (V ? 1370 : 870) - (v - lo) / (hi - lo) * (V ? 240 : 380);
+    const cw = 34, step = (V ? 800 : 560) / K.length;
     const candles = K.map(([o, c, h, l], i) => {
-      const x = 1222 + i * step + (step - cw) / 2, col = `var(--${c >= o ? "up" : "down"})`;
+      const x = (V ? 100 : 1222) + i * step + (step - cw) / 2, col = `var(--${c >= o ? "up" : "down"})`;
       return `<g data-fx="print" data-in="${.8 + i * .1}"><line x1="${x + cw / 2}" x2="${x + cw / 2}" y1="${Y(h)}" y2="${Y(l)}" stroke="${col}" stroke-width="4"/>
         <rect x="${x}" y="${Y(Math.max(o, c))}" width="${cw}" height="${Math.max(6, Math.abs(Y(o) - Y(c)))}" rx="4" fill="${c >= o ? col : "var(--panel)"}" stroke="${col}" stroke-width="4"/></g>`;
     }).join("");
     const last = K.at(-1)[1], prev = K.at(-2)[1], pct = (last - prev) / prev * 100;
     return `${hdr(b.kicker, esc(b.meta))}
-    <h2 class="abs" data-in=".2" style="left:96px;top:120px">${mark(b.title)}</h2>
-    <svg class="full" width="1920" height="1080"><line x1="${zx}" x2="${zx}" y1="${top - 20}" y2="${top + b.sectors.length * pitch - 10}" stroke="var(--line)" stroke-width="3"/>${bars}</svg>
-    <div class="abs panel" data-in=".4" data-fx="fade" style="left:1180px;top:300px;width:650px;height:620px">
+    <h2 class="abs" data-in=".2" style="left:${HX}px;top:${V ? 300 : 120}px${V ? ";width:960px" : ""}">${mark(b.title)}</h2>
+    <svg class="full" width="${SW}" height="${SH}"><line x1="${zx}" x2="${zx}" y1="${top - 20}" y2="${top + b.sectors.length * pitch - 10}" stroke="var(--line)" stroke-width="3"/>${bars}</svg>
+    <div class="abs panel" data-in=".4" data-fx="fade" style="${V ? "left:60px;top:930px;width:880px;height:470px" : "left:1180px;top:300px;width:650px;height:620px"}">
       <div class="kick" style="position:absolute;left:40px;top:40px"><b>${esc(b.symbol)}</b> · ${esc(b.period)}</div>
       <div class="num" style="position:absolute;left:40px;top:80px;font-size:56px;white-space:nowrap">${fmt(last, 2)} <span class="${dir(pct)}" style="font-size:34px">${chg(pct, 2, "%")}</span></div></div>
-    <svg class="full" width="1920" height="1080">${candles}</svg>`; },
+    <svg class="full" width="${SW}" height="${SH}">${candles}</svg>`; },
+  // 9:16: the on-air camera is full width on top, the other two side by side under it (render() swaps them
+  // at each speaker change, a hard cut like the switcher), then the question card
   panel: b => `${hdr(b.kicker, live)}
-    ${cam(60, 110, 580, 640, 0)}${cam(670, 110, 580, 640, 1)}${cam(1280, 110, 580, 640, 2)}
-    <div class="abs panel" data-in=".3" data-fx="fade" style="left:60px;right:60px;top:790px;height:170px;display:flex;align-items:center;gap:36px;padding:0 40px">
+    ${V ? [0, 1, 2].map(i => cam(...PANEL_SLOTS[0], i)).join("") : cam(60, 110, 580, 640, 0) + cam(670, 110, 580, 640, 1) + cam(1280, 110, 580, 640, 2)}
+    <div class="abs panel" data-in=".3" data-fx="fade" style="${V ? "left:60px;width:880px;top:1110px;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:28px 36px" : "left:60px;right:60px;top:790px;height:170px;display:flex;align-items:center;gap:36px;padding:0 40px"}">
       <span class="kick" style="flex:none"><b>Q</b> · tonight</span>
-      <span style="font:700 52px/1.1 var(--head);flex:1">${esc(b.question)}</span>
+      <span style="font:700 52px/1.1 var(--head);flex:${V ? "none" : "1"}">${esc(b.question)}</span>
       <span class="chip ${dir(b.change)}" style="flex:none">${chg(b.change, 1, "%")} ${esc(b.changeLabel)}</span></div>`,
-  outro: b => `${cam(1020, 60, 840, 880, b.cam)}
-    <div class="abs kick" style="left:96px;top:96px"><b>●</b> ${esc(b.kicker)}</div>
-    <h2 class="abs" data-in=".2" style="left:96px;top:150px">${mark(b.title)}</h2>
-    <div class="abs panel" data-in=".4" data-fx="fade" style="left:96px;top:300px;width:860px">
+  // 9:16 stacks it: camera on top, the watch list, CTA and note below
+  outro: b => `${V ? cam(60, 240, 960, 480, b.cam) : cam(1020, 60, 840, 880, b.cam)}
+    <div class="abs kick" style="left:${HX}px;top:${V ? 750 : 96}px"><b>●</b> ${esc(b.kicker)}</div>
+    <h2 class="abs" data-in=".2" style="left:${HX}px;top:${V ? 790 : 150}px${V ? ";width:880px" : ""}">${mark(b.title)}</h2>
+    <div class="abs panel" data-in=".4" data-fx="fade" style="left:${HX}px;top:${V ? 900 : 300}px;width:${V ? 880 : 860}px">
       ${b.watch.map((w, j) => `<div class="row" data-in="${.6 + j * .15}" data-fx="fade"><span class="t">${esc(w[0])}</span><span class="e">${esc(w[1])}<small>${esc(w[2])}</small></span></div>`).join("")}</div>
-    <div class="abs" data-in="1.2" data-fx="fade" style="left:96px;top:800px"><span class="chip" style="border-radius:999px;padding:14px 28px"><span style="color:var(--acc)">●</span> ${esc(b.cta)}</span></div>
-    <div class="abs kick" data-in="1.4" data-fx="fade" style="left:96px;top:900px;font-size:18px">${esc(b.note)}</div>`,
+    <div class="abs" data-in="1.2" data-fx="fade" style="left:${HX}px;top:${V ? 1270 : 800}px"><span class="chip" style="border-radius:999px;padding:14px 28px"><span style="color:var(--acc)">●</span> ${esc(b.cta)}</span></div>
+    <div class="abs kick" data-in="1.4" data-fx="fade" style="left:${HX}px;top:${V ? 1362 : 900}px;font-size:18px">${esc(b.note)}</div>`,
 };
 
 const stageEl = document.getElementById("stage");
@@ -232,7 +256,19 @@ run.innerHTML = tapeSet.repeat(4);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const P = (t, s, d) => clamp((t - s) / d);
 const eo = x => 1 - Math.pow(1 - x, 3);
-const TAPE_SPEED = 120;   // px/s, constant, never resets at a cut
+const TAPE_SPEED = 120;
+// 9:16 panel: the speaking camera takes the big slot, the others fill the small ones in camera order.
+// Each silhouette was drawn for the big slot, so it scales down with the window.
+function placeCams(cams, cur) {
+  const [, , BW, BH] = PANEL_SLOTS[0];
+  let j = 1;
+  for (const c of cams) {
+    const n = +c.dataset.cam, [x, y, w, h] = PANEL_SLOTS[n === cur ? 0 : j++], s = c.style, svg = c.querySelector("svg");
+    s.left = x + "px"; s.top = y + "px"; s.width = w + "px"; s.height = h + "px";
+    c.classList.toggle("sm", n !== cur);
+    svg.style.height = (h * .86) + "px"; svg.style.width = (h * .86 * (BW * .9) / (BH * .86)) + "px";
+  }
+}   // px/s, constant, never resets at a cut
 
 /* ============ 5. RENDER: pure function of t ============ */
 window.DURATION = BEATS.beats[BEATS.beats.length - 1].end;
@@ -265,6 +301,7 @@ window.render = function (t) {
       let cur = sp[0][1], prev = cur, at = -1;
       for (const [s, c] of sp) if (u >= s) { if (s > 0) { prev = cur; at = s; } cur = c; }
       const k = at < 0 ? 1 : P(u, at, .2);
+      if (V && b.type === "panel") placeCams(cams, cur);
       cams.forEach(c => { const n = +c.dataset.cam, v = n === cur ? k : n === prev && prev !== cur ? 1 - k : 0;
         c.querySelector(".ring").style.opacity = v; c.querySelector(".onair").style.opacity = v; });
     }
