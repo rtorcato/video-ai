@@ -63,6 +63,27 @@ class TakeTest(unittest.TestCase):
             voice.retime_from_take(copy.deepcopy(DATA), self.TRANSCRIPT, 7.2, 0.5)
 
 
+class PiperTest(unittest.TestCase):
+    def test_piper_gets_the_text_on_stdin_without_a_stdin_clash(self):
+        """run() must not set stdin when input= is given, or subprocess.run raises ValueError."""
+        from unittest import mock
+        seen = []
+
+        def fake_run(cmd, **kw):
+            seen.append((cmd, kw))
+            if cmd[0] == "piper":
+                Path(cmd[cmd.index("--output_file") + 1]).write_bytes(b"x")
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        with tempfile.TemporaryDirectory() as td, mock.patch.object(voice.subprocess, "run", fake_run):
+            voice.synth("piper", "hello there", Path(td) / "o.wav", "model.onnx", None, None)
+        piper = next(kw for cmd, kw in seen if cmd[0] == "piper")
+        self.assertEqual(piper["input"], "hello there")
+        self.assertNotIn("stdin", piper)
+        ffmpeg = next(kw for cmd, kw in seen if cmd[0] == "ffmpeg")
+        self.assertEqual(ffmpeg["stdin"], subprocess.DEVNULL)
+
+
 def have_voice():
     try:
         voice.pick_engine("auto")

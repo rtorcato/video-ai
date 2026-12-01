@@ -41,7 +41,8 @@ def die(msg):
 
 def run(cmd, **kw):
     try:
-        kw.setdefault("stdin", subprocess.DEVNULL)
+        if "input" not in kw:  # stdin and input are mutually exclusive in subprocess.run
+            kw.setdefault("stdin", subprocess.DEVNULL)
         return subprocess.run(cmd, check=True, capture_output=True, text=True, **kw)
     except FileNotFoundError:
         die(f"{cmd[0]} not found; install it first")
