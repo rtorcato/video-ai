@@ -1,0 +1,9 @@
+[
+  { "do": "wait", "ms": 1200 },
+  { "do": "scroll", "y": 400 },
+  { "do": "wait", "ms": 900 },
+  { "do": "goto", "url": "https://docs.torcato.dev/repo-ai/docs/ai-loop" },
+  { "do": "wait", "ms": 1400 },
+  { "do": "scroll", "y": 380 },
+  { "do": "wait", "ms": 1200 }
+]

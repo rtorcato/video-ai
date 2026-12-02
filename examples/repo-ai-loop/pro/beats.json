@@ -1,0 +1,133 @@
+{
+  "project": "repo-ai",
+  "kind": "explainer",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "window": {
+    "left": {
+      "x": 60,
+      "y": 60,
+      "w": 840,
+      "h": 960,
+      "r": 34
+    },
+    "right": {
+      "x": 1020,
+      "y": 60,
+      "w": 840,
+      "h": 960,
+      "r": 34
+    },
+    "cameraScale": 0.9
+  },
+  "beats": [
+    {
+      "id": "b1",
+      "name": "Hook",
+      "mode": "pipL",
+      "bg": "ink",
+      "start": 0.0,
+      "end": 4.783,
+      "vo": "Label a GitHub issue ai-ready, and a reviewed pull request shows up."
+    },
+    {
+      "id": "b2",
+      "name": "Hero",
+      "mode": "gfx",
+      "bg": "ink",
+      "start": 4.783,
+      "end": 12.822,
+      "vo": "This is repo-ai: the ai-loop pipeline for Claude Code. Start with one command, npx repo-ai setup."
+    },
+    {
+      "id": "b3",
+      "name": "The loop",
+      "mode": "gfx",
+      "bg": "ink",
+      "start": 12.822,
+      "end": 21.197,
+      "vo": "Each issue gets its own git worktree and its own pull request. Two agents review it: one reads the code, one checks security."
+    },
+    {
+      "id": "b4",
+      "name": "You merge",
+      "mode": "cam",
+      "bg": "ink",
+      "start": 21.197,
+      "end": 23.699,
+      "vo": "Then it's handed to you to merge."
+    },
+    {
+      "id": "b5",
+      "name": "Real CLI",
+      "mode": "pipR",
+      "bg": "ink",
+      "start": 23.699,
+      "end": 32.306,
+      "vo": "It's a real command line tool. The loop's steps are tested commands, like tier, which picks the review path from the pull request's diff."
+    },
+    {
+      "id": "b6",
+      "name": "Docs",
+      "mode": "gfx",
+      "bg": "ink",
+      "start": 32.306,
+      "end": 37.143,
+      "vo": "The docs walk through the whole loop, from the minimum path to running it in Docker."
+    },
+    {
+      "id": "b7",
+      "name": "Labels",
+      "mode": "gfx",
+      "bg": "ink",
+      "start": 37.143,
+      "end": 46.106,
+      "vo": "Labels say whose turn it is. Review labels while agents work. Merge-ready once both reviews pass and checks are green. That one is yours."
+    },
+    {
+      "id": "b8",
+      "name": "You decide",
+      "mode": "cam",
+      "bg": "ink",
+      "start": 46.106,
+      "end": 48.896,
+      "vo": "Agents review. You decide."
+    },
+    {
+      "id": "b9",
+      "name": "Outro",
+      "mode": "pipL",
+      "bg": "ink",
+      "start": 48.896,
+      "end": 58.923,
+      "vo": "Try it with npx, and read the docs at docs dot torcato dot dev slash repo-ai. It runs agents unattended, so set spend limits first."
+    }
+  ],
+  "captions": [
+    {
+      "id": "c1",
+      "text": "Label it. Get a PR.",
+      "start": 0.399,
+      "end": 4.384,
+      "x": 1410,
+      "y": 930
+    },
+    {
+      "id": "c2",
+      "text": "You merge.",
+      "start": 21.4,
+      "end": 23.5,
+      "x": 960,
+      "y": 60
+    },
+    {
+      "id": "c3",
+      "text": "Set spend limits.",
+      "start": 49.732,
+      "end": 58.087,
+      "x": 1410,
+      "y": 950
+    }
+  ]
+}

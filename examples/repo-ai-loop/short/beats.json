@@ -1,0 +1,116 @@
+{
+  "name": "repo-ai",
+  "tagline": "Label an issue, get a reviewed PR.",
+  "url": "docs.torcato.dev/repo-ai",
+  "meta": "ai-loop \u00b7 Claude Code",
+  "beats": [
+    {
+      "id": "b1",
+      "type": "title",
+      "start": 0.0,
+      "end": 4.783,
+      "vo": "Label a GitHub issue ai-ready, and a reviewed pull request shows up.",
+      "kicker": "ai-loop for Claude Code",
+      "cmd": "repo-ai",
+      "flags": [
+        "setup",
+        "doctor",
+        "loop"
+      ]
+    },
+    {
+      "id": "b2",
+      "type": "card",
+      "start": 4.783,
+      "end": 11.057,
+      "vo": "Each issue gets its own worktree and its own pull request. Two agents review it. You merge.",
+      "kicker": "The loop",
+      "title": "One *worktree* per issue.",
+      "cardTitle": "pipeline",
+      "cols": [
+        "Step",
+        "Label",
+        "Who"
+      ],
+      "rows": [
+        {
+          "name": "issue",
+          "role": "ai-ready",
+          "detail": "you label it"
+        },
+        {
+          "name": "worktree",
+          "role": "ai-wip",
+          "detail": "one per issue"
+        },
+        {
+          "name": "pull request",
+          "role": "ai-review",
+          "detail": "agent opens it"
+        },
+        {
+          "name": "two reviews",
+          "role": "code + security",
+          "detail": "two agents"
+        },
+        {
+          "name": "merge",
+          "role": "merge-ready",
+          "detail": "you",
+          "accent": true
+        }
+      ]
+    },
+    {
+      "id": "b3",
+      "type": "terminal",
+      "start": 11.057,
+      "end": 18.257,
+      "vo": "It's a real command line tool. Tier picks the review path from the pull request's diff.",
+      "kicker": "The CLI",
+      "title": "Real *commands*.",
+      "tabs": [
+        "repo-ai",
+        "loop tier"
+      ],
+      "lines": [
+        {
+          "cmd": "npx @rtorcato/repo-ai loop tier --help"
+        },
+        {
+          "out": "Usage: repo-ai loop tier [options] <pr>"
+        },
+        {
+          "hi": "both (docs-only) or split"
+        }
+      ]
+    },
+    {
+      "id": "b4",
+      "type": "outro",
+      "start": 18.257,
+      "end": 26.045,
+      "vo": "Star it on GitHub, read the docs at docs dot torcato dot dev slash repo-ai, and set spend limits first.",
+      "kicker": "Get it",
+      "title": "Set *spend limits*.",
+      "cmds": [
+        "gh repo star rtorcato/repo-ai",
+        "open docs.torcato.dev/repo-ai"
+      ],
+      "links": [
+        [
+          "Repo",
+          "rtorcato/repo-ai"
+        ],
+        [
+          "Docs",
+          "docs.torcato.dev/repo-ai"
+        ],
+        [
+          "Cost",
+          "agents run unattended"
+        ]
+      ]
+    }
+  ]
+}
