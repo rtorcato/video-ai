@@ -52,11 +52,11 @@ html.v .big{white-space:normal;word-break:break-all}
 html.v .cmt,html.v .out>div{white-space:pre-wrap}
 html.v .box{border-width:2px}
 html.v .box .t{left:28px;top:-24px;padding:0 12px;font-size:32px}
-html.v .tr{display:block;position:relative;height:150px;padding:0;border-bottom:2px dashed var(--line)}
+html.v .tr{display:block;position:relative;height:210px;padding:0;border-bottom:2px dashed var(--line)}
 html.v .tr>span{position:absolute;white-space:nowrap}
-html.v .tr .n{left:32px;top:28px;font:700 40px/1 var(--mono);color:var(--muted)}
-html.v .tr .a{left:100px;top:24px;font:700 44px/1.1 var(--mono);color:var(--ink)}
-html.v .tr .b{left:100px;top:86px;font:400 32px/1.1 var(--mono);color:var(--muted)}
+html.v .tr .n{left:32px;top:58px;font:700 40px/1 var(--mono);color:var(--muted)}
+html.v .tr .a{left:100px;top:54px;font:700 44px/1.1 var(--mono);color:var(--ink)}
+html.v .tr .b{left:100px;top:116px;font:400 32px/1.1 var(--mono);color:var(--muted)}
 html.v .tr.sel>span{color:var(--accInk)}
 html.v .status{top:1420px;bottom:auto;height:80px;padding:0 160px 0 60px;font-size:34px}
 html.v .status small{font-size:24px}
@@ -101,42 +101,42 @@ const tabs = (names) => `<div class="tabs">${names.map((n, j) => `<span${j ? "" 
 const typ = (d, text, cls = "") => `<span${cls ? ` class="${cls}"` : ""} data-in="${d}" data-fx="type" data-text="${esc(text)}"></span>`;
 const B = {
   title: (b) => `${tabs(b.tabs || ["~/" + BEATS.name, "docs", "zsh"])}
-    <div class="abs big" style="${at("left:140px;top:300px", "left:60px;top:520px;width:960px;font-size:100px")}"><span class="acc">$</span> ${typ(.3, b.cmd || BEATS.name)}<span class="cur"></span></div>
-    <div class="abs cmt" data-in="1.4" data-fx="show" style="${at("left:140px;top:500px", "left:60px;top:680px;width:960px")}"># ${esc(BEATS.tagline.toLowerCase())}</div>
-    <div class="abs" style="${at("left:140px;top:680px", "left:60px;top:880px;width:880px")}">${(b.flags || []).map((f, j) => `<span class="flag" data-in="${1.9 + j * .2}" data-fx="show">${esc(f)}</span>`).join("")}</div>
-    <div class="abs cmt" data-in="2.6" data-fx="show" style="${at("left:140px;bottom:90px", "left:60px;top:1100px;width:880px")};font-size:28px">${esc(BEATS.url)} · ${esc(BEATS.meta.toLowerCase())}</div>`,
+    <div class="abs big" style="${at("left:140px;top:300px", "left:60px;top:600px;width:960px;font-size:100px")}"><span class="acc">$</span> ${typ(.3, b.cmd || BEATS.name)}<span class="cur"></span></div>
+    <div class="abs cmt" data-in="1.4" data-fx="show" style="${at("left:140px;top:500px", "left:60px;top:770px;width:880px")}"># ${esc(BEATS.tagline.toLowerCase())}</div>
+    <div class="abs" style="${at("left:140px;top:680px", "left:60px;top:970px;width:880px")}">${(b.flags || []).map((f, j) => `<span class="flag" data-in="${1.9 + j * .2}" data-fx="show">${esc(f)}</span>`).join("")}</div>
+    <div class="abs cmt" data-in="2.6" data-fx="show" style="${at("left:140px;bottom:90px", "left:60px;top:1420px;width:880px")};font-size:28px">${esc(BEATS.url)} · ${esc(BEATS.meta.toLowerCase())}</div>`,
   card: (b) => `${tabs(b.tabs || [b.cmd || "~/" + BEATS.name, "README.md"])}
-    <div class="abs cmt" style="${at("left:120px;top:140px;font-size:38px", "left:60px;top:360px;width:960px;font:700 44px/1.3 var(--mono)")}"><span class="acc">${typ(.15, low(b.kicker))}</span>${typ(.15 + b.kicker.length / 24, " — " + low(b.title))}</div>
-    <div class="box" data-in=".9" data-fx="show" style="${at("left:120px;top:260px;width:1680px;height:600px", `left:60px;top:540px;width:880px;height:${b.rows.length * 150 + 250}px`)}">
+    <div class="abs cmt" style="${at("left:120px;top:140px;font-size:38px", "left:60px;top:380px;width:960px;font:700 44px/1.3 var(--mono)")}"><span class="acc">${typ(.15, low(b.kicker))}</span>${typ(.15 + b.kicker.length / 24, " — " + low(b.title))}</div>
+    <div class="box" data-in=".9" data-fx="show" style="${at("left:120px;top:260px;width:1680px;height:600px", `left:60px;top:560px;width:880px;height:${b.rows.length * 210 + 250}px`)}">
       <div class="t">${esc(b.cardTitle.toLowerCase())}</div><div style="height:${at(30, 40)}px"></div>
       ${V ? "" : `<div class="tr h"><span>#</span>${(b.cols || []).map(c => `<span>${esc(c)}</span>`).join("")}</div>`}
       ${b.rows.map((r, j) => `<div class="tr" data-in="${1.1 + j * .15}" data-fx="show" data-sel="${r.accent ? 1 : 0}">${V
         ? `<span class="n">${j + 1}</span><span class="a">${esc(r.name)}</span><span class="b">${esc(r.role.toLowerCase())} · ${esc(r.detail)}</span>`   // vertical: host over role · shutdown
         : `<span>${j + 1}</span><span>${esc(r.name)}</span><span>${esc(r.role.toLowerCase())}</span><span>${esc(r.detail)}</span>`}</div>`).join("")}
-      <div class="cmt" data-in="1.6" data-fx="show" style="position:absolute;${at("left:44px;bottom:34px", `left:32px;top:${b.rows.length * 150 + 150}px`)};font-size:28px">↑↓ move · enter edit · a add · q done</div>
+      <div class="cmt" data-in="1.6" data-fx="show" style="position:absolute;${at("left:44px;bottom:34px", `left:32px;top:${b.rows.length * 210 + 160}px`)};font-size:28px">↑↓ move · enter edit · a add · q done</div>
     </div>`,
   terminal: (b) => {
     let c = .3, rows = "";
     const cmds = b.lines.filter(l => l.cmd).map(l => l.cmd);
     for (const l of b.lines) {
-      const gap = rows && l.cmd || l.hi ? ' style="margin-top:24px"' : "";
+      const gap = rows && l.cmd || l.hi ? ' style="margin-top:40px"' : "";
       if (l.cmd) { rows += `<div${gap}><span class="acc">$</span> ${typ(c, l.cmd)}<span class="cur"></span></div>`; c += l.cmd.length / 24 + .35; }
       else { const h = l.ok ? `<span class="acc">✓</span> ${esc(l.ok)}` : l.hi ? `<span class="hi">${esc(l.hi)}</span>` : `<span class="m">${esc(l.out)}</span>`;
         rows += `<div data-in="${c}" data-fx="show"${gap}>${h}<span class="cur"></span></div>`; c += l.hi ? .6 : .25; }
     }
-    return `${tabs(b.tabs || [cmds[cmds.length - 1] || "zsh", "logs"])}<div class="abs out" style="${at("left:120px;top:140px;width:1680px", "left:60px;top:360px;width:880px;font-size:38px;line-height:1.6")}">${rows}</div>`; },
+    return `${tabs(b.tabs || [cmds[cmds.length - 1] || "zsh", "logs"])}<div class="abs out" style="${at("left:120px;top:140px;width:1680px", "left:60px;top:500px;width:880px;font-size:38px;line-height:2.1")}">${rows}</div>`; },
   caption: (b) => `${tabs(b.tabs || ["camera", BEATS.name])}
     <div class="cam" style="${at("left:0;right:0;top:64px;bottom:150px", "left:60px;top:340px;width:960px;height:1040px;border:2px solid var(--line)")}"><div class="head"></div><div class="body"></div><div class="lbl"><b>●</b> REC talking head</div></div>
     <div class="status">▶ ${typ(.3, low(b.text) + ".")}<span class="cur"></span>${b.hint ? `<small data-in=".8" data-fx="show">${esc(b.hint)}</small>` : ""}</div>`,
   outro: (b) => {
     const cm = b.cmds || [], t1 = .3 + (cm[0] || "").length / 24;
     return `${tabs(b.tabs || ["~/" + BEATS.name])}
-    <div class="abs out" style="${at("left:140px;top:250px", "left:60px;top:440px;width:960px")};font-size:${at(56, 42)}px;line-height:1.5">
+    <div class="abs out" style="${at("left:140px;top:250px", "left:60px;top:680px;width:960px")};font-size:${at(56, 42)}px;line-height:1.5">
       ${cm[0] ? `<div><span class="acc">$</span> ${typ(.3, cm[0])}<span class="cur"></span></div>
       <div data-in="${t1 + .3}" data-fx="show"><span class="hi">★ starred</span> <span style="color:var(--muted)">thanks.</span><span class="cur"></span></div>` : ""}
       ${cm[1] ? `<div style="margin-top:50px"><span class="acc">$</span> ${typ(t1 + .9, cm[1])}<span class="cur"></span></div>` : ""}
     </div>
-    <div class="abs cmt" data-in="${t1 + 1}" data-fx="show" style="${at("left:140px;bottom:90px", "left:60px;top:800px;width:880px")};font-size:30px"># ${esc((b.links || []).slice(1).map(l => l[1]).join(" · "))}</div>`; },
+    <div class="abs cmt" data-in="${t1 + 1}" data-fx="show" style="${at("left:140px;bottom:90px", "left:60px;top:1420px;width:880px")};font-size:30px"># ${esc((b.links || []).slice(1).map(l => l[1]).join(" · "))}</div>`; },
 };
 const stage = document.getElementById("stage");
 const S = BEATS.beats.map((b, i) => {
