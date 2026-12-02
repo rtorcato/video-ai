@@ -175,3 +175,9 @@ jobs:
 
       - name: Biome (lint + format)
         run: pnpm check
+
+      # So a PR that breaks the docs site can't go green.
+      - name: Docs typecheck and build
+        run: |
+          pnpm --filter @rtorcato/video-ai-docs typecheck
+          pnpm --filter @rtorcato/video-ai-docs build

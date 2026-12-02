@@ -1,0 +1,26 @@
+---
+title: How it works
+description: From your README to an MP4 or a Resolve timeline in four steps, all on your machine.
+---
+
+# How it works
+
+1. **Beats.** The agent reads your project (README, docs, `brand/`) and writes a script as beats: one idea per scene, with the line you'll say.
+2. **One page.** It builds one HTML page whose `render(t)` draws any moment of the video as a pure function of time.
+3. **Film it.** Playwright steps the page frame by frame and pipes the frames into ffmpeg.
+4. **Ship.** `video-basic` hands you an MP4. `video-pro` renders each layer separately (camera placeholder, graphics with a transparent window, captions) and writes an FCPXML timeline that DaVinci Resolve imports with every cut, position and scale in place.
+
+With `video-pro`, you then record yourself reading `SCRIPT.md`, swap your take in for the placeholder (Replace Clip) and edit it like any other Resolve project.
+
+## Your brand
+
+The skills use your project's own brand when they find one (`brand/`, `DESIGN.md`, a logo, a mascot). To set it explicitly, add a `brand.json` with colours, fonts, logo and mascot. The fields are in [the style guide](https://github.com/rtorcato/video-ai/blob/main/skills/video-basic/references/style.md#brand).
+
+## Editing a video
+
+- **video-basic:** you edit the HTML and re-render; the MP4 can't be opened back up. See [Editing a video-basic video](guides/editing-basic.md).
+- **video-pro:** you edit the timeline in DaVinci Resolve. See [Editing in DaVinci Resolve](guides/editing-in-resolve.md).
+
+## Examples
+
+[`examples/`](https://github.com/rtorcato/video-ai/tree/main/examples) has the sources of real videos made with these skills.
