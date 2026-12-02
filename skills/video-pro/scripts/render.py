@@ -7,6 +7,8 @@
   python3 render.py check [<t> ...]                -> JSON pass/fail per frame of the preview layer, exit 1 on failure
 
 Layers: preview (everything composited), cam (A-roll placeholder), gfx (graphics), cap (caption pills).
+A size taller than wide (--size 1080x1920, for Shorts, Reels and TikTok) lays the page out on a 1080x1920 stage:
+pipL, pipR and stack beats all draw the camera in the stack window on top, graphics underneath.
 Transparent layers are written as PNG sequences (Resolve ignores alpha in ffmpeg-made ProRes 4444).
 """
 import os, subprocess, sys
@@ -18,7 +20,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check as checks
 
 HERE = Path(__file__).resolve().parent
-STAGE_W, STAGE_H = 1920, 1080  # the pages are laid out on this stage
+HORIZONTAL_STAGE, VERTICAL_STAGE = (1920, 1080), (1080, 1920)  # the page is laid out on one of these
+
+WINDOW_MODES = ("pipL", "pipR", "stack")  # beats whose graphics layer has a hole for the camera: a PNG sequence with alpha
+
+
+def stage():
+    """The stage the page lays out on: 1080x1920 for an output taller than wide (9:16), else 1920x1080."""
+    return VERTICAL_STAGE if H > W else HORIZONTAL_STAGE
 
 
 def parse_opts(argv):
@@ -61,7 +70,7 @@ def load_cfg():
 
 CFG = load_cfg()
 FPS = CFG["fps"]
-W, H = CFG.get("width", STAGE_W), CFG.get("height", STAGE_H)
+W, H = CFG.get("width", 1920), CFG.get("height", 1080)
 
 
 def slug(b):
@@ -112,6 +121,7 @@ def main():
         raise SystemExit(__doc__)
     write_cfg()
     mode = args[0]
+    STAGE_W, STAGE_H = stage()
     scale = min(W / STAGE_W, H / STAGE_H)
     from playwright.sync_api import sync_playwright
 
@@ -151,7 +161,7 @@ def main():
             for bt in CFG["beats"]:
                 if bt["mode"] == "cam":
                     continue
-                if bt["mode"] in ("pipL", "pipR"):
+                if bt["mode"] in WINDOW_MODES:
                     render_pngseq(pg, "gfx", bt["start"], bt["end"], MEDIA / "graphics" / slug(bt))
                 else:
                     render_mp4(pg, "gfx", bt["start"], bt["end"], str(MEDIA / "graphics" / (slug(bt) + ".mp4")))

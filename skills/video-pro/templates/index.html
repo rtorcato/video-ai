@@ -42,6 +42,53 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;font
 .stat{position:absolute;width:360px;height:190px;padding:26px 30px}
 .stat b{display:block;font-size:84px;font-weight:900;letter-spacing:-.05em;color:#fff;line-height:1}
 .stat span{display:block;font-size:24px;font-weight:700;color:#9aa4b2;margin-top:10px}
+/* 9:16 (html.v): a 1080x1920 stage. Text stays inside the platform-safe area: y 220-1500, and left of x 940 below y 880.
+   pipL, pipR and stack beats put the camera in a 984x600 window at the top (y 235-835) and the graphics under it. */
+html.v,html.v body{width:1080px;height:1920px}
+html.v .h2{font-size:72px}
+html.v .prod{width:868px;height:138px;gap:24px;padding:0 28px}
+html.v .prod .ic{width:96px;height:96px;border-radius:24px;font-size:58px}
+html.v .prod .ic img{height:84px!important}
+html.v .prod h3{font-size:34px}
+html.v .prod p{font-size:22px;margin-top:2px}
+html.v .prod .chip{margin-top:6px!important;font-size:16px;padding:2px 10px}
+html.v .node{width:868px;height:96px;padding:0 24px}
+html.v .node .ic{width:60px;height:60px;font-size:34px}
+html.v .node h4{font-size:28px}
+html.v .node p{font-size:19px}
+html.v .flow{width:868px;height:250px;padding:22px}
+html.v .flow .ic{width:100px;height:100px;font-size:56px}
+html.v .flow h3{font-size:38px;margin-top:12px}
+html.v .lib{width:414px;height:190px;padding:22px 24px}
+html.v .stat{width:414px;height:160px;padding:22px 28px}
+html.v .stat b{font-size:72px}
+/* the static scenes: headings, the intro card, the terminal, the brand outputs */
+html.v #pf{left:72px!important;top:880px!important;width:868px!important;height:310px!important;padding:30px 36px!important}
+html.v #pf .av{width:120px!important;height:120px!important;font-size:50px!important}
+html.v #pf .nm{font-size:54px!important}
+html.v #st3,html.v #st5,html.v #st7,html.v #st9{left:72px!important;width:868px!important}
+html.v #st3{top:250px!important}html.v #st5{top:250px!important}html.v #st7{top:250px!important}html.v #st9{top:250px!important}
+html.v #term3{left:72px!important;top:440px!important;width:868px!important;height:760px!important;font-size:28px!important}
+html.v #p3{left:506px!important;top:1270px!important}
+html.v #st4{left:72px!important;top:872px!important}
+html.v #cmd4{left:560px!important;top:900px!important}
+html.v #cmd5{left:506px!important;top:410px!important}
+html.v #o1{left:72px!important;top:500px!important;width:868px!important;height:290px!important}
+html.v #o1 img{width:828px!important;height:207px!important}
+html.v #o2{left:72px!important;top:820px!important;width:560px!important;height:340px!important}
+html.v #o2 img{width:520px!important;height:260px!important}
+html.v #o3{left:660px!important;top:820px!important;width:280px!important;height:280px!important}
+html.v #o3 img{width:170px!important;height:170px!important}
+html.v #o4{left:72px!important;top:1210px!important;width:868px!important}
+html.v #p7{left:506px!important;top:1370px!important}
+html.v #st8{left:72px!important;top:872px!important}
+html.v #st8 .t{font-size:60px!important}
+html.v #h10{left:72px!important;top:872px!important;width:868px!important;height:160px!important;padding:20px 32px!important}
+html.v #h10 .dm{font-size:76px!important}
+html.v #inst10{left:72px!important;top:1342px!important;width:868px!important;font-size:24px!important;padding:14px 24px!important}
+html.v #loopw{left:72px!important;width:868px!important;top:270px!important;text-align:left!important}
+html.v #loopline{left:72px!important;top:900px!important;width:868px!important}
+html.v #b4 svg,html.v #b9 svg{width:1080px;height:1920px}
 /* camera placeholder */
 #cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:960px 540px;display:none;overflow:hidden;
   background:radial-gradient(ellipse at 60% 25%,rgba(99,102,241,.32),transparent 55%),linear-gradient(170deg,#1b2232,#0b0f18)}
@@ -51,6 +98,12 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;font
 #cam .tc{position:absolute;right:520px;top:170px;font:700 26px "DejaVu Sans Mono";color:#9fb0c4;background:rgba(0,0,0,.45);padding:10px 16px;border-radius:12px}
 #cam .vo{position:absolute;left:520px;width:880px;bottom:70px;font:700 34px/1.3 "Inter Display";color:#fff;background:rgba(0,0,0,.6);padding:18px 24px;border-radius:16px;text-align:center}
 #cam .vo small{display:block;font:800 18px "Inter Display";letter-spacing:.14em;color:#a5b4fc;margin-bottom:6px}
+html.v #cam{width:1080px;height:1920px;transform-origin:540px 960px}
+html.v #cam .hd{left:410px;top:790px;width:260px;height:300px}
+html.v #cam .sh{left:260px;top:1120px;width:560px;height:560px}
+html.v #cam .lb{left:80px;top:660px}
+html.v #cam .tc{right:80px;top:660px}
+html.v #cam .vo{left:90px;width:900px;top:1100px;bottom:auto;font-size:30px}
 </style></head>
 <body>
 <div id="cam" data-check-ignore><div class="hd"></div><div class="sh"></div><div class="lb"><span id="recdot" style="color:#ff4d4f">●</span> A-ROLL PLACEHOLDER</div><div class="tc" id="tc">00:00</div><div class="vo"><small>SAY THIS</small><span id="voline"></span></div></div>
@@ -61,8 +114,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;font
 <div class="scene" id="b1">
   <div class="card" id="pf" style="left:960px;top:150px;width:880px;height:330px;padding:40px 44px">
     <div style="display:flex;align-items:center;gap:30px">
-      <div style="width:150px;height:150px;border-radius:50%;background:linear-gradient(140deg,#4f46e5,#047857);display:flex;align-items:center;justify-content:center;color:#fff;font:900 62px 'Inter Display';letter-spacing:-.04em;flex:none">RT</div>
-      <div><div style="font-size:66px;font-weight:900;letter-spacing:-.05em;color:#0a0e16;line-height:1">Richard Torcato</div>
+      <div class="av" style="width:150px;height:150px;border-radius:50%;background:linear-gradient(140deg,#4f46e5,#047857);display:flex;align-items:center;justify-content:center;color:#fff;font:900 62px 'Inter Display';letter-spacing:-.04em;flex:none">RT</div>
+      <div><div class="nm" style="font-size:66px;font-weight:900;letter-spacing:-.05em;color:#0a0e16;line-height:1">Richard Torcato</div>
         <div style="font-size:26px;font-weight:650;color:#4b5563;margin-top:12px;line-height:1.3">Full-stack developer &amp;<br>open-source tooling builder</div></div>
     </div>
     <div class="abs" style="left:44px;bottom:34px;font:700 24px 'DejaVu Sans Mono';color:#4f46e5;background:#eef2ff;padding:8px 18px;border-radius:999px">torcato.dev</div>
@@ -115,7 +168,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;font
 
 <!-- b8 products (camera left) -->
 <div class="scene" id="b8">
-  <div id="st8" class="abs" style="left:960px;top:70px"><span class="tag">PRODUCTS</span><div style="font-size:72px;font-weight:900;letter-spacing:-.05em;color:#fff;margin-top:10px;text-shadow:0 8px 30px rgba(10,14,40,.3)">Things I run</div></div>
+  <div id="st8" class="abs" style="left:960px;top:70px"><span class="tag">PRODUCTS</span><div class="t" style="font-size:72px;font-weight:900;letter-spacing:-.05em;color:#fff;margin-top:10px;text-shadow:0 8px 30px rgba(10,14,40,.3)">Things I run</div></div>
   <div id="prods"></div>
 </div>
 
@@ -130,7 +183,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;font
 <div class="scene" id="b10">
   <div class="card" id="h10" style="left:960px;top:90px;width:880px;height:230px;padding:36px 44px">
     <div style="font:800 22px 'Inter Display';letter-spacing:.12em;color:#6366f1">EVERYTHING · FREE · OPEN SOURCE</div>
-    <div style="font:900 96px 'DejaVu Sans Mono';letter-spacing:-.07em;color:#0a0e16;line-height:1.15;margin-top:6px">torcato<span style="color:#6366f1">.dev</span></div>
+    <div class="dm" style="font:900 96px 'DejaVu Sans Mono';letter-spacing:-.07em;color:#0a0e16;line-height:1.15;margin-top:6px">torcato<span style="color:#6366f1">.dev</span></div>
   </div>
   <div id="links10"></div>
   <div id="inst10" class="abs" style="left:960px;top:780px;width:880px;font:700 30px 'DejaVu Sans Mono';color:#e6e7ef;background:#111827;border:2px solid rgba(148,163,184,.25);padding:20px 28px;border-radius:18px"><span class="g">$</span> <span id="inst10t"></span></div>
@@ -146,36 +199,43 @@ const spr=x=>x<=0?0:x>=1?1:1-Math.exp(-6*x)*Math.cos(8.5*x), lerp=(a,b,x)=>a+(b-
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const el=(cls,html,style)=>{const d=document.createElement("div");d.className=cls;d.innerHTML=html;Object.assign(d.style,style||{});return d;};
 window.LAYER="preview";
+// 9:16: render.py gives a vertical output a 1080x1920 viewport. Every layout below branches on V; motion is the same.
+const V=innerHeight>innerWidth;
+document.documentElement.classList.toggle("v",V);
+const SW=V?1080:1920, SH=V?1920:1080;
+const at=(h,v)=>V?v:h;   // the 16:9 value, the 9:16 value
+const STACK=C.window.stack||{x:48,y:235,w:984,h:600,r:44};   // the camera window on the vertical stage
+const WINDOW_MODES=["pipL","pipR","stack"];
 
 // ---- build ----
 [["1997","building since"],["Ontario","Canada"],["14","public projects"]].forEach((s,i)=>{
-  const d=el("card",`<div style="font-size:50px;font-weight:900;letter-spacing:-.04em;color:#0a0e16;line-height:1.1">${s[0]}</div><div style="font-size:22px;font-weight:700;color:#6b7280;margin-top:8px">${s[1]}</div>`,
-    {left:(960+i*300)+"px",top:"530px",width:"280px",height:"170px",padding:"28px 26px"});d.id="s1"+i;$("b1stats").appendChild(d);});
+  const d=el("card",`<div style="font-size:${at(50,44)}px;font-weight:900;letter-spacing:-.04em;color:#0a0e16;line-height:1.1">${s[0]}</div><div style="font-size:22px;font-weight:700;color:#6b7280;margin-top:8px">${s[1]}</div>`,
+    {left:at(960+i*300,72+i*299)+"px",top:at(530,1230)+"px",width:at(280,270)+"px",height:at(170,150)+"px",padding:at("28px 26px","22px 22px")});d.id="s1"+i;$("b1stats").appendChild(d);});
 const LOOP=[["Scaffold.","#7cc4ff"],["Build.","#b197fc"],["Brand.","#fcc419"],["Repeat.","#ffffff"]];
-LOOP.forEach((w,i)=>{const s=document.createElement("span");s.id="lw"+i;s.textContent=w[0];Object.assign(s.style,{display:"inline-block",fontSize:"118px",fontWeight:"900",letterSpacing:"-.055em",color:w[1],margin:"0 16px"});$("loopw").appendChild(s);});
+LOOP.forEach((w,i)=>{const s=document.createElement("span");s.id="lw"+i;s.textContent=w[0];Object.assign(s.style,{display:at("inline-block","block"),fontSize:at(118,128)+"px",lineHeight:at("normal","150px"),fontWeight:"900",letterSpacing:"-.055em",color:w[1],margin:at("0 16px","0")});$("loopw").appendChild(s);});
 [["14","public projects"],["8","libraries"],["3","pipeline steps"],["1997","shipping since"]].forEach((s,i)=>{
-  const d=el("dark-card stat",`<b id="sv${i}">0</b><span>${s[1]}</span>`,{left:(180+i*400)+"px",top:"620px"});d.id="st2"+i;d.dataset.v=s[0];$("b2stats").appendChild(d);});
+  const d=el("dark-card stat",`<b id="sv${i}">0</b><span>${s[1]}</span>`,{left:at(180+i*400,72+(i%2)*454)+"px",top:at(620,1000+Math.floor(i/2)*180)+"px"});d.id="st2"+i;d.dataset.v=s[0];$("b2stats").appendChild(d);});
 const L3=[[0.8,'<span class="m">$</span> npx @rtorcato/repo-tooling',1],[2.4,'<span class="v">◆</span> Project name <span class="m">›</span> my-lib'],
  [3.0,'<span class="g">✓</span> TypeScript   <span class="m">strict config</span>'],[3.4,'<span class="g">✓</span> Linting      <span class="m">lint + format on commit</span>'],
  [3.8,'<span class="g">✓</span> Testing      <span class="m">test runner + coverage</span>'],[4.2,'<span class="g">✓</span> Releases     <span class="m">versioning + publish</span>'],
  [5.0,'<span class="y">Ready.</span> Start a repo the way mine start.']];
 L3.forEach((x,i)=>{const d=el("ln","");d.id="l3_"+i;$("l3").appendChild(d);});
 const N4=[["🏷️","Issue #42 · ai-ready","Add dark mode toggle","#fff3bf"],["🌿","Worktree","issue-42 · isolated branch","#e0f2fe"],["🤖","2 agent reviewers","both approve ✓ ✓","#ede9fe"],["✅","Pull request #43","reviewed · ready to merge","#d1fae5"]];
-N4.forEach((n,i)=>{const d=el("card node",`<div class="ic" style="background:${n[3]}">${n[0]}</div><div><h4>${n[1]}</h4><p>${n[2]}</p></div>`,{left:"70px",top:(270+i*175)+"px"});d.id="n4"+i;$("nodes4").appendChild(d);
-  if(i<3){const l=document.createElementNS("http://www.w3.org/2000/svg","line");l.setAttribute("x1",470);l.setAttribute("x2",470);l.setAttribute("y1",270+i*175+118);l.setAttribute("y2",270+(i+1)*175);l.setAttribute("stroke-dasharray",57);$("flow4").appendChild(l);}});
+N4.forEach((n,i)=>{const d=el("card node",`<div class="ic" style="background:${n[3]}">${n[0]}</div><div><h4>${n[1]}</h4><p>${n[2]}</p></div>`,{left:at(70,72)+"px",top:at(270+i*175,1040+i*118)+"px"});d.id="n4"+i;$("nodes4").appendChild(d);
+  if(i<3){const l=document.createElementNS("http://www.w3.org/2000/svg","line");const nx=at(470,132),ny=at(270+i*175+118,1040+i*118+96),gap=at(57,22);l.setAttribute("x1",nx);l.setAttribute("x2",nx);l.setAttribute("y1",ny);l.setAttribute("y2",ny+gap);l.setAttribute("stroke-dasharray",gap);$("flow4").appendChild(l);}});
 const LIBS=[["js-common","TypeScript utilities + a CLI","TS","v6.2"],["api-common","Node.js API building blocks","TS",""],["browser-common","40+ browser Web APIs","TS","v3.0"],["react-common","React 19 UI primitives","TS","v1.0"],
  ["cf-common","Cloudflare bindings & APIs","TS","v2.0"],["db-common","Database utilities for Node","TS","v1.6"],["supabase-common","Supabase client, auth & DB","TS","v1.9"],["swift-common","SwiftUI views & helpers","Swift",""]];
 LIBS.forEach((l,i)=>{const d=el("card lib",`<h3>${l[0]}</h3><p>${l[1]}</p><div class="row"><span class="chip" style="background:${l[2]=="Swift"?"#ffedd5":"#dbeafe"};color:${l[2]=="Swift"?"#c2410c":"#1d4ed8"}">${l[2]}</span>${l[3]?`<span class="chip" style="background:#f3f4f6;color:#374151">${l[3]}</span>`:""}</div>`,
-  {left:(130+(i%4)*425)+"px",top:(270+Math.floor(i/4)*250)+"px"});d.id="lb"+i;$("libs").appendChild(d);});
+  {left:at(130+(i%4)*425,72+(i%2)*454)+"px",top:at(270+Math.floor(i/4)*250,500+Math.floor(i/2)*210)+"px"});d.id="lb"+i;$("libs").appendChild(d);});
 const PR=[['<img src="mascot-green.png" style="height:118px;background:#0a1422;border-radius:30px;padding:6px">',"homelab-nut","UPS / NUT shutdown automation","Go","#e0f2fe","#0369a1"],
  ["🐝","buzz-dashboard","Dashboard for my Buzz agent hive","TS","#dbeafe","#1d4ed8"],["🛡️","pentest","Docker security sweep → ranked report","Shell","#f3f4f6","#374151"]];
-PR.forEach((p,i)=>{const d=el("card prod",`<div class="ic">${p[0]}</div><div><h3>${p[1]}</h3><p>${p[2]}</p><span class="chip" style="margin-top:10px;background:${p[4]};color:${p[5]}">${p[3]}</span></div>`,{left:"980px",top:(290+i*230)+"px"});d.id="pr"+i;$("prods").appendChild(d);});
+PR.forEach((p,i)=>{const d=el("card prod",`<div class="ic">${p[0]}</div><div><h3>${p[1]}</h3><p>${p[2]}</p><span class="chip" style="margin-top:10px;background:${p[4]};color:${p[5]}">${p[3]}</span></div>`,{left:at(980,72)+"px",top:at(290+i*230,1030+i*150)+"px"});d.id="pr"+i;$("prods").appendChild(d);});
 const F9=[["⌨️","Claude Code","writes the change","#ede9fe"],["🤖","Review agents","two reviewers check it","#e0f2fe"],["✋","Me","read it, merge by hand","#d1fae5"]];
-F9.forEach((f,i)=>{const d=el("card flow",`<div class="ic" style="background:${f[3]}">${f[0]}</div><h3>${f[1]}</h3><p>${f[2]}</p>`,{left:(160+i*560)+"px",top:"380px"});d.id="f9"+i;$("flows").appendChild(d);
-  if(i<2){const l=document.createElementNS("http://www.w3.org/2000/svg","line");const x=160+i*560+480;l.setAttribute("x1",x+12);l.setAttribute("x2",x+68);l.setAttribute("y1",530);l.setAttribute("y2",530);l.setAttribute("stroke-dasharray",56);$("flow9").appendChild(l);}});
-const stamp=el("abs",'MERGED',{left:"1395px",top:"710px",font:"900 34px 'Inter Display'",letterSpacing:".12em",color:"#047857",border:"4px solid #047857",borderRadius:"10px",padding:"4px 16px",background:"#fff"});stamp.id="stamp9";stamp.setAttribute("data-check-ignore","");$("b9").appendChild(stamp);
+F9.forEach((f,i)=>{const d=el("card flow",`<div class="ic" style="background:${f[3]}">${f[0]}</div><h3>${f[1]}</h3><p>${f[2]}</p>`,{left:at(160+i*560,72)+"px",top:at(380,420+i*300)+"px"});d.id="f9"+i;$("flows").appendChild(d);
+  if(i<2){const l=document.createElementNS("http://www.w3.org/2000/svg","line");const x=160+i*560+480,y=420+i*300+250;if(V){l.setAttribute("x1",506);l.setAttribute("x2",506);l.setAttribute("y1",y+12);l.setAttribute("y2",y+38);l.setAttribute("stroke-dasharray",26);}else{l.setAttribute("x1",x+12);l.setAttribute("x2",x+68);l.setAttribute("y1",530);l.setAttribute("y2",530);l.setAttribute("stroke-dasharray",56);}$("flow9").appendChild(l);}});
+const stamp=el("abs",'MERGED',{left:at(1395,640)+"px",top:at(710,1290)+"px",font:"900 34px 'Inter Display'",letterSpacing:".12em",color:"#047857",border:"4px solid #047857",borderRadius:"10px",padding:"4px 16px",background:"#fff"});stamp.id="stamp9";stamp.setAttribute("data-check-ignore","");$("b9").appendChild(stamp);
 [["📚","docs.torcato.dev","Docs for every package"],["🐙","github.com/rtorcato","Source for all 14 projects"],["📄","resume.torcato.dev","30 years of work"]].forEach((r,i)=>{
-  const d=el("card node",`<div class="ic" style="background:#eef2ff">${r[0]}</div><div><h4 style="font-family:'DejaVu Sans Mono';font-size:30px;letter-spacing:-.04em">${r[1]}</h4><p style="font-family:'Inter Display'">${r[2]}</p></div>`,{left:"980px",top:(370+i*132)+"px",width:"860px"});d.id="k"+i;$("links10").appendChild(d);});
+  const d=el("card node",`<div class="ic" style="background:#eef2ff">${r[0]}</div><div><h4 style="font-family:'DejaVu Sans Mono';font-size:30px;letter-spacing:-.04em">${r[1]}</h4><p style="font-family:'Inter Display'">${r[2]}</p></div>`,{left:at(980,72)+"px",top:at(370+i*132,1048+i*98)+"px",width:at(860,868)+"px",height:at("",88)+(V?"px":"")});d.id="k"+i;$("links10").appendChild(d);});
 C.captions.forEach(c=>{const d=el("pill",esc(c.text),{left:c.x+"px",top:c.y+"px"});d.id=c.id;$("caps").appendChild(d);});
 
 // ---- helpers ----
@@ -191,7 +251,7 @@ function termAnim(id,L,u){L.forEach((x,i)=>{const e=$(id+"_"+i),[s,h,typed]=x;if
     e.innerHTML=n>=cmd.length?h+cur:'<span class="m">$</span> '+esc(cmd.slice(0,n))+cur;}
   else{const a=eo(P(u,s,.3));e.innerHTML=h;e.style.opacity=a;e.style.transform=`translateX(${(1-a)*20}px)`;}});}
 function typeInto(e,u,s,text,cps){const n=Math.floor(clamp((u-s)*cps,0,text.length));e.innerHTML=esc(text.slice(0,n))+((n<text.length||Math.floor(u*2.5)%2===0)?CUR("#e6e7ef"):"&nbsp;");}
-function holePath({x,y,w:W,h:H,r}){return `path(evenodd,"M0 0H1920V1080H0Z M${x+r} ${y}H${x+W-r}A${r} ${r} 0 0 1 ${x+W} ${y+r}V${y+H-r}A${r} ${r} 0 0 1 ${x+W-r} ${y+H}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+H-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z")`;}
+function holePath({x,y,w:W,h:H,r}){return `path(evenodd,"M0 0H${SW}V${SH}H0Z M${x+r} ${y}H${x+W-r}A${r} ${r} 0 0 1 ${x+W} ${y+r}V${y+H-r}A${r} ${r} 0 0 1 ${x+W-r} ${y+H}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+H-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z")`;}
 
 // ---- per-beat animation, u = seconds into the beat ----
 const anim={
@@ -203,14 +263,14 @@ const anim={
      $("sv"+i).textContent=v>1000?Math.round(lerp(1990,v,k)):Math.round(v*k);});},
  b3(u){popIn($("st3"),u,.1,-50);popIn($("term3"),u,.35,70);termAnim("l3",L3,u);pillAnim($("p3"),u,6.0);},
  b4(u){popIn($("st4"),u,.1,-40);popIn($("cmd4"),u,.5,-20);N4.forEach((n,i)=>slideX($("n4"+i),u,1.0+i*1.1,-80));
-   $("flow4").querySelectorAll("line").forEach((l,i)=>l.setAttribute("stroke-dashoffset",57*(1-eo(P(u,1.7+i*1.1,.4)))));
+   $("flow4").querySelectorAll("line").forEach((l,i)=>l.setAttribute("stroke-dashoffset",at(57,22)*(1-eo(P(u,1.7+i*1.1,.4)))));
    const pr=$("n4"+3),k=spr(P(u,4.3,.6));if(u>4.3)pr.style.transform+=` scale(${lerp(1,1.04,Math.sin(Math.PI*clamp(P(u,4.3,.5))))})`;},
  b5(u){popIn($("st5"),u,.1,-50);const c=spr(P(u,.4,.6));$("cmd5").style.opacity=clamp(P(u,.4,.2));$("cmd5").style.transform=`translateX(-50%) scale(${lerp(.9,1,c)})`;
    typeInto($("cmd5t"),u,.7,"npx @rtorcato/brand-kit",24);["o1","o2","o3"].forEach((id,i)=>popIn($(id),u,2.0+i*.35,90));slideX($("o4"),u,3.4,-60);},
  b7(u){popIn($("st7"),u,.1,-50);LIBS.forEach((l,i)=>{const e=$("lb"+i),s=.7+i*.16,a=spr(P(u,s,.8));e.style.opacity=clamp(P(u,s,.2));e.style.transform=`translateY(${(1-a)*90}px) rotate(${(1-a)*(i%2?3:-3)}deg)`;});pillAnim($("p7"),u,6.2);},
  b8(u){popIn($("st8"),u,.1,-40);PR.forEach((p,i)=>slideX($("pr"+i),u,1.0+i*2.2,120));},
  b9(u){popIn($("st9"),u,.1,-50);F9.forEach((f,i)=>popIn($("f9"+i),u,.8+i*1.0,80));
-   $("flow9").querySelectorAll("line").forEach((l,i)=>l.setAttribute("stroke-dashoffset",56*(1-eo(P(u,1.5+i*1.0,.4)))));
+   $("flow9").querySelectorAll("line").forEach((l,i)=>l.setAttribute("stroke-dashoffset",at(56,26)*(1-eo(P(u,1.5+i*1.0,.4)))));
    const s=spr(P(u,3.2,.5));$("stamp9").style.opacity=clamp(P(u,3.2,.15));$("stamp9").style.transform=`scale(${lerp(1.8,1,s)}) rotate(${lerp(-12,-6,s)}deg)`;},
  b10(u){popIn($("h10"),u,.2,-50);[0,1,2].forEach(i=>slideX($("k"+i),u,.8+i*.25,100));popIn($("inst10"),u,1.8,40);typeInto($("inst10t"),u,2.2,"npx @rtorcato/repo-tooling",20);}
 };
@@ -221,15 +281,18 @@ window.render=function(t){
   const showCam=L==="cam"||L==="preview", showGfx=L==="gfx"||L==="preview", showCap=L==="cap"||L==="preview";
   const cam=$("cam");cam.style.display=showCam?"block":"none";$("voline").textContent=beat.vo;$("recdot").style.opacity=(Math.floor(t*2)%2)?1:.25;
   $("tc").textContent=`${String(Math.floor(t/60)).padStart(2,"0")}:${String(Math.floor(t%60)).padStart(2,"0")}`;
-  const win=beat.mode==="pipL"?C.window.left:beat.mode==="pipR"?C.window.right:null;
-  if(L==="preview"&&win){const k=C.window.cameraScale,dx=(win.x+win.w/2)-960,dy=(win.y+win.h/2)-540;cam.style.transform=`translate(${dx}px,${dy}px) scale(${k})`;}else cam.style.transform="none";
+  // 16:9: pipL and pipR pick the left or right window. 9:16: pipL, pipR and stack all use the one window on top
+  const win=!WINDOW_MODES.includes(beat.mode)?null:V?STACK:beat.mode==="pipR"?C.window.right:C.window.left;
+  if(L==="preview"&&win){const k=V?Math.max(C.window.cameraScale,win.w/SW+.01):C.window.cameraScale,dx=(win.x+win.w/2)-SW/2,dy=(win.y+win.h/2)-SH/2;cam.style.transform=`translate(${dx}px,${dy}px) scale(${k})`;}else cam.style.transform="none";
   const bg=$("bg"),ring=$("ring");
   if(showGfx&&beat.mode!=="cam"){bg.style.display="block";bg.className="bg-"+beat.bg;bg.style.clipPath=win?holePath(win):"none";
-    if(win){ring.style.display="block";Object.assign(ring.style,{left:(win.x-4)+"px",top:(win.y-4)+"px",width:(win.w+8)+"px",height:(win.h+8)+"px"});}else ring.style.display="none";}
+    if(win){ring.style.display="block";Object.assign(ring.style,{left:(win.x-4)+"px",top:(win.y-4)+"px",width:(win.w+8)+"px",height:(win.h+8)+"px",borderRadius:(win.r||34)+"px"});}else ring.style.display="none";}
   else{bg.style.display="none";ring.style.display="none";}
   document.querySelectorAll(".scene").forEach(s=>s.style.display="none");
   if(showGfx&&beat.mode!=="cam"&&$(beat.id)){$(beat.id).style.display="block";anim[beat.id](u);}
-  C.captions.forEach(c=>{const e=$(c.id);if(showCap&&t>=c.start&&t<c.end){e.style.display="block";pillAnim(e,t,c.start,c.end-.25);}else e.style.display="none";});
+  C.captions.forEach(c=>{const e=$(c.id);if(showCap&&t>=c.start&&t<c.end){
+    if(V){const cb=C.beats.find(b=>c.start>=b.start&&c.start<b.end);e.style.left="540px";e.style.top=(cb&&WINDOW_MODES.includes(cb.mode)?STACK.y+STACK.h-130:1400)+"px";}
+    e.style.display="block";pillAnim(e,t,c.start,c.end-.25);}else e.style.display="none";});
 };
 window.render(0);
 </script>
