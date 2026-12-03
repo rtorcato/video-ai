@@ -14,7 +14,7 @@
 	--jt-accent: #4f46e5;
 	--jt-on-accent: #ffffff;
 }
-[data-theme="dark"] {
+html[data-theme="dark"] {
 	--ifm-color-primary: #818cf8;
 	--ifm-color-primary-light: #a5b4fc;
 	--ifm-color-primary-dark: #a5b4fc;
@@ -71,9 +71,6 @@
 /* ---------- Sidebar ---------- */
 .navbar__link--active {
 	color: var(--jt-accent);
-}
-.theme-doc-sidebar-container .menu {
-	overflow-x: hidden;
 }
 .jt-nav-label {
 	display: block;

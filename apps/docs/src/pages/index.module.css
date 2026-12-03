@@ -256,7 +256,7 @@ span.loop {
 	font-size: 0.7rem;
 	font-weight: 600;
 }
-[data-theme="dark"] .chip {
+html[data-theme="dark"] .chip {
 	background: rgba(134, 239, 172, 0.08);
 	color: #86efac;
 }
