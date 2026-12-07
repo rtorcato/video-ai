@@ -10,6 +10,7 @@
   python3 render.py kit <page.html> [out_dir]   -> publish kit: thumb.jpg, PUBLISH.md, loop.gif, loop.webm
                                                    (thumb, publish and loop make one each; see publish.py)
   python3 render.py subs [beats.json] [--max-chars N] [--out BASE]                  -> BASE.srt + BASE.vtt from the vo lines
+  python3 render.py review <page.html> [--video RATIO=PATH] [--no-check] [--open]   -> review.html: preview, checks, timeline, copy-back instruction
 
 Video options: --jobs N films N segments at once (default: half the CPUs, at most 4). An interrupted
 render resumes where it stopped; --fresh starts over. --offline (any mode) fails the render if the page
@@ -113,6 +114,9 @@ def main():
     if len(sys.argv) >= 2 and sys.argv[1] == "subs":
         import subs
         sys.exit(subs.main(sys.argv[2:]))
+    if len(sys.argv) >= 2 and sys.argv[1] == "review":
+        import review
+        sys.exit(review.main(sys.argv[2:]))
     args = parse_opts(sys.argv[1:])
     if args and args[0] == "compose":
         import compose
