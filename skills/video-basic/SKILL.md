@@ -48,7 +48,7 @@ Give each section its own background and blur-dissolve between scenes. Keep capt
 
 ## 3. Build the page
 
-Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `scripts/` folder's contents (`render.py`, `check.py`, `parallel.py`, `compose.py`, `publish.py`, `subs.py`, `beats.py`, `beats.schema.json` and `fonts/`), and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
+Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `scripts/` folder's contents (`render.py`, `check.py`, `parallel.py`, `compose.py`, `publish.py`, `subs.py`, `review.py`, `review_template.html`, `beats.py`, `beats.schema.json` and `fonts/`), and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
 
 ## 4. Check, then render once
 
@@ -73,6 +73,17 @@ python3 render.py --captions video index.html out.mp4   # the same lines burned 
 ```
 
 Lines wrap at 42 characters (`--max-chars N`), two lines per cue; a longer line becomes several cues that share its beat's time. Beats with no `vo` get no cue. Ship the `.srt`/`.vtt` beside the MP4 so players and YouTube can switch them on; burn them in (`--captions`, which also works with `stills`) for feeds that autoplay muted. The burned-in bar sits bottom centre in the template's own panel colour, ink and font, so it follows the dark and light themes; a page can override `--cap-bg`, `--cap-ink`, `--cap-font`, `--cap-size` and `--cap-bottom`. Gameshow already shows each `vo` as its host line, so it doesn't need `--captions`. If you narrate with **video-voice**, write the subtitles after `retime` so they match the voice.
+
+### Review page
+
+After a render, offer the human a review page: one offline HTML file that shows the sources and every step with its `check` result, the rendered video and a frame per beat with a safe-area overlay (16:9 and 9:16), and the beats, voice-over lines, captions and checks on one timeline. They click a beat or a caption, type what should change, and the page builds one instruction for you, which they paste back into the chat.
+
+```bash
+python3 render.py review index.html --open         # review.html next to the page; runs check at both sizes first
+python3 render.py review index.html --no-check     # skip the checks (the step shows as not run)
+```
+
+It finds the MP4s next to the page and in `out/` (a name with `9x16` is the vertical render), or take `--video 16:9=out/a.mp4 --video 9:16=out/b.mp4`. It never changes your files. When they paste an instruction back, edit the `beats.json` it names, run the commands it lists (both sizes are always re-rendered and re-checked), then run `review` again and say what the checks found.
 
 ## 5. Put the talking head in
 

@@ -19,7 +19,7 @@ const label = (text: string): Html => ({
 const sidebars: SidebarsConfig = {
 	docs: [
 		label('Get started'),
-		...docs(['docs/intro', 'docs/install', 'docs/how-it-works']),
+		...docs(['docs/intro', 'docs/install', 'docs/how-it-works', 'docs/review-page']),
 		label('Skills'),
 		...docs(
 			['video-basic', 'video-pro', 'video-capture', 'video-voice'].map((s) => `docs/skills/${s}`)
