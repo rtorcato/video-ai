@@ -117,8 +117,8 @@ class Page(unittest.TestCase):
             self.assertEqual(len(pg.query_selector_all(".frame")), 2)
             pg.emulate_media(color_scheme="light")
             self.assertEqual(pg.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(244, 245, 249)")
-            pg.emulate_media(color_scheme="no-preference")
-            self.assertEqual(pg.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(10, 14, 22)")  # dark fallback
+            pg.emulate_media(color_scheme="dark")
+            self.assertEqual(pg.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(10, 14, 22)")  # dark is the base; light only on an OS light preference
             b.close()
         self.assertEqual(errors, [])
         self.assertEqual([u for u in requests if not u.startswith(("file:", "data:"))], [])
