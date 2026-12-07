@@ -77,6 +77,10 @@ Click a preview to play the full MP4 (dark and light themes are hosted outside t
 - **video-basic:** you edit the HTML and re-render; the MP4 can't be opened back up. See [Editing a video-basic video](docs/EDITING-BASIC.md).
 - **video-pro:** you edit the timeline in DaVinci Resolve. See [Editing a video-pro video in Resolve](docs/EDITING-PRO.md).
 
+## Review a render
+
+`python3 render.py review index.html --open` writes one offline HTML page: the sources and every step with its `check` result, the render and a frame per beat with a safe-area overlay (16:9 and 9:16), and the beats, voice-over lines and captions on one timeline. Click a beat or a caption, type what should change, and **Copy the instruction** builds one prompt (which `beats.json` to edit, which items, and the commands that re-render and re-check both sizes) to paste back into the agent. Ask your agent to "open the review page" after a render. See [Review page](https://docs.torcato.dev/video-ai/docs/review-page).
+
 ## Copy a style you like
 
 Want your video to look like a channel you admire? [Copy a style from a video you like](docs/COPY-A-STYLE.md) turns your notes into a `brand.json`, a style brief and a prompt, and says what you can and can't borrow.
