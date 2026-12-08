@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="video-ai:stages" content="1920x1080 1080x1920">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/*
+  Motion graphics over real footage: lower third, callout, animated title, chapter progress bar.
+  Content: beats.json (`overlays` and one beat per footage shot). Footage: set `footage` on a beat to an image
+  next to this page (and `footageSize` [w,h] if it isn't 3:2); with none, a flat placeholder scene is drawn.
+  Brand: paste brand.json into BRAND. The overlays read colors.accent (bars, chips) and colors.pill (callout).
+*/
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+html.v,html.v body{width:1080px;height:1920px}
+#stage{position:absolute;inset:0;overflow:hidden}
+.foot{position:absolute;left:0;top:0;background-repeat:no-repeat;background-size:100% 100%}
+.foot i{position:absolute;display:block}
+</style></head>
+<body>
+<div id="stage"></div>
+<script src="beats.js"></script>
+<script src="overlays.js"></script>
+<script>
+const BRAND = {};   // paste brand.json here; see references/style.md#brand
+const BEATS = window.BEATS.beats, OVERLAYS = window.BEATS.overlays || [];
+const V = innerHeight > innerWidth, W = V ? 1080 : 1920, H = V ? 1920 : 1080;
+document.documentElement.classList.toggle("v", V);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const lerp=(a,b,x)=>a+(b-a)*x;
+const stage=document.getElementById("stage");
+
+// Placeholder footage, flat shapes in footage coordinates (0..1): a desk, a person and a phone in hand.
+const SCENES=["#2b3550","#3a4a47","#4a3f52","#3b4358"];
+const SHAPES=[
+  ["#1c2236",0,.72,1,.28],["#dfe3ee",.12,.2,.2,.36],["#c9cedd",.68,.3,.2,.3],["#f2c9a0",.46,.28,.08,.14],["#7a86a8",.4,.42,.2,.4],
+  ["#12151f",.47,.5,.05,.09]
+];
+const foot=BEATS.map((b,i)=>{
+  const d=document.createElement("div");d.className="foot";d.style.background=b.footage?"":SCENES[i%SCENES.length];
+  if(b.footage)d.style.backgroundImage=`url(${b.footage})`;
+  else d.innerHTML=SHAPES.map(([c,x,y,w,h])=>`<i style="background:${c};left:${x*100}%;top:${y*100}%;width:${w*100}%;height:${h*100}%"></i>`).join("");
+  d.style.display="none";stage.appendChild(d);return d;
+});
+// Cover-crop the shot to the stage with a slow 6% push-in; returns the footage->stage mapper.
+function shot(t){
+  let i=BEATS.findIndex(b=>t>=b.start&&t<b.end);if(i<0)i=BEATS.length-1;
+  const b=BEATS[i],u=t-b.start,[iw,ih]=b.footageSize||[2400,1600],[fx,fy]=b.focus||[.5,.5];
+  const m=Overlays.cover({W,H,iw,ih,fx,fy,zoom:lerp(1,1.06,eio(clamp(u/(b.end-b.start))))});
+  const [x0,y0]=m(0,0),[x1,y1]=m(1,1),f=foot[i];
+  foot.forEach(g=>g.style.display=g===f?"block":"none");
+  Object.assign(f.style,{left:x0+"px",top:y0+"px",width:(x1-x0)+"px",height:(y1-y0)+"px"});
+  return m;
+}
+let cur=()=>(x,y)=>[x*W,y*H];
+const OV=Overlays.create({host:stage,W,H,brand:BRAND,items:OVERLAYS,
+  chapters:BEATS.map(b=>({start:b.start,end:b.end,label:b.chapter||b.title||b.name||b.id})),
+  map:()=>cur()});
+function render(t){cur=(m=>()=>m)(shot(t));OV.draw(t);}
+window.render=render;window.DURATION=BEATS[BEATS.length-1].end;
+document.fonts.ready.then(()=>render(0));
+</script></body></html>

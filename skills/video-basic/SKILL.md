@@ -95,6 +95,17 @@ python3 render.py compose index.html out.mp4 take.mp4 final.mp4 --offset 8.55
 
 `compose` opens the page at the render's size, finds the camera box (the first visible `.cam`; pass `--box SELECTOR` for another) on every frame, and lays the take into it: scaled to cover the box, with the box's rounded corners, following it as it slides in or out. Where no box is on screen the take is hidden but its audio keeps playing, and the take's audio becomes the video's audio. `--offset S` is the time in the render where the take starts (use the first camera beat's `start`); a negative offset skips that many seconds into the take instead. The take covers everything inside the box, including its label and any lower third. A box faded below half opacity counts as hidden, so the take cuts rather than fades at a crossfade. `compose` fills one box: in `market`, whose three windows all use `.cam`, give the one to fill its own class and pass that with `--box`.
 
+## Motion graphics over real footage
+
+For a video built on real footage (a talking head, a screen recording, product shots) rather than animated cards, start from `templates/overlays/index.html` and its `beats.json`. It draws four overlays from `scripts/overlays.js` (`render.py` copies that file beside any page that loads it) over footage you give each beat (`footage`, an image next to the page; with none it draws a flat placeholder scene):
+
+- **Lower third:** `{ "type": "lower-third", "start", "end", "name", "role", "tag" }`: a white name card, a dark role strip and an accent bar that springs up.
+- **Callout:** `{ "type": "callout", "start", "end", "label", "target": { "x", "y", "r" } }`: a yellow ring that draws round the target, a curved arrow and a label pill. `x` and `y` are footage coordinates (0 to 1), so the callout follows the Ken Burns push-in and the 9:16 crop when the page passes `Overlays.cover(...)` as its `map`.
+- **Animated title:** `{ "type": "title", "start", "end", "title", "kicker" }`: dims the footage and rises the words in one by one.
+- **Progress bar:** `{ "type": "progress" }`: off unless you add it. One segment per beat, labelled by the beat's `chapter` (else its `title` or `name`), with a chip at each chapter start. Give `chapters: [{start, end, label}]` to choose your own.
+
+Bars, chips and the kicker use `brand.json` `colors.accent` (default `#818cf8`); the callout uses `colors.pill` (default `#ffd43b`); an overlay's own `accent` or `color` overrides either. The 9:16 layout stays inside the safe zones `check` enforces. See [style.md](references/style.md#overlays).
+
 ## Colour grading (optional)
 
 `python3 render.py grade apply final.mp4 graded.mp4 --beats beats.json` grades a finished video with ffmpeg and leaves the audio alone. Put a `grade` object at the top of `beats.json` for the whole video and on any beat to replace it for that beat: `look` (`neutral`, `warm`, `cool`, `high-contrast`), `lut` (your own `.cube` file, relative to `beats.json`), `strength` (0 to 1 mix), `exposure` (stops), `contrast`, `saturation` and `warmth` (-1 to 1). Or grade a whole clip from the command line: `--look warm --exposure 0.3`, `--lut brand.cube --strength 0.7`. Only local `.cube` files work; never download a LUT pack. `apply` ends by comparing sampled frames with the input and warns where grading clipped highlights or crushed blacks; `grade check graded.mp4 --against final.mp4` does that alone and exits 1 on a failure. Grade after `compose` and the voice mux, as the last step, and look at a still before delivering.

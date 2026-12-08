@@ -115,12 +115,30 @@ def _timing(data, out):
                 out.append(f"captions[{i}]: end {c['end']} must be after start {c['start']}")
 
 
+OVERLAY_NEEDS = {  # per overlay type: the fields it can't be drawn without
+    "lower-third": ("name", "start", "end"),
+    "callout": ("label", "target", "start", "end"),
+    "title": ("title", "start", "end"),
+    "progress": (),
+}
+
+
+def _overlays(data, out):
+    for i, o in enumerate(data.get("overlays") or []):
+        if not isinstance(o, dict) or o.get("type") not in OVERLAY_NEEDS:
+            continue
+        out += [f"overlays[{i}] ({o['type']}): missing required '{k}'" for k in OVERLAY_NEEDS[o["type"]] if k not in o]
+        if TYPES["number"](o.get("start")) and TYPES["number"](o.get("end")) and o["end"] <= o["start"]:
+            out.append(f"overlays[{i}] ({o['type']}): end {o['end']} must be after start {o['start']}")
+
+
 def problems(data):
     """Every problem with already-parsed beats data, as 'json.path: message' strings ([] = valid)."""
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     out = []
     _check(data, schema, schema, "$", out)
     _timing(data, out)
+    _overlays(data, out)
     return out
 
 

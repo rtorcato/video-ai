@@ -104,6 +104,17 @@ How the style templates work:
 - Each one also has a vertical (9:16) layout, chosen when the output is taller than wide (`--size 1080x1920`): same tokens, fonts and motion, laid out on a 1080x1920 stage inside the Shorts/Reels/TikTok safe area (nothing readable in the top 220px, the bottom 420px or x > 940 from y 880). Camera beats stack the camera window on top of the graphics. See [Vertical (9:16)](../SKILL.md#vertical-916-for-shorts-reels-and-tiktok).
 - To add a style of your own, follow [Adding a new style](../../../docs/ADD-A-STYLE.md).
 
+## Overlays
+
+`scripts/overlays.js` draws motion graphics over real footage; `templates/overlays/index.html` is the working page. Flat surfaces, no gradients. Inter Tight for text and JetBrains Mono for small labels (both vendored). Ink `#0a0e16`, dark plate `rgba(10,14,22,.86)`, accent from `brand.json`, callout yellow `#ffd43b` shared with the caption pill. All motion uses the `P`, `eo`, `eio` and `spr` helpers above as a pure function of `t`.
+
+| Overlay | 16:9 | 9:16 | In | Out |
+|---|---|---|---|---|
+| Lower third | x 96, bottom 132 | x 64, bottom edge y 1470 | Bar springs up, name wipes in L to R, role wipes in and rises 14px (0.35s) | Wipes off left, role first (0.4s) |
+| Callout | ring 7px with a 15px dark halo | label below the target, inside y 230 to 1500 | Ring draws, arrow draws, arrowhead springs, label wipes in at -1.5deg; a pulse ring every 1.6s | Blur-dissolve (0.4s) |
+| Title | 136px/900, centred | 118px, 64px side margins, top 560 | Footage dims to 42% ink, words rise 0.09s apart and de-blur, accent underline wipes in | Blur-dissolve (0.45s) |
+| Progress bar | 10px at the bottom (x 96 to 1824, bottom 52), chip at the right | 8px at y 236, chip under it | Chip rises at each chapter start | Chip leaves after about 3s |
+
 ## Mascots and logos
 
 - To turn black-on-white art into transparent, recolourable PNGs with PIL: alpha = inverted luminance with a small threshold, then fill with the colour you need.

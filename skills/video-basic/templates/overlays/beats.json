@@ -1,0 +1,15 @@
+{
+  "name": "Northwind field team",
+  "overlays": [
+    { "type": "title", "start": 0, "end": 4.6, "kicker": "Chapter 01 · Intro", "title": "Ship it in two commands." },
+    { "type": "lower-third", "start": 4.6, "end": 9.2, "name": "Maya Okafor", "role": "Staff engineer, Northwind", "tag": "VIDEO-AI" },
+    { "type": "callout", "start": 9.2, "end": 14, "label": "Approve it from your phone", "target": { "x": 0.5, "y": 0.52, "r": 118 } },
+    { "type": "progress" }
+  ],
+  "beats": [
+    { "id": "b1", "start": 0, "end": 4.6, "chapter": "Intro", "focus": [0.5, 0.5], "vo": "Two commands, and your video ships." },
+    { "id": "b2", "start": 4.6, "end": 9.2, "chapter": "Meet the team", "focus": [0.5, 0.42], "vo": "Maya runs the field team." },
+    { "id": "b3", "start": 9.2, "end": 14, "chapter": "Approve on the go", "focus": [0.5, 0.5], "vo": "Approve every change from your phone." },
+    { "id": "b4", "start": 14, "end": 18.6, "chapter": "Swap the filter", "focus": [0.5, 0.5], "vo": "Swapping a filter takes a minute." }
+  ]
+}
