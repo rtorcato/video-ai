@@ -48,7 +48,7 @@ Give each section its own background and blur-dissolve between scenes. Keep capt
 
 ## 3. Build the page
 
-Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `scripts/` folder's contents (`render.py`, `check.py`, `parallel.py`, `compose.py`, `publish.py`, `subs.py`, `review.py`, `review_template.html`, `beats.py`, `beats.schema.json` and `fonts/`), and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
+Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `scripts/` folder's contents (`render.py`, `check.py`, `parallel.py`, `compose.py`, `grade.py`, `publish.py`, `subs.py`, `review.py`, `review_template.html`, `beats.py`, `beats.schema.json` and `fonts/`), and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
 
 ## 4. Check, then render once
 
@@ -94,6 +94,10 @@ python3 render.py compose index.html out.mp4 take.mp4 final.mp4 --offset 8.55
 ```
 
 `compose` opens the page at the render's size, finds the camera box (the first visible `.cam`; pass `--box SELECTOR` for another) on every frame, and lays the take into it: scaled to cover the box, with the box's rounded corners, following it as it slides in or out. Where no box is on screen the take is hidden but its audio keeps playing, and the take's audio becomes the video's audio. `--offset S` is the time in the render where the take starts (use the first camera beat's `start`); a negative offset skips that many seconds into the take instead. The take covers everything inside the box, including its label and any lower third. A box faded below half opacity counts as hidden, so the take cuts rather than fades at a crossfade. `compose` fills one box: in `market`, whose three windows all use `.cam`, give the one to fill its own class and pass that with `--box`.
+
+## Colour grading (optional)
+
+`python3 render.py grade apply final.mp4 graded.mp4 --beats beats.json` grades a finished video with ffmpeg and leaves the audio alone. Put a `grade` object at the top of `beats.json` for the whole video and on any beat to replace it for that beat: `look` (`neutral`, `warm`, `cool`, `high-contrast`), `lut` (your own `.cube` file, relative to `beats.json`), `strength` (0 to 1 mix), `exposure` (stops), `contrast`, `saturation` and `warmth` (-1 to 1). Or grade a whole clip from the command line: `--look warm --exposure 0.3`, `--lut brand.cube --strength 0.7`. Only local `.cube` files work; never download a LUT pack. `apply` ends by comparing sampled frames with the input and warns where grading clipped highlights or crushed blacks; `grade check graded.mp4 --against final.mp4` does that alone and exits 1 on a failure. Grade after `compose` and the voice mux, as the last step, and look at a still before delivering.
 
 ## 6. Deliver
 

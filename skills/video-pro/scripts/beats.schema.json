@@ -37,6 +37,10 @@
         "cameraScale": { "type": "number", "exclusiveMinimum": 0 }
       }
     },
+    "grade": {
+      "$ref": "#/$defs/grade",
+      "description": "video-basic: colour grade for the whole video (grade.py). A beat's own grade replaces it for that beat."
+    },
     "beats": {
       "type": "array",
       "minItems": 1,
@@ -49,6 +53,35 @@
     }
   },
   "$defs": {
+    "grade": {
+      "type": "object",
+      "description": "Colour grade read by grade.py: a built-in look, your own .cube LUT, and basic corrections.",
+      "properties": {
+        "look": { "enum": ["neutral", "warm", "cool", "high-contrast"] },
+        "lut": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A local .cube 3D LUT, relative to beats.json."
+        },
+        "strength": {
+          "type": "number",
+          "minimum": 0,
+          "description": "0..1, how much of the grade to mix in (default 1)."
+        },
+        "exposure": { "type": "number", "description": "Stops, -3..3." },
+        "contrast": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Multiplier, 0.5..2 (1 = unchanged)."
+        },
+        "saturation": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Multiplier, 0..3 (1 = unchanged)."
+        },
+        "warmth": { "type": "number", "description": "White balance, -1 (cool) .. 1 (warm)." }
+      }
+    },
     "beat": {
       "type": "object",
       "required": ["id", "start", "end"],
@@ -88,7 +121,11 @@
           "enum": ["gfx", "cam", "pipL", "pipR", "stack"],
           "description": "Layout hint: full graphics, full camera, camera in the left/right window, or stack (camera window on top, graphics below). On a vertical size, pipL and pipR draw as stack."
         },
-        "bg": { "type": "string", "description": "Layout hint: background name." }
+        "bg": { "type": "string", "description": "Layout hint: background name." },
+        "grade": {
+          "$ref": "#/$defs/grade",
+          "description": "video-basic: colour grade for this beat only (grade.py)."
+        }
       }
     },
     "caption": {

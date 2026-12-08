@@ -24,6 +24,7 @@ const sidebars: SidebarsConfig = {
 			'docs/install',
 			'docs/how-it-works',
 			'docs/review-page',
+			'docs/colour-grading',
 			'docs/companion-skills',
 		]),
 		label('Skills'),

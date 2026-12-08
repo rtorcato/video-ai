@@ -7,6 +7,8 @@
   python3 render.py validate <beats.json> [...]                                     -> check beats.json files, change nothing
   python3 render.py compose <page.html> <render.mp4> <take.mp4> <out.mp4> [--offset S] [--box SEL]
                                                        -> the recorded take in the page's camera box, with its audio
+  python3 render.py grade apply <in.mp4> <out.mp4> [--beats beats.json] [--look NAME] [--lut F.cube] ...
+  python3 render.py grade check <graded.mp4> [--against <original.mp4>]   -> colour grade with a LUT, a look or corrections; see grade.py
   python3 render.py kit <page.html> [out_dir]   -> publish kit: thumb.jpg, PUBLISH.md, loop.gif, loop.webm
                                                    (thumb, publish and loop make one each; see publish.py)
   python3 render.py subs [beats.json] [--max-chars N] [--out BASE]                  -> BASE.srt + BASE.vtt from the vo lines
@@ -121,6 +123,10 @@ def main():
     if args and args[0] == "compose":
         import compose
         compose.main(args[1:], "--offline" in FLAGS)
+        return
+    if args and args[0] == "grade":
+        import grade
+        grade.main(args[1:])
         return
     if args and args[0] in publish.MODES:
         return publish.main(args, lambda pg: (ensure_fonts(pg), load_beats(pg))[1], "--offline" in FLAGS)
