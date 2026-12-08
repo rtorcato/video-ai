@@ -161,6 +161,8 @@ class CaptionsTest(unittest.TestCase):
                 work = Path(tmp) / (page.parent.name)
                 work.mkdir()
                 shutil.copy(page, work / "index.html")
+                if "overlays.js" in page.read_text(encoding="utf-8"):
+                    shutil.copy(SCRIPTS / "overlays.js", work / "overlays.js")
                 beats.write_js(beats.load(page.parent / "beats.json"), work)
                 pg = parallel.open_page(b, work / "index.html", 960, 540, 0.5, captions=[[0, 999, "Caption test"]])
                 src = page.read_text(encoding="utf-8")

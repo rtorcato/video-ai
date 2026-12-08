@@ -86,9 +86,14 @@ def parse_opts(argv):
 
 
 def ensure_fonts(page_path):
-    """Copy the vendored fonts/ (see scripts/vendor_fonts.py) next to a page that links fonts/fonts.css."""
+    """Copy the vendored fonts/ (see scripts/vendor_fonts.py) next to a page that links fonts/fonts.css, and
+    overlays.js next to a page that loads it."""
+    text = page_path.read_text(encoding="utf-8", errors="replace")
+    ov = page_path.parent / "overlays.js"
+    if "overlays.js" in text and (HERE / "overlays.js").is_file() and HERE != page_path.parent.resolve():
+        shutil.copyfile(HERE / "overlays.js", ov)
     src, dest = HERE / "fonts", page_path.parent / "fonts"
-    if "fonts/fonts.css" not in page_path.read_text(encoding="utf-8", errors="replace"):
+    if "fonts/fonts.css" not in text:
         return
     if src.is_dir() and src.resolve() != dest.resolve():
         shutil.copytree(src, dest, dirs_exist_ok=True)

@@ -9,6 +9,8 @@ beats.js
 # render.py copies the vendored fonts next to a page, and keeps resumable segments in <out>.parts/
 skills/video-basic/templates/**/fonts/
 examples/**/fonts/
+skills/video-basic/templates/**/overlays.js
+examples/**/overlays.js
 *.parts/
 __pycache__/
 .DS_Store
