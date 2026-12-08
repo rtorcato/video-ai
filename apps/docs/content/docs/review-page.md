@@ -9,6 +9,8 @@ After a render, the agent can write a **review page**: one HTML file that shows 
 
 ![The review page: sources and steps on the left, the render with a safe-area overlay in the middle, the selected beat and the instruction on the right, and the timeline along the bottom.](/img/review-page.png)
 
+**[Try the demo](pathname:///demo/review/index.html)**: the real review page for an 8-second sample render, hosted here. It is static and makes no network calls; the two sample videos (about 1 MB together) load from this site.
+
 ## Open it
 
 Ask the agent to "open the review page" after a render, or run it yourself from the video's folder:

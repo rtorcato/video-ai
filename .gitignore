@@ -29,3 +29,4 @@ apps/docs/content/styles/*.mdx
 !apps/docs/content/styles/index.mdx
 apps/docs/static/img/gifs/
 apps/docs/static/fonts/
+!apps/docs/static/demo/review/out/*.mp4
