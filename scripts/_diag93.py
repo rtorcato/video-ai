@@ -11,7 +11,7 @@ with sync_playwright() as p:
     b = parallel.launch(p)
     pg = parallel.open_page(b, "skills/video-basic/templates/overlays/index.html", 1920, 1080, 1.0, False, 18.6)
     pg.evaluate("render(0.1)"); pg.screenshot()
-    for i in range(2):
+    for i in range(40):
         pg.evaluate("render(18.6)"); pg.screenshot(); pg.evaluate("render(1.16)"); a = pg.screenshot(type="png")
         pg.evaluate("render(0.66)"); pg.screenshot(); pg.evaluate("render(1.66)"); pg.screenshot()
         pg.evaluate("render(1.16)"); c = pg.screenshot(type="png")
