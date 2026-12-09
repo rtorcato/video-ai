@@ -18,10 +18,7 @@ with sync_playwright() as p:
         r = pg.evaluate(BB, [u(a), u(c)])
         print(i, r, flush=True)
         if r[0] and i == 0:
-            pg.evaluate("render(18.6)"); pg.screenshot(); pg.evaluate("render(1.16)")
-            for nm, im in (("A", a), ("C", c)):
-                pg.evaluate("render(18.6)"); pg.screenshot()
-                print("IMG", nm, base64.b64encode(im).decode(), flush=True)
-                break
+            print("IMGA", base64.b64encode(a).decode(), flush=True)
+            print("IMGC", base64.b64encode(c).decode(), flush=True)
     print(pg.evaluate('''()=>{render(1.16);return [...document.querySelectorAll(".ov-ti, .ov-ti *")].map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return [e.className||e.tagName,Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height),c.opacity,c.filter,c.transform,c.clipPath].join(" | ")})}'''))
     b.close()
