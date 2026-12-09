@@ -8,5 +8,14 @@
   "homepage": "https://docs.torcato.dev/video-ai/",
   "repository": "https://github.com/rtorcato/video-ai",
   "license": "MIT",
-  "keywords": ["video", "explainer", "ffmpeg", "davinci-resolve", "claude-code", "claude-code-plugin", "claude-skills", "agent-skills"]
+  "keywords": [
+    "video",
+    "explainer",
+    "ffmpeg",
+    "davinci-resolve",
+    "claude-code",
+    "claude-code-plugin",
+    "claude-skills",
+    "agent-skills"
+  ]
 }
