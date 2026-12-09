@@ -42,6 +42,21 @@ What the skills need on your machine:
 - ffmpeg (`brew install ffmpeg`)
 - For `video-pro`: [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve) (the free version is enough)
 
+## Optional: the `video-ai` command
+
+One command that lists and runs every script, and checks your machine before you render. It only forwards to the scripts in `skills/`, with their own arguments. The skills never need it: every `SKILL.md` works from a copied folder with no CLI installed.
+
+```bash
+uv tool install git+https://github.com/rtorcato/video-ai   # or: pipx install git+https://github.com/rtorcato/video-ai
+video-ai --help       # every subcommand, grouped by skill
+video-ai doctor       # Python, ffmpeg, Playwright, Chromium or Chrome; prints a fix for each missing one, exits 1 if any are
+video-ai render --size 1920x1080 video page.html out.mp4
+video-ai voice narrate beats.json voice/
+video-ai capture web http://localhost:3000 clips/app
+```
+
+From a checkout, `uv tool install .` does the same.
+
 ## How it works
 
 1. The agent reads your project (README, docs, brand folder) and writes a script as **beats**: one idea per scene, with the line you'll say.
