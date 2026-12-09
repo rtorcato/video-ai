@@ -23,6 +23,10 @@ Or copy a folder from [`skills/`](https://github.com/rtorcato/video-ai/tree/main
 - **ffmpeg:** `brew install ffmpeg`.
 - **For `video-pro`:** [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve). The free version is enough.
 
+## Optional: the `video-ai` command
+
+If you'd like one command that lists and runs every script, and checks your machine before you render, install the [`video-ai` command](./cli.md). The skills never need it.
+
 ## Check it works
 
 Work in a scratch folder, not in the repo. Copy the contents of `skills/video-basic/scripts/` (the scripts and `fonts/`) and a template's `index.html` and `beats.json` into it, then:

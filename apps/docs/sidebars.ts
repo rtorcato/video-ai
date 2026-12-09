@@ -22,6 +22,7 @@ const sidebars: SidebarsConfig = {
 		...docs([
 			'docs/intro',
 			'docs/install',
+			'docs/cli',
 			'docs/how-it-works',
 			'docs/review-page',
 			'docs/colour-grading',
