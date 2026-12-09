@@ -30,8 +30,17 @@ Already on Remotion? An optional script exports a finished page as a Remotion pr
 
 ## Install
 
+Claude Code plugin:
+
+```text
+/plugin marketplace add rtorcato/video-ai
+/plugin install video-ai@video-ai
+```
+
+Any agent that reads `SKILL.md` skills:
+
 ```bash
-npx skills add rtorcato/video-ai
+npx skills add https://github.com/rtorcato/video-ai
 ```
 
 Or copy a folder from `skills/` into your agent's skills directory (for Claude Code: `~/.claude/skills/`). On claude.ai, zip a skill folder and upload it in the skills settings.

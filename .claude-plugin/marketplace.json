@@ -1,0 +1,15 @@
+{
+  "name": "video-ai",
+  "description": "Agent skills for explainer and showcase videos, rendered from HTML with headless Chrome and ffmpeg.",
+  "owner": {
+    "name": "Richard Torcato",
+    "url": "https://github.com/rtorcato"
+  },
+  "plugins": [
+    {
+      "name": "video-ai",
+      "source": "./",
+      "description": "Four skills: video-basic (one MP4 from an HTML page), video-pro (layered DaVinci Resolve timeline), video-capture (film web UI and terminal output) and video-voice (narration, retimed beats, ducked music). Unversioned: tracks main."
+    }
+  ]
+}
