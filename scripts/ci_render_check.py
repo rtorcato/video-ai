@@ -12,6 +12,7 @@ BASIC = ROOT / "skills" / "video-basic"
 PRO = ROOT / "skills" / "video-pro"
 RULES = {"text-overflow", "outside-canvas", "card-overlap", "contrast", "determinism"}
 errors = []
+print(subprocess.run([sys.executable,'scripts/_diag93.py'],cwd=ROOT,capture_output=True,text=True).stdout, flush=True)
 
 
 def run(cmd, cwd):
