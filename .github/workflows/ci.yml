@@ -38,6 +38,12 @@ jobs:
       - name: Validate beats.json
         run: git ls-files -z '*beats.json' ':!tests/**' | xargs -0 python skills/video-basic/scripts/render.py validate
 
+      - name: CLI smoke test (video-ai --help, doctor)
+        run: |
+          python -m pip install .
+          video-ai --help
+          video-ai doctor
+
       - name: Unit tests
         run: python -m unittest discover -s tests -v
 

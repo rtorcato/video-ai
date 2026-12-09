@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "video-ai"
+version = "0.0.0"
+description = "One command for the video-ai skill scripts, plus a doctor that checks your machine."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["playwright>=1.65.2"]
+
+[project.scripts]
+video-ai = "video_ai.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["video_ai"]
+
+# The scripts ship inside the wheel so an installed `video-ai` finds them.
+# The skills stay standalone folders in the repo; this only copies them.
+[tool.hatch.build.targets.wheel.force-include]
+"skills" = "video_ai/skills"
