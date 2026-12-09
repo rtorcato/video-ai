@@ -1,0 +1,12 @@
+{
+  "name": "video-ai",
+  "description": "Make explainer and showcase videos for software projects from HTML, rendered by your agent with headless Chrome and ffmpeg. Unversioned: follows the default branch.",
+  "author": {
+    "name": "Richard Torcato",
+    "url": "https://github.com/rtorcato"
+  },
+  "homepage": "https://docs.torcato.dev/video-ai/",
+  "repository": "https://github.com/rtorcato/video-ai",
+  "license": "MIT",
+  "keywords": ["video", "explainer", "ffmpeg", "davinci-resolve", "claude-code", "claude-code-plugin", "claude-skills", "agent-skills"]
+}
