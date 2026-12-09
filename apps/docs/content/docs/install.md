@@ -25,7 +25,14 @@ Or copy a folder from [`skills/`](https://github.com/rtorcato/video-ai/tree/main
 
 ## Optional: the `video-ai` command
 
-If you'd like one command that lists and runs every script, and checks your machine before you render, install the [`video-ai` command](./cli.md). The skills never need it.
+If you'd like one command that lists and runs every script, and checks your machine before you render, install it with [uv](https://docs.astral.sh/uv/) or [pipx](https://pipx.pypa.io/):
+
+```bash
+uv tool install git+https://github.com/rtorcato/video-ai
+video-ai doctor
+```
+
+`video-ai doctor` checks Python, ffmpeg, Playwright and a browser, and prints a fix for anything missing. The other commands are `render`, `validate`, `subs`, `review`, `compose`, `grade`, `pro`, `voice` and `capture`; the [CLI page](./cli.md) has the full map. The skills never need the command.
 
 ## Check it works
 
