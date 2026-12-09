@@ -17,4 +17,5 @@ with sync_playwright() as p:
         pg.evaluate("render(1.16)"); c = pg.screenshot(type="png")
         r = pg.evaluate(BB, [u(a), u(c)])
         print(i, r, flush=True)
+    print(pg.evaluate('''()=>{render(1.16);return [...document.querySelectorAll(".ov-ti, .ov-ti *")].map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return [e.className||e.tagName,Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height),c.opacity,c.filter,c.transform,c.clipPath].join(" | ")})}'''))
     b.close()

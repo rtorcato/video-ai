@@ -184,7 +184,7 @@
 				var b = (1 - eo(P(u, s, 0.45))) * 14
 				w.style.filter = b > 0.05 ? `blur(${b}px)` : 'none'
 			})
-			rule.style.clipPath = `inset(0 ${(1 - eio(P(u, a + 0.18 + spans.length * 0.09 + 0.15, 0.5))) * 100}% 0 0)`  // not a scaleX: a scaled layer is re-rastered a frame late, so the first paint differs
+			rule.style.clipPath = `inset(0 ${(1 - eio(P(u, a + 0.18 + spans.length * 0.09 + 0.15, 0.5))) * 100}% 0 0)`
 			var bo = (1 - vout) * 22
 			node.style.opacity = vout
 			node.style.filter = bo > 0.05 ? `blur(${bo}px)` : 'none'
