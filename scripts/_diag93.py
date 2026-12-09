@@ -11,11 +11,17 @@ with sync_playwright() as p:
     b = parallel.launch(p)
     pg = parallel.open_page(b, "skills/video-basic/templates/overlays/index.html", 1920, 1080, 1.0, False, 18.6)
     pg.evaluate("render(0.1)"); pg.screenshot()
-    for i in range(40):
+    for i in range(2):
         pg.evaluate("render(18.6)"); pg.screenshot(); pg.evaluate("render(1.16)"); a = pg.screenshot(type="png")
         pg.evaluate("render(0.66)"); pg.screenshot(); pg.evaluate("render(1.66)"); pg.screenshot()
         pg.evaluate("render(1.16)"); c = pg.screenshot(type="png")
         r = pg.evaluate(BB, [u(a), u(c)])
         print(i, r, flush=True)
+        if r[0] and i == 0:
+            pg.evaluate("render(18.6)"); pg.screenshot(); pg.evaluate("render(1.16)")
+            for nm, im in (("A", a), ("C", c)):
+                pg.evaluate("render(18.6)"); pg.screenshot()
+                print("IMG", nm, base64.b64encode(im).decode(), flush=True)
+                break
     print(pg.evaluate('''()=>{render(1.16);return [...document.querySelectorAll(".ov-ti, .ov-ti *")].map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return [e.className||e.tagName,Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height),c.opacity,c.filter,c.transform,c.clipPath].join(" | ")})}'''))
     b.close()
