@@ -180,6 +180,37 @@ span.loop {
 	font-size: 0.8rem;
 }
 
+.cli {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	width: 100%;
+	max-width: 560px;
+	margin-top: 10px;
+}
+.or {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	color: var(--jt-muted);
+	font-family: var(--ifm-font-family-monospace);
+	font-size: 0.75rem;
+}
+.or::before,
+.or::after {
+	content: "";
+	flex: 1;
+	height: 1px;
+	background: var(--jt-border2);
+}
+.cliNote {
+	margin: 0;
+	color: var(--jt-muted);
+	font-size: 0.8rem;
+	text-align: center;
+}
+
 /* Sections */
 .section {
 	max-width: 1120px;

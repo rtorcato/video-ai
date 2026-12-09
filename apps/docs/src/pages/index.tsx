@@ -146,6 +146,19 @@ export default function Home(): ReactElement {
 							<span>Needs Python 3 + Playwright and ffmpeg.</span>
 							<span>video-pro also needs DaVinci Resolve (free).</span>
 						</p>
+						<div className={styles.cli}>
+							<p className={styles.or}>or use the CLI</p>
+							<CommandBlock
+								commands={[
+									'uv tool install git+https://github.com/rtorcato/video-ai',
+									'video-ai doctor',
+								]}
+							/>
+							<p className={styles.cliNote}>
+								Optional. <code>doctor</code> checks your machine before a render.{' '}
+								<Link to="/docs/cli">CLI docs →</Link>
+							</p>
+						</div>
 					</div>
 				</div>
 			</header>
