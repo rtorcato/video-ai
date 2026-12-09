@@ -199,7 +199,7 @@ span.loop {
 }
 .or::before,
 .or::after {
-	content: '';
+	content: "";
 	flex: 1;
 	height: 1px;
 	background: var(--jt-border2);
