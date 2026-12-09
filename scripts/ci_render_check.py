@@ -12,7 +12,6 @@ BASIC = ROOT / "skills" / "video-basic"
 PRO = ROOT / "skills" / "video-pro"
 RULES = {"text-overflow", "outside-canvas", "card-overlap", "contrast", "determinism"}
 errors = []
-print(subprocess.run([sys.executable,'scripts/_diag93.py'],cwd=ROOT,capture_output=True,text=True), flush=True)
 
 
 def run(cmd, cwd):
@@ -55,6 +54,8 @@ with tempfile.TemporaryDirectory() as tmp:  # video-pro reads beats.json next to
     if res.returncode != 0:
         errors.append(f"video-pro template failed check at 1080x1920:\n{res.stderr}")
 
+r=(subprocess.run([sys.executable,'scripts/_diag93.py'],cwd=ROOT,capture_output=True,text=True))
+print(r.stdout, r.stderr[-1500:], flush=True)
 for e in errors:
     print("FAIL", e)
 if errors:
