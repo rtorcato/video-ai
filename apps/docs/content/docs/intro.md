@@ -19,6 +19,17 @@ Everything renders from HTML with headless Chrome and ffmpeg. You don't need a R
 | [`video-capture`](skills/video-capture.md) | The real web UI (Playwright) and real terminal output, filmed as clips and frame sequences a card can show | Nothing extra |
 | [`video-voice`](skills/video-voice.md) | Narration for either skill, with beats retimed to the spoken words and a ducked music bed | Nothing extra |
 
+## The `video-ai` command
+
+If you want one entry point, install the optional [`video-ai` command](./cli.md):
+
+```bash
+uv tool install git+https://github.com/rtorcato/video-ai
+video-ai doctor
+```
+
+`doctor` checks Python, ffmpeg, Playwright and a browser before you render. The other commands run the skills' scripts: `render`, `validate`, `subs`, `review`, `compose`, `grade`, `pro`, `voice` and `capture`. The skills work without it.
+
 ## Where to go next
 
 - [Install](install.md) the skills and what they need on your machine.
