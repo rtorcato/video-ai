@@ -52,7 +52,7 @@ Cut the hole with an even-odd clip path on the background div (see `templates/in
 
 Copy `scripts/render.py`, `scripts/check.py`, `scripts/make_fcpxml.py`, `scripts/beats.py` and `scripts/beats.schema.json` into `source/`. `python3 render.py validate` checks `beats.json`; every other command runs the same check first and stops on a problem.
 
-1. `python3 render.py check` samples the middle of every beat on the preview layer, prints JSON and exits non-zero on overflow, off-canvas content, overlapping cards, contrast below WCAG AA or a non-deterministic `render(t)`. Fix what it names **before** the full render. Mark a deliberate break with `data-check-ignore`. Then `python3 render.py sheet` writes `stills/sheet.jpg` to look at full size.
+1. `python3 render.py check` samples the middle of every beat on the preview layer, prints JSON and exits non-zero on overflow, off-canvas content, overlapping cards, contrast below WCAG AA or a non-deterministic `render(t)`. Off-canvas content counts only if it is still there half a second later, so a label sliding in passes. Fix what it names **before** the full render. Mark a deliberate break with `data-check-ignore`. Then `python3 render.py sheet` writes `stills/sheet.jpg` to look at full size.
 2. `python3 render.py all` renders every clip into `../media/` (camera, graphics, captions, preview). About 6–8 minutes for 75s; run it in the background and poll.
 
 ## 4. Timeline

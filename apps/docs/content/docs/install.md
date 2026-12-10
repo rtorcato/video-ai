@@ -45,3 +45,5 @@ python3 render.py --offline video index.html out.mp4
 ```
 
 Look at the stills before the full render.
+
+`check` ignores transitions: off-canvas text counts only if it is still off the canvas half a second later, and low contrast only if it also shows half a second before or after. A label sliding in at a beat start, or text mid-fade, passes.
