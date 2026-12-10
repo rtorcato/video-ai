@@ -1,5 +1,6 @@
 ---
 title: The video-ai command
+sidebar_label: CLI
 description: An optional command that lists and runs every video-ai script, and checks your machine with doctor before you render.
 ---
 
