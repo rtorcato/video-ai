@@ -29,28 +29,44 @@ const section = (label: string, items: string[]): Section => ({
 
 const sidebars: SidebarsConfig = {
 	docs: [
-		section('Get started', docs([
-			'docs/intro',
-			'docs/install',
-			'docs/cli',
-			'docs/how-it-works',
-			'docs/colour-grading',
-			'docs/companion-skills',
-		])),
-		section('Skills', docs(
-			['video-basic', 'video-pro', 'video-capture', 'video-voice'].map((s) => `docs/skills/${s}`)
-		)),
+		section(
+			'Get started',
+			docs([
+				'docs/intro',
+				'docs/install',
+				'docs/cli',
+				'docs/how-it-works',
+				'docs/colour-grading',
+				'docs/companion-skills',
+			])
+		),
+		section(
+			'Skills',
+			docs(
+				['video-basic', 'video-pro', 'video-capture', 'video-voice'].map((s) => `docs/skills/${s}`)
+			)
+		),
 		section('Review', docs(['docs/review-page'])),
-		section('Styles', docs(
-			['index', 'default', 'ledger', 'prompt', 'walkthrough', 'gameshow', 'orbit', 'market'].map(
-				(s) => `styles/${s}`
+		section(
+			'Styles',
+			docs(
+				['index', 'default', 'ledger', 'prompt', 'walkthrough', 'gameshow', 'orbit', 'market'].map(
+					(s) => `styles/${s}`
+				)
 			)
-		)),
-		section('Guides', docs(
-			['adding-a-style', 'copying-a-style', 'editing-basic', 'editing-in-resolve', 'remotion'].map(
-				(g) => `docs/guides/${g}`
+		),
+		section(
+			'Guides',
+			docs(
+				[
+					'adding-a-style',
+					'copying-a-style',
+					'editing-basic',
+					'editing-in-resolve',
+					'remotion',
+				].map((g) => `docs/guides/${g}`)
 			)
-		)),
+		),
 	],
 }
 
