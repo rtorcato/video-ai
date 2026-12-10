@@ -10,39 +10,61 @@ const has = (id: string): boolean =>
 	existsSync(join(content, `${id}.md`)) || existsSync(join(content, `${id}.mdx`))
 const docs = (ids: string[]): string[] => ids.filter(has)
 
-type Html = { type: 'html'; value: string; defaultStyle?: boolean }
-const label = (text: string): Html => ({
-	type: 'html',
-	value: `<span class="jt-nav-label jt-nav-label--section">${text}</span>`,
+// Section titles use the shared `jt-sidebar-section` class (shared-docs theme.css): a
+// non-collapsible category whose label is styled by the theme, not by local CSS.
+type Section = {
+	type: 'category'
+	label: string
+	className: string
+	collapsible: false
+	items: string[]
+}
+const section = (label: string, items: string[]): Section => ({
+	type: 'category',
+	label,
+	className: 'jt-sidebar-section',
+	collapsible: false,
+	items,
 })
 
 const sidebars: SidebarsConfig = {
 	docs: [
-		label('Get started'),
-		...docs([
-			'docs/intro',
-			'docs/install',
-			'docs/cli',
-			'docs/how-it-works',
-			'docs/colour-grading',
-			'docs/companion-skills',
-		]),
-		label('Skills'),
-		...docs(
-			['video-basic', 'video-pro', 'video-capture', 'video-voice'].map((s) => `docs/skills/${s}`)
+		section(
+			'Get started',
+			docs([
+				'docs/intro',
+				'docs/install',
+				'docs/cli',
+				'docs/how-it-works',
+				'docs/colour-grading',
+				'docs/companion-skills',
+			])
 		),
-		label('Review'),
-		...docs(['docs/review-page']),
-		label('Styles'),
-		...docs(
-			['index', 'default', 'ledger', 'prompt', 'walkthrough', 'gameshow', 'orbit', 'market'].map(
-				(s) => `styles/${s}`
+		section(
+			'Skills',
+			docs(
+				['video-basic', 'video-pro', 'video-capture', 'video-voice'].map((s) => `docs/skills/${s}`)
 			)
 		),
-		label('Guides'),
-		...docs(
-			['adding-a-style', 'copying-a-style', 'editing-basic', 'editing-in-resolve', 'remotion'].map(
-				(g) => `docs/guides/${g}`
+		section('Review', docs(['docs/review-page'])),
+		section(
+			'Styles',
+			docs(
+				['index', 'default', 'ledger', 'prompt', 'walkthrough', 'gameshow', 'orbit', 'market'].map(
+					(s) => `styles/${s}`
+				)
+			)
+		),
+		section(
+			'Guides',
+			docs(
+				[
+					'adding-a-style',
+					'copying-a-style',
+					'editing-basic',
+					'editing-in-resolve',
+					'remotion',
+				].map((g) => `docs/guides/${g}`)
 			)
 		),
 	],

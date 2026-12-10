@@ -120,12 +120,22 @@ body,
 	background: transparent;
 }
 .jt-sidebar-section > .menu__list-item-collapsible .menu__link {
-	font-size: 11px;
-	font-weight: 600;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	color: var(--jt-muted);
+	font-size: 15px;
+	font-weight: 650;
+	letter-spacing: normal;
+	text-transform: none;
+	color: var(--jt-heading);
 	background: transparent;
+	box-shadow: none;
+}
+/* Section titles never show an active state, even when the current page sits
+   under them (DESIGN.md "Grouped sidebar"). */
+.jt-sidebar-section > .menu__list-item-collapsible .menu__link--active,
+[data-theme="light"] .jt-sidebar-section > .menu__list-item-collapsible .menu__link--active {
+	color: var(--jt-heading);
+	background: transparent;
+	box-shadow: none;
+	font-weight: 650;
 }
 .jt-sidebar-section > .menu__list-item-collapsible .menu__caret {
 	display: none;
@@ -146,19 +156,28 @@ body,
 	background: var(--jt-surface2);
 	color: var(--jt-heading);
 }
+/* Active link: accent text, soft fill and weight 600, with no edge bar
+   (DESIGN.md "Docs page" §6). Every site's light accent misses 4.5:1 on the
+   soft fill, so light mode uses --jt-heading for the text. */
 .menu__link--active:not(.menu__link--sublist) {
 	color: var(--jt-accent);
 	background: var(--jt-accent-soft);
 	font-weight: 600;
 }
+[data-theme="light"] .menu__link--active:not(.menu__link--sublist) {
+	color: var(--jt-heading);
+}
 .menu__list-item-collapsible .menu__link {
+	font-size: 14px;
 	font-weight: 600;
 	color: var(--jt-heading);
 	background: transparent;
 }
+/* Collapsible parent of the current page: accent text only, no fill, no bar. */
 .menu__list-item-collapsible .menu__link--active {
 	color: var(--jt-accent);
 	background: transparent;
+	box-shadow: none;
 }
 .menu__list-item-collapsible:hover {
 	background: var(--jt-surface2);
@@ -226,6 +245,38 @@ body,
 .footer__link-item [class*="iconExternalLink"] {
 	display: none;
 }
+/* About block: the first column, built with footerAbout() and given
+   `className: 'jt-footer-about'`. Mark, package name, one-line description. */
+.footer__col.jt-footer-about {
+	flex: 1.6 1 0;
+}
+.jt-footer-about__head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 8px;
+}
+.jt-footer-about__name {
+	font-weight: 700;
+	font-size: 15px;
+	color: var(--jt-heading);
+}
+.jt-footer-about__desc {
+	margin: 0;
+	max-width: 32ch;
+	font-size: 13.5px;
+	line-height: 1.55;
+	color: var(--jt-muted);
+}
+/* Projects column (`className: 'jt-footer-projects'`): the sibling list in two columns. */
+.footer__col.jt-footer-projects {
+	flex: 1.4 1 0;
+}
+.jt-footer-projects .footer__items {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	column-gap: 20px;
+}
 
 /* ---------- Code ----------
    Every surface and text colour here comes from the theme tokens, which already
@@ -275,6 +326,59 @@ div[class*="codeBlockTitle"] {
 [data-theme="light"] pre[class*="language-"] {
 	border-color: var(--jt-border2);
 	box-shadow: 0 8px 24px -18px rgba(12, 18, 28, 0.5);
+}
+
+/* Line numbers (`showLineNumbers`) at 55% of muted, and highlighted lines
+   (`{1,3}` / `// highlight-next-line`) on the soft accent with a 2px accent
+   bar (DESIGN.md "Docs page" §4). */
+[class*="codeLineNumber"] {
+	color: color-mix(in srgb, var(--jt-muted) 55%, transparent) !important;
+	opacity: 1 !important;
+	/* Infima paints the sticky gutter with the Prism theme's own background. */
+	background: var(--jt-code-bg) !important;
+}
+.theme-code-block-highlighted-line {
+	--docusaurus-highlighted-code-line-bg: var(--jt-accent-soft);
+	background-color: var(--jt-accent-soft);
+	box-shadow: inset 2px 0 0 var(--jt-accent);
+}
+
+/* ---------- Admonitions ----------
+   :::info and :::note take the site accent instead of Infima's blue/grey;
+   :::tip, :::warning and :::danger keep their hues. All share the shape:
+   1px edge all round, 12px radius, no thick left border (DESIGN.md "Docs
+   page" §3). Body text stays --jt-text; links follow the accent-on-soft rule. */
+.theme-admonition {
+	border: 1px solid var(--ifm-alert-border-color);
+	border-radius: 12px;
+	box-shadow: none;
+}
+.theme-admonition-info,
+.theme-admonition-note {
+	--ifm-alert-background-color: var(--jt-accent-soft);
+	--ifm-alert-background-color-highlight: var(--jt-accent-soft);
+	--ifm-alert-border-color: var(--jt-accent-border);
+	--ifm-alert-foreground-color: var(--jt-text);
+	background-color: var(--jt-accent-soft);
+	color: var(--jt-text);
+}
+.theme-admonition-info [class*="admonitionHeading"],
+.theme-admonition-note [class*="admonitionHeading"] {
+	color: var(--jt-heading);
+}
+.theme-admonition-info [class*="admonitionIcon"] svg,
+.theme-admonition-note [class*="admonitionIcon"] svg {
+	fill: var(--jt-accent);
+}
+.theme-admonition-info a,
+.theme-admonition-note a {
+	color: var(--jt-accent);
+	text-decoration-color: var(--jt-accent-border);
+}
+[data-theme="light"] .theme-admonition-info a,
+[data-theme="light"] .theme-admonition-note a {
+	color: var(--jt-heading);
+	text-decoration-color: var(--jt-accent);
 }
 
 /* ---------- Markdown tables ----------
@@ -430,4 +534,75 @@ html[data-theme="dark"] .footer__copyright {
 }
 .footer__link-item:hover {
 	color: var(--jt-accent) !important;
+}
+
+/* ---------- Scrollbars ----------
+   Thin, token-coloured, native-only bars. When macOS always shows scroll bars
+   (a mouse is connected, or Show scroll bars is "Always"), Safari and Chrome
+   otherwise draw a wide bar with a solid track. Scope: the page, sidebar, TOC,
+   code blocks and panels. Never hides a bar on content that scrolls. */
+html,
+.theme-doc-sidebar-container > div:first-child,
+.table-of-contents,
+pre,
+.theme-code-block,
+div[class*="codeBlockContent"],
+.table-wrapper,
+.menu {
+	scrollbar-width: thin;
+	scrollbar-color: var(--jt-border) transparent;
+}
+html:hover,
+.theme-doc-sidebar-container > div:first-child:hover,
+.table-of-contents:hover,
+pre:hover,
+.theme-code-block:hover,
+div[class*="codeBlockContent"]:hover,
+.table-wrapper:hover,
+.menu:hover {
+	scrollbar-color: var(--jt-muted) transparent;
+}
+/* Safari fallback (Chrome and Firefox use the standard properties above). */
+html::-webkit-scrollbar,
+.theme-doc-sidebar-container > div:first-child::-webkit-scrollbar,
+.table-of-contents::-webkit-scrollbar,
+pre::-webkit-scrollbar,
+.theme-code-block::-webkit-scrollbar,
+div[class*="codeBlockContent"]::-webkit-scrollbar,
+.table-wrapper::-webkit-scrollbar,
+.menu::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+	background: transparent;
+}
+html::-webkit-scrollbar-track,
+.theme-doc-sidebar-container > div:first-child::-webkit-scrollbar-track,
+.table-of-contents::-webkit-scrollbar-track,
+pre::-webkit-scrollbar-track,
+.theme-code-block::-webkit-scrollbar-track,
+div[class*="codeBlockContent"]::-webkit-scrollbar-track,
+.table-wrapper::-webkit-scrollbar-track,
+.menu::-webkit-scrollbar-track {
+	background: transparent;
+}
+html::-webkit-scrollbar-thumb,
+.theme-doc-sidebar-container > div:first-child::-webkit-scrollbar-thumb,
+.table-of-contents::-webkit-scrollbar-thumb,
+pre::-webkit-scrollbar-thumb,
+.theme-code-block::-webkit-scrollbar-thumb,
+div[class*="codeBlockContent"]::-webkit-scrollbar-thumb,
+.table-wrapper::-webkit-scrollbar-thumb,
+.menu::-webkit-scrollbar-thumb {
+	background: var(--jt-border);
+	border-radius: 4px;
+}
+html::-webkit-scrollbar-thumb:hover,
+.theme-doc-sidebar-container > div:first-child::-webkit-scrollbar-thumb:hover,
+.table-of-contents::-webkit-scrollbar-thumb:hover,
+pre::-webkit-scrollbar-thumb:hover,
+.theme-code-block::-webkit-scrollbar-thumb:hover,
+div[class*="codeBlockContent"]::-webkit-scrollbar-thumb:hover,
+.table-wrapper::-webkit-scrollbar-thumb:hover,
+.menu::-webkit-scrollbar-thumb:hover {
+	background: var(--jt-muted);
 }
