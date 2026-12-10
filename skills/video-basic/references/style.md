@@ -35,7 +35,7 @@ Re-check contrast after any colour override. Every board pair is WCAG AA in both
 - `html,body{width:1920px;height:1080px;overflow:hidden}`; everything absolutely positioned.
 - Headings: `Inter Display` or `Inter`, weight 850–900, letter-spacing −0.035 to −0.05em.
 - Terminals and code: a monospace such as `DejaVu Sans Mono` or `JetBrains Mono`.
-- Icon tiles: `Noto Color Emoji` (or the platform emoji font).
+- Icon tiles: `Noto Color Emoji` (or the platform emoji font). Avoid calendar emoji (📅 📆 🗓️) in an icon slot: the colour font draws a date ("July 17") instead of a plain glyph. Pick a neutral icon such as ⏰ or 🕒.
 - Check what's installed (`fc-list` on Linux, Font Book on macOS) and fall back gracefully.
 
 ## Default tokens
