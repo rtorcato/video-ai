@@ -6,7 +6,10 @@ A page exposes a deterministic window.render(t). `sheet` tiles sampled frames in
 `check` renders the same frames and reports, per frame: text overflowing its box, content outside the
 canvas, overlapping cards, text contrast below WCAG AA, and non-determinism (the same t rendered twice must
 hash the same). On the vertical 1080x1920 stage it also flags text in the Shorts/Reels/TikTok UI zones
-(safe-zone): the top 220px, the bottom 420px, and the right-hand button rail (x > 940, y 880-1500). The report is JSON on stdout; the exit status is non-zero when anything failed.
+(safe-zone): the top 220px, the bottom 420px, and the right-hand button rail (x > 940, y 880-1500). Position rules
+(outside-canvas, safe-zone) count only when the element is still out of place half a second later, so a label sliding
+in at a beat start is not flagged; contrast counts only when it also fails half a second before or after, so a fade is
+not flagged. The report is JSON on stdout; the exit status is non-zero when anything failed.
 
 The two copies (video-basic and video-pro) must stay byte-identical; CI compares them.
 """
@@ -173,6 +176,36 @@ def _probe(pg, t):
     return pg.evaluate(PROBE, [size["width"], size["height"], VISIBLE, _png_url(notext)])
 
 
+SETTLE = 0.5  # seconds: a transition (fade, pop-in, slide) is over by then
+POSITION = {"outside-canvas", "safe-zone"}
+
+
+def _settled(pg, t, issues):
+    """Drop failures that only exist mid-transition.
+
+    Contrast: a fade or pop-in passes through low contrast on its way, so the same element must also fail
+    SETTLE seconds before or after. Position (outside-canvas, safe-zone): a label sliding in at a beat start
+    sits off the canvas for its first frames, so the same element must still be out of place SETTLE seconds
+    later. Probes only the neighbours a failing rule needs.
+    """
+    key = lambda i: (i["check"], i["element"], i["text"])
+    probes = {}
+    def at(n):
+        if n not in probes:
+            probes[n] = {key(i) for i in _probe(pg, n)}
+        return probes[n]
+    kept = []
+    for i in issues:
+        if i["check"] == "contrast":
+            near = [n for n in (t - SETTLE, t + SETTLE) if n >= 0]
+            if not any(key(i) in at(n) for n in near):
+                continue
+        elif i["check"] in POSITION and key(i) not in at(t + SETTLE):
+            continue
+        kept.append(i)
+    return kept
+
+
 def check(pg, times, page_label):
     """Run every check at each time. Prints the JSON report; exits 1 if anything failed."""
     frames = []
@@ -180,11 +213,7 @@ def check(pg, times, page_label):
     for t in times:
         first = _shot(pg, t, type="png")
         issues = _probe(pg, t)
-        # Contrast is judged on settled frames: a fade or pop-in passes through low contrast on its way, so a
-        # contrast failure must also show half a second before or after.
-        near = [n for n in (t - 0.5, t + 0.5) if n >= 0]
-        seen = {(i["element"], i["text"]) for n in near for i in _probe(pg, n) if i["check"] == "contrast"}
-        issues = [i for i in issues if i["check"] != "contrast" or (i["element"], i["text"]) in seen]
+        issues = _settled(pg, t, issues)
         again = _shot(pg, t, type="png")  # render(t) a second time
         if hashlib.sha256(first).digest() != hashlib.sha256(again).digest():
             frac = pg.evaluate(DIFF, [_png_url(first), _png_url(again)])
