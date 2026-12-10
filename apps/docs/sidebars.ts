@@ -24,7 +24,6 @@ const sidebars: SidebarsConfig = {
 			'docs/install',
 			'docs/cli',
 			'docs/how-it-works',
-			'docs/review-page',
 			'docs/colour-grading',
 			'docs/companion-skills',
 		]),
@@ -32,6 +31,8 @@ const sidebars: SidebarsConfig = {
 		...docs(
 			['video-basic', 'video-pro', 'video-capture', 'video-voice'].map((s) => `docs/skills/${s}`)
 		),
+		label('Review'),
+		...docs(['docs/review-page']),
 		label('Styles'),
 		...docs(
 			['index', 'default', 'ledger', 'prompt', 'walkthrough', 'gameshow', 'orbit', 'market'].map(
