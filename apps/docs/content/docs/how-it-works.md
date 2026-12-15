@@ -1,6 +1,6 @@
 ---
 title: How it works
-description: From your README to an MP4 or a Resolve timeline in four steps, all on your machine.
+description: From your README to an MP4 or an editable timeline in four steps, all on your machine.
 ---
 
 # How it works
@@ -8,9 +8,9 @@ description: From your README to an MP4 or a Resolve timeline in four steps, all
 1. **Beats.** The agent reads your project (README, docs, `brand/`) and writes a script as beats: one idea per scene, with the line you'll say.
 2. **One page.** It builds one HTML page whose `render(t)` draws any moment of the video as a pure function of time.
 3. **Film it.** Playwright steps the page frame by frame and pipes the frames into ffmpeg.
-4. **Ship.** `video-basic` hands you an MP4. `video-pro` renders each layer separately (camera placeholder, graphics with a transparent window, captions) and writes an FCPXML timeline that DaVinci Resolve imports with every cut, position and scale in place.
+4. **Ship.** `video-basic` hands you an MP4. `video-pro` renders each layer separately (camera placeholder, graphics with a transparent window, captions) and writes an FCPXML timeline that DaVinci Resolve or CapCut imports with every cut, position and scale in place.
 
-With `video-pro`, you then record yourself reading `SCRIPT.md`, swap your take in for the placeholder (Replace Clip) and edit it like any other Resolve project.
+With `video-pro`, you then record yourself reading `SCRIPT.md`, swap your take in for the placeholder (Replace Clip) and edit it like any other project in your editor.
 
 ## Your brand
 
@@ -19,7 +19,7 @@ The skills use your project's own brand when they find one (`brand/`, `DESIGN.md
 ## Editing a video
 
 - **video-basic:** you edit the HTML and re-render; the MP4 can't be opened back up. See [Editing a video-basic video](guides/editing-basic.md).
-- **video-pro:** you edit the timeline in DaVinci Resolve. See [Editing in DaVinci Resolve](guides/editing-in-resolve.md). It also opens in CapCut: see [Editing in CapCut](guides/editing-in-capcut.md).
+- **video-pro:** you edit the timeline in DaVinci Resolve or CapCut. Not sure which? See [Choose your editor](guides/choose-your-editor.md). The guides are [Editing in DaVinci Resolve](guides/editing-in-resolve.md). [Editing in CapCut](guides/editing-in-capcut.md). Final Cut Pro is untested: [Editing in Final Cut Pro](guides/editing-in-final-cut-pro.md).
 
 ## Examples
 

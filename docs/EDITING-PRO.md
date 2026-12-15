@@ -83,4 +83,4 @@ To limit the damage, finish the script and the cuts in `beats.json` **before** y
 
 ## Final Cut Pro
 
-The FCPXML is version 1.9, which Final Cut can read in principle, but **this has not been tested**. The Fusion title template and the Replace Clip steps above are Resolve-specific.
+Final Cut Pro can in principle read the same FCPXML, but it is untested. See [Editing in Final Cut Pro](EDITING-FCP.md).

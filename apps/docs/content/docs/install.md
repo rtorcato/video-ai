@@ -21,7 +21,7 @@ Or copy a folder from [`skills/`](https://github.com/rtorcato/video-ai/tree/main
 
 - **Python 3 and Playwright:** `pip install playwright && playwright install chromium`, or let it use your installed Google Chrome.
 - **ffmpeg:** `brew install ffmpeg`.
-- **For `video-pro`:** [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve). The free version is enough.
+- **For `video-pro`:** a video editor that imports FCPXML: [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve) (the free version is enough) or CapCut. See [Choose your editor](guides/choose-your-editor.md).
 
 ## Optional: the `video-ai` command
 
