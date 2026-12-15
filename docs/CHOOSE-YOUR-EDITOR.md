@@ -11,7 +11,6 @@
 | How transparent layers arrive | PNG sequences, with transparency kept | `.mov` files (PNG in a QuickTime container), because CapCut shows a PNG sequence as one still | Unknown: may be stills or moving clips |
 | Retype a caption | Yes, with the Fusion title template | No: captions are pictures. Re-render one, or replace it with a CapCut text layer | No: captions are pictures. Replace one with a Final Cut title |
 | Tested | Yes, Resolve 21 | Yes, CapCut 9.9 on macOS | **No, not tested yet** |
-| Cost | Free version is enough | See CapCut's own pricing | Paid, macOS only |
 
 ## How to choose
 

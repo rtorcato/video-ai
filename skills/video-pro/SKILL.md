@@ -1,11 +1,11 @@
 ---
 name: video-pro
-description: Make an editable explainer or showcase video as a layered DaVinci Resolve timeline (FCPXML plus separate camera, graphics and caption clips, and Fusion title templates for editable text), in the talking-head + animated UI style. Use when the user wants to record their own voice and camera and re-cut the video in Resolve or Final Cut.
+description: Make an editable explainer or showcase video as a layered timeline for DaVinci Resolve or CapCut (FCPXML plus separate camera, graphics and caption clips, and Fusion title templates for editable text), in the talking-head + animated UI style. Use when the user wants to record their own voice and camera and re-cut the video in DaVinci Resolve or CapCut (Final Cut Pro is untested).
 ---
 
-# video-pro: a layered, editable Resolve timeline
+# video-pro: a layered, editable timeline
 
-Instead of one flat MP4, this delivers a **Resolve-ready package**: a timeline file plus separate clips per layer, so the user can record their talking head, swap it in, and re-cut, retime or delete anything in DaVinci Resolve (the free version works) or Final Cut.
+Instead of one flat MP4, this delivers a **package for Resolve or CapCut**: a timeline file plus separate clips per layer, so the user can record their talking head, swap it in, and re-cut, retime or delete anything in DaVinci Resolve (the free version works) or CapCut. Final Cut Pro can read the same FCPXML but is untested; see `docs/EDITING-FCP.md`. Not sure which editor? See `docs/CHOOSE-YOUR-EDITOR.md`.
 
 Read first:
 - the **video-basic** skill's `references/style.md` for the visual style, tokens, animation helpers and research rules (if video-basic isn't installed, follow the same style: gradient backgrounds, white cards, terminals, checklists, caption pills);
@@ -15,7 +15,7 @@ Read first:
 
 **Other looks:** video-basic ships six more styles (`ledger`, `prompt`, `walkthrough`, `gameshow`, `orbit`, `market`) as `templates/<style>/index.html`; see [Styles](../video-basic/references/style.md#styles). They're single-layer pages. To use one here, keep this skill's page and its `LAYER` logic, including the window hole and the camera transform. Take the style's theme tokens, fonts, components and motion into the `gfx` and `cap` layers. In pip beats, lay the style's cards out in the 840px column beside the window.
 
-**Needs:** Python 3 with `pip install playwright` (then `playwright install chromium`, or use an installed Chrome), ffmpeg, and DaVinci Resolve on the editing machine.
+**Needs:** Python 3 with `pip install playwright` (then `playwright install chromium`, or use an installed Chrome), ffmpeg, and DaVinci Resolve or CapCut on the editing machine.
 
 The layout: one continuous camera take that cuts between **full frame**, a **tall rounded window on the left or right** with UI cards beside it, and **full-screen graphics** with the voice continuing underneath. Caption pills sit on top.
 
