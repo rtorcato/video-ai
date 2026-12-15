@@ -19,7 +19,7 @@ The skills use your project's own brand when they find one (`brand/`, `DESIGN.md
 ## Editing a video
 
 - **video-basic:** you edit the HTML and re-render; the MP4 can't be opened back up. See [Editing a video-basic video](guides/editing-basic.md).
-- **video-pro:** you edit the timeline in DaVinci Resolve or CapCut. Not sure which? See [Choose your editor](guides/choose-your-editor.md). The guides are [Editing in DaVinci Resolve](guides/editing-in-resolve.md). [Editing in CapCut](guides/editing-in-capcut.md). Final Cut Pro is untested: [Editing in Final Cut Pro](guides/editing-in-final-cut-pro.md).
+- **video-pro:** you edit the timeline in DaVinci Resolve or CapCut. Not sure which? See [Choose your editor](guides/choose-your-editor.md). Guides: [Editing in DaVinci Resolve](guides/editing-in-resolve.md) and [Editing in CapCut](guides/editing-in-capcut.md). Final Cut Pro is untested: [Editing in Final Cut Pro](guides/editing-in-final-cut-pro.md).
 
 ## Examples
 
