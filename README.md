@@ -99,7 +99,7 @@ Click a preview to play the full MP4 (dark and light themes are hosted outside t
 ## Editing your video
 
 - **video-basic:** you edit the HTML and re-render; the MP4 can't be opened back up. See [Editing a video-basic video](docs/EDITING-BASIC.md).
-- **video-pro:** you edit the timeline in DaVinci Resolve. See [Editing a video-pro video in Resolve](docs/EDITING-PRO.md).
+- **video-pro:** you edit the timeline in DaVinci Resolve. See [Editing a video-pro video in Resolve](docs/EDITING-PRO.md). It also opens in CapCut: see [Editing a video-pro video in CapCut](docs/EDITING-CAPCUT.md).
 
 ## Review a render
 

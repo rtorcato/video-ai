@@ -45,6 +45,7 @@ export const GUIDES = [
 	{ file: 'COPY-A-STYLE.md', slug: 'copying-a-style', label: 'Copying a style you like' },
 	{ file: 'EDITING-BASIC.md', slug: 'editing-basic', label: 'Editing a video-basic video' },
 	{ file: 'EDITING-PRO.md', slug: 'editing-in-resolve', label: 'Editing in DaVinci Resolve' },
+	{ file: 'EDITING-CAPCUT.md', slug: 'editing-in-capcut', label: 'Editing in CapCut' },
 	{ file: 'REMOTION.md', slug: 'remotion', label: 'Remotion export (optional)' },
 ]
 const SKILL_NAMES = ['video-basic', 'video-pro', 'video-capture', 'video-voice']

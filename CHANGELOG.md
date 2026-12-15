@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- `video-pro` CapCut export: `make_fcpxml.py --capcut` writes `<project>-<kind>-capcut.fcpxml` and turns each PNG sequence into a PNG-in-MOV with alpha, since CapCut imports PNG sequences as one still and shows ffmpeg ProRes 4444 alpha as black. Guide in `docs/EDITING-CAPCUT.md`.
 - Vertical (9:16) layouts for the default page and all six `video-basic` styles: `--size 1080x1920` (any size taller than wide) lays the page out on a 1080x1920 stage inside the Shorts/Reels/TikTok safe area, with camera beats stacked (camera on top, graphics below; `stack` beat mode in `beats.schema.json`). `render.py check` gains a `safe-zone` rule on the vertical stage, burned-in captions move clear of the platform UI, and CI checks every template at 9:16.
 - `video-basic` skill: one HTML page rendered to an MP4 with Playwright and ffmpeg, with a shared style guide and starter page.
 - `video-pro` skill: layered DaVinci Resolve package (FCPXML timeline, camera/graphics/caption layers as PNG sequences, beat markers with the script) and the torcato.dev showcase as a starter.
@@ -20,3 +21,6 @@
 - Renders need no network: the style templates' Google Fonts (all SIL OFL) are vendored in `skills/video-basic/scripts/fonts/` by `scripts/vendor_fonts.py`, and `render.py` copies them next to the page. `--offline` fails a render that reaches for the network.
 - `render.py video` films 5-second segments in parallel (`--jobs N`) and resumes an interrupted render from the finished segments (`--fresh` starts over).
 - CI renders every template, the iPhone example and video-pro with the network blocked, and parses the FCPXML. The iPhone example's stale copy of `render.py` is gone; it uses the skill's.
+
+### Fixed
+- `make_fcpxml.py` normalizes the package path, so running it as `make_fcpxml.py ..` no longer writes `source/../media/...` paths into the timeline, and the timeline is written into the package path when it exists on this machine, otherwise into the package next to the script.
