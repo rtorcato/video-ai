@@ -59,7 +59,7 @@ Copy `scripts/render.py`, `scripts/check.py`, `scripts/make_fcpxml.py`, `scripts
 
 `python3 make_fcpxml.py "<absolute package path on the editing machine>"` writes `<project>-<kind>.fcpxml` into the package (set `FCPXML_OUT` to write it elsewhere). Tracks: V1 camera cut per beat with window transforms, V2 graphics, V3 captions, a marker per beat with the line to say. Validate it with `xml.dom.minidom.parse`.
 
-For CapCut, add `--capcut`: it writes `<project>-<kind>-capcut.fcpxml` and first turns each PNG sequence into a PNG-in-MOV with alpha beside it, because CapCut imports a PNG sequence as a single still and shows ffmpeg's ProRes 4444 alpha as black. Run it where the media is. Import steps are in `docs/EDITING-CAPCUT.md` in the video-ai repo.
+For CapCut, add `--capcut`: it writes `<project>-<kind>-capcut.fcpxml` and first turns each PNG sequence into a PNG-in-MOV with alpha beside it, because CapCut imports a PNG sequence as a single still and shows ffmpeg's ProRes 4444 alpha as black. Run it where the media is. Import steps are in the EDITING-CAPCUT guide under docs/ in the video-ai repo.
 
 ## 5. Verify
 
