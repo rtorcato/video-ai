@@ -1,8 +1,12 @@
 """Build the DaVinci Resolve / Final Cut timeline (FCPXML 1.9) from beats.json.
 
-  python3 make_fcpxml.py [--size WxH] [--fps N] [/absolute/path/to/package]   (package defaults to the folder above this script)
+  python3 make_fcpxml.py [--size WxH] [--fps N] [--capcut] [/absolute/path/to/package]   (package defaults to the folder above this script)
 
 --size / --fps override beats.json (use the same values you gave render.py) and pick the matching sequence format.
+--capcut writes <project>-<kind>-capcut.fcpxml for CapCut instead. CapCut imports a PNG sequence as a single
+  still (its first frame), so this mode first turns every PNG sequence into a PNG-in-MOV with alpha next to
+  it (media/graphics/<beat>.mov, media/captions/<id>.mov; skipped when the .mov is newer than the frames) and
+  points the timeline at those. Run it on the machine that has the package's media.
 
 Tracks (Resolve names them V1, V2, V3 on import):
   V1  A-roll: one camera clip, cut at every beat. Window beats carry position + scale so the
@@ -11,7 +15,7 @@ Tracks (Resolve names them V1, V2, V3 on import):
   V3  Captions: caption pills, PNG sequences with alpha.
 Markers on V1 carry each beat's name and the line to say.
 """
-import os, sys
+import os, posixpath, subprocess, sys
 from pathlib import Path
 from urllib.parse import quote
 from xml.sax.saxutils import escape, quoteattr
@@ -25,6 +29,7 @@ try:
 except beats.BeatsError as e:
     raise SystemExit(str(e)) from None
 W, H, FPS = CFG["width"], CFG["height"], CFG["fps"]
+CAPCUT = "--capcut" in sys.argv[1:]
 _args, _i = [], 1
 while _i < len(sys.argv):
     _a = sys.argv[_i]
@@ -33,6 +38,9 @@ while _i < len(sys.argv):
     elif _a.startswith(("--size=", "--fps=")):
         _a, _v = _a.split("=", 1)
         _i += 1
+    elif _a == "--capcut":
+        _i += 1
+        continue
     else:
         _args.append(_a)
         _i += 1
@@ -51,7 +59,10 @@ while _i < len(sys.argv):
 STAGE_W, STAGE_H = (1080, 1920) if H > W else (1920, 1080)
 WINDOW_MODES = ("pipL", "pipR", "stack")
 STACK_DEFAULT = {"x": 48, "y": 235, "w": 984, "h": 600, "r": 44}  # the vertical camera window when beats.json has no window.stack
-ROOT = Path(_args[0]) if _args else HERE.parent
+# normpath, not resolve(): the package path is where it lives on the editing machine, which may not exist here.
+# Run from source/ with ".." and the timeline would otherwise carry paths like source/../media/...
+ROOT = Path(posixpath.normpath(Path(_args[0]).absolute().as_posix())) if _args else HERE.parent
+LOCAL = HERE.parent  # the package on this machine, where --capcut renders its .mov files
 KIND = CFG.get("kind", "explainer")  # used in the timeline and file names
 
 
@@ -74,6 +85,26 @@ def url(rel):
     return "file://" + quote(str((ROOT / rel).as_posix()))
 
 
+def seq_to_mov(rel_dir, name):
+    """Turn the PNG sequence in <package>/<rel_dir>/<name>/ into <package>/<rel_dir>/<name>.mov
+    for CapCut, and return the .mov's package-relative path. The codec is PNG in a QuickTime .mov: CapCut keeps
+    its alpha, while it shows ffmpeg-made ProRes 4444 alpha as solid black (tested with CapCut 9.9 on macOS)."""
+    frames = LOCAL / rel_dir / name
+    mov = LOCAL / rel_dir / f"{name}.mov"
+    pngs = sorted(frames.glob(f"{name}_*.png"))
+    if not pngs:
+        raise SystemExit(f"--capcut: no PNG frames in {frames}")
+    if not mov.exists() or mov.stat().st_mtime < max(f.stat().st_mtime for f in pngs):
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(frames / f"{name}_%04d.png"),
+               "-c:v", "png", "-pix_fmt", "rgba", str(mov)]
+        try:
+            subprocess.run(cmd, check=True)
+        except (OSError, subprocess.CalledProcessError) as e:
+            raise SystemExit(f"--capcut: ffmpeg failed on {frames}: {e}")
+        print("rendered", mov)
+    return f"{rel_dir}/{name}.mov"
+
+
 def slug(b):
     return f'{b["id"]}-' + "".join(ch if ch.isalnum() else "-" for ch in b["name"].lower()).strip("-").replace("--", "-")
 
@@ -89,15 +120,19 @@ for b in CFG["beats"]:
     if b["mode"] != "cam":
         # Transparent layers are PNG sequences: Resolve ignores alpha in ffmpeg-made ProRes 4444,
         # but reads it from PNG frames. Pointing at frame 0001 makes Resolve pick up the whole sequence.
-        rel = (f"media/graphics/{slug(b)}/{slug(b)}_0001.png" if b["mode"] in WINDOW_MODES
-               else f"media/graphics/{slug(b)}.mp4")
+        if b["mode"] not in WINDOW_MODES:
+            rel = f"media/graphics/{slug(b)}.mp4"
+        elif CAPCUT:
+            rel = seq_to_mov("media/graphics", slug(b))
+        else:
+            rel = f"media/graphics/{slug(b)}/{slug(b)}_0001.png"
         assets.append(f'<asset id="g_{b["id"]}" name="{slug(b)}" start="0s" duration="{tm(b["end"] - b["start"])}" '
                       f'hasVideo="1" format="r1"><media-rep kind="original-media" '
                       f'src={quoteattr(url(rel))}/></asset>')
 for c in CFG["captions"]:
     assets.append(f'<asset id="{c["id"]}" name="caption-{c["id"]}" start="0s" duration="{tm(c["end"] - c["start"])}" '
                   f'hasVideo="1" format="r1"><media-rep kind="original-media" '
-                  f'src={quoteattr(url("media/captions/" + c["id"] + "/" + c["id"] + "_0001.png"))}/></asset>')
+                  f'src={quoteattr(url(seq_to_mov("media/captions", c["id"]) if CAPCUT else "media/captions/" + c["id"] + "/" + c["id"] + "_0001.png"))}/></asset>')
 
 for b in CFG["beats"]:
     s, e = b["start"], b["end"]
@@ -150,6 +185,8 @@ xml = f'''<?xml version="1.0" encoding="UTF-8"?>
   </library>
 </fcpxml>
 '''
-out = Path(os.environ.get("FCPXML_OUT", str(ROOT / f'{CFG["project"]}-{KIND}.fcpxml')))
+# The timeline goes into the package path when it exists on this machine, else into the local package.
+OUT_DIR = ROOT if ROOT.is_dir() else LOCAL
+out = Path(os.environ.get("FCPXML_OUT", str(OUT_DIR / f'{CFG["project"]}-{KIND}{"-capcut" if CAPCUT else ""}.fcpxml')))
 out.write_text(xml)
 print("wrote", out)

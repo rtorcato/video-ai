@@ -63,6 +63,7 @@ const sidebars: SidebarsConfig = {
 					'copying-a-style',
 					'editing-basic',
 					'editing-in-resolve',
+					'editing-in-capcut',
 					'remotion',
 				].map((g) => `docs/guides/${g}`)
 			)
