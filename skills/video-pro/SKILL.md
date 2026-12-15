@@ -5,7 +5,7 @@ description: Make an editable explainer or showcase video as a layered timeline 
 
 # video-pro: a layered, editable timeline
 
-Instead of one flat MP4, this delivers a **package for Resolve or CapCut**: a timeline file plus separate clips per layer, so the user can record their talking head, swap it in, and re-cut, retime or delete anything in DaVinci Resolve (the free version works) or CapCut. Final Cut Pro can read the same FCPXML but is untested; see `docs/EDITING-FCP.md`. Not sure which editor? See `docs/CHOOSE-YOUR-EDITOR.md`.
+Instead of one flat MP4, this delivers a **package for Resolve or CapCut**: a timeline file plus separate clips per layer, so the user can record their talking head, swap it in, and re-cut, retime or delete anything in DaVinci Resolve (the free version works) or CapCut. Final Cut Pro can read the same FCPXML but is untested; see https://github.com/rtorcato/video-ai/blob/main/docs/EDITING-FCP.md. Not sure which editor? See https://github.com/rtorcato/video-ai/blob/main/docs/CHOOSE-YOUR-EDITOR.md.
 
 Read first:
 - the **video-basic** skill's `references/style.md` for the visual style, tokens, animation helpers and research rules (if video-basic isn't installed, follow the same style: gradient backgrounds, white cards, terminals, checklists, caption pills);
