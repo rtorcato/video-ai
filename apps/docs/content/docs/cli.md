@@ -47,6 +47,7 @@ Each subcommand passes everything after its name, untouched, to one script under
 | `video-ai subs` | `video-basic` | `subs.py` | SRT and WebVTT from the beats' `vo` lines |
 | `video-ai review` | `video-basic` | `review.py` | Write the local [review page](./review-page.md) |
 | `video-ai compose` | `video-basic` | `compose.py` | Put a recorded take into the page's camera box |
+| `video-ai overlay-rms` | `video-basic` | `overlay_rms.py` | Voice level per frame for the overlay styles' waveform |
 | `video-ai grade` | `video-basic` | `grade.py` | Colour-grade a finished video (`apply` or `check`); see [Colour grading](./colour-grading.md) |
 | `video-ai pro render` | `video-pro` | `render.py` | Render the layers for the Resolve timeline |
 | `video-ai pro fcpxml` | `video-pro` | `make_fcpxml.py` | Write the FCPXML timeline |

@@ -22,6 +22,7 @@ FAMILIES = [
     "IBM+Plex+Sans:wght@500;600",
     "IBM+Plex+Sans+Condensed:wght@700",
     "Inter+Tight:wght@400;600;800",
+    "Instrument+Serif:ital@0;1",
     "JetBrains+Mono:wght@400;700;800",
     "Manrope:wght@500;700;800",
     "Space+Grotesk:wght@500;700",

@@ -22,6 +22,7 @@ COMMANDS = [
     Command(("subs",), "video-basic", "subs.py", "SRT and WebVTT from the beats' vo lines"),
     Command(("review",), "video-basic", "review.py", "write the local review page"),
     Command(("compose",), "video-basic", "compose.py", "put a recorded take into the page's camera box"),
+    Command(("overlay-rms",), "video-basic", "overlay_rms.py", "voice level per frame, for the overlay styles' waveform"),
     Command(("grade",), "video-basic", "grade.py", "colour-grade a finished video (apply | check)"),
     Command(("pro", "render"), "video-pro", "render.py", "render the layers for the Resolve timeline"),
     Command(("pro", "fcpxml"), "video-pro", "make_fcpxml.py", "write the FCPXML timeline"),
