@@ -10,6 +10,7 @@ beats.js
 skills/video-basic/templates/**/fonts/
 examples/**/fonts/
 skills/video-basic/templates/**/overlays.js
+skills/video-basic/templates/**/overlay_style*.js
 examples/**/overlays.js
 *.parts/
 __pycache__/

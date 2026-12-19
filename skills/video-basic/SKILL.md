@@ -106,6 +106,10 @@ For a video built on real footage (a talking head, a screen recording, product s
 
 Bars, chips and the kicker use `brand.json` `colors.accent` (default `#818cf8`); the callout uses `colors.pill` (default `#ffd43b`); an overlay's own `accent` or `color` overrides either. The 9:16 layout stays inside the safe zones `check` enforces. See [style.md](references/style.md#overlays).
 
+### Themed overlay styles
+
+For the five-overlay look (word caption with a voice waveform, screen inset, lower third, ring-icon diagram, chapter title) in a themed style, start from `templates/overlay-styles/index.html` and read [Overlay styles](../../docs/OVERLAY-STYLES.md). Style A, Graphite, ships first; `overlay_rms.py` fills the waveform from the audio.
+
 ## Colour grading (optional)
 
 `python3 render.py grade apply final.mp4 graded.mp4 --beats beats.json` grades a finished video with ffmpeg and leaves the audio alone. Put a `grade` object at the top of `beats.json` for the whole video and on any beat to replace it for that beat: `look` (`neutral`, `warm`, `cool`, `high-contrast`), `lut` (your own `.cube` file, relative to `beats.json`), `strength` (0 to 1 mix), `exposure` (stops), `contrast`, `saturation` and `warmth` (-1 to 1). Or grade a whole clip from the command line: `--look warm --exposure 0.3`, `--lut brand.cube --strength 0.7`. Only local `.cube` files work; never download a LUT pack. `apply` ends by comparing sampled frames with the input and warns where grading clipped highlights or crushed blacks; `grade check graded.mp4 --against final.mp4` does that alone and exits 1 on a failure. Grade after `compose` and the voice mux, as the last step, and look at a still before delivering.

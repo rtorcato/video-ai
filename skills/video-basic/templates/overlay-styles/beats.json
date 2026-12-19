@@ -1,0 +1,34 @@
+{
+  "name": "Overlay styles",
+  "beats": [
+    { "id": "b1", "start": 0, "end": 42, "vo": "Placeholder interview with the five overlays in style A." }
+  ],
+  "overlayStyle": {
+    "style": "graphite",
+    "fps": 30,
+    "duration": 42,
+    "punch": 1.5,
+    "minGap": 3,
+    "fade": { "in": 0.4, "out": 0.6 },
+    "segments": [
+      { "type": "lower", "start": 1, "end": 5.5, "framing": 50, "name": "Guest Name", "role": "Role or title · City", "tag": "EP 14" },
+      {
+        "type": "caption", "start": 9, "end": 14.5, "framing": 0, "label": "Live caption",
+        "words": [
+          { "at": 9.45, "w": "So" },
+          { "at": 10.07, "w": "what" },
+          { "at": 10.69, "w": "actually" },
+          { "at": 11.31, "w": "changes?", "key": true },
+          { "at": 11.93, "w": "for" },
+          { "at": 12.55, "w": "you" }
+        ]
+      },
+      { "type": "inset", "start": 18, "end": 23.5, "framing": 100, "url": "placeholder.app", "badge": { "value": "+3.5%", "label": "since May" } },
+      {
+        "type": "diagram", "start": 27, "end": 32.5, "framing": 0, "kicker": "How it works", "title": "Three steps,", "accent": "one path",
+        "nodes": [ { "icon": "plan", "label": "Research" }, { "icon": "doc", "label": "Apply" }, { "icon": "home", "label": "Arrive" } ]
+      },
+      { "type": "chapter", "start": 36, "end": 39.6, "framing": 50, "index": "02", "total": "05", "lines": ["The numbers", "behind it"], "label": "Chapter two · 04:12" }
+    ]
+  }
+}
