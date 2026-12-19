@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- `video-basic` overlay style C, Signal (`overlay_style_signal.js`): bold flat look with lime and black, Archivo 900 wide caps, a pill per caption word with a bigger lime current-word pill, hard offset shadows, 250 ms scale pop, and a full lime chapter screen with a circular speaker cut-out. No blur, glow, transparency or gradients (tested). Choose it with `overlayStyle.style: "signal"`. Docs in `docs/OVERLAY-STYLES.md`.
 - `video-pro` CapCut export: `make_fcpxml.py --capcut` writes `<project>-<kind>-capcut.fcpxml` and turns each PNG sequence into a PNG-in-MOV with alpha, since CapCut imports PNG sequences as one still and shows ffmpeg ProRes 4444 alpha as black. Guide in `docs/EDITING-CAPCUT.md`.
 - Vertical (9:16) layouts for the default page and all six `video-basic` styles: `--size 1080x1920` (any size taller than wide) lays the page out on a 1080x1920 stage inside the Shorts/Reels/TikTok safe area, with camera beats stacked (camera on top, graphics below; `stack` beat mode in `beats.schema.json`). `render.py check` gains a `safe-zone` rule on the vertical stage, burned-in captions move clear of the platform UI, and CI checks every template at 9:16.
 - `video-basic` skill: one HTML page rendered to an MP4 with Playwright and ffmpeg, with a shared style guide and starter page.
