@@ -15,15 +15,15 @@ const STEPS = [
 	],
 	['One page', 'A single HTML page whose render(t) draws any moment as a pure function of time.'],
 	['Film it', 'Playwright steps the page frame by frame and pipes it into ffmpeg.'],
-	['Ship', 'An MP4, or a Resolve timeline with every cut in place.'],
+	['Ship', 'An MP4, or an editable timeline for Resolve or CapCut with every cut in place.'],
 ]
 
 const SKILLS = [
 	['video-basic', 'One finished MP4 from a single HTML page.', 'edit the HTML, re-render'],
 	[
 		'video-pro',
-		'A layered DaVinci Resolve timeline: camera, graphics and caption tracks.',
-		'needs DaVinci Resolve (free)',
+		'A layered timeline for DaVinci Resolve or CapCut: camera, graphics and caption tracks.',
+		'needs DaVinci Resolve (free) or CapCut',
 	],
 	[
 		'video-capture',
@@ -144,7 +144,7 @@ export default function Home(): ReactElement {
 						<CommandBlock commands={['npx skills add rtorcato/video-ai']} />
 						<p className={styles.req}>
 							<span>Needs Python 3 + Playwright and ffmpeg.</span>
-							<span>video-pro also needs DaVinci Resolve (free).</span>
+							<span>video-pro also needs DaVinci Resolve (free) or CapCut.</span>
 						</p>
 						<div className={styles.cli}>
 							<p className={styles.or}>or use the CLI</p>
@@ -228,13 +228,13 @@ export default function Home(): ReactElement {
 						</div>
 						<div className={styles.path}>
 							<span className={styles.lbl}>video-pro</span>
-							<h3>Edit the timeline in Resolve</h3>
+							<h3>Edit the timeline in Resolve or CapCut</h3>
 							<p>Import the FCPXML, swap your recording in for the placeholder and cut as usual.</p>
 							<ul>
-								<li>Fusion title templates keep text editable</li>
-								<li>Works in Final Cut Pro too</li>
+								<li>Fusion title templates (Resolve only) keep text editable</li>
+								<li>Final Cut Pro is untested</li>
 							</ul>
-							<Link to="/docs/guides/editing-in-resolve">Editing in DaVinci Resolve →</Link>
+							<Link to="/docs/guides/choose-your-editor">Choose your editor →</Link>
 						</div>
 					</div>
 				</section>

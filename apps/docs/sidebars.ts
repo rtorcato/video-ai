@@ -59,11 +59,13 @@ const sidebars: SidebarsConfig = {
 			'Guides',
 			docs(
 				[
+					'choose-your-editor',
 					'adding-a-style',
 					'copying-a-style',
 					'editing-basic',
 					'editing-in-resolve',
 					'editing-in-capcut',
+					'editing-in-final-cut-pro',
 					'remotion',
 				].map((g) => `docs/guides/${g}`)
 			)

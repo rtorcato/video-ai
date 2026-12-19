@@ -22,7 +22,7 @@ Everything renders from HTML with headless Chrome and ffmpeg. No Remotion licens
 | Skill | What you get | Edit it in |
 |---|---|---|
 | [`video-basic`](skills/video-basic/SKILL.md) | One finished MP4 from a single HTML page | The HTML, then re-render |
-| [`video-pro`](skills/video-pro/SKILL.md) | A layered **DaVinci Resolve** timeline (FCPXML): camera, graphics and caption tracks, a marker with the line to say on every beat, and Fusion title templates for editable text | DaVinci Resolve (free) or Final Cut |
+| [`video-pro`](skills/video-pro/SKILL.md) | A layered timeline (FCPXML) for **DaVinci Resolve or CapCut**: camera, graphics and caption tracks, a marker with the line to say on every beat, and Fusion title templates (Resolve only) for editable text | DaVinci Resolve (free) or CapCut |
 | [`video-capture`](skills/video-capture/SKILL.md) | Film the real web UI (Playwright) and real terminal output as clips and frame sequences a card can show | Nothing extra (Playwright, ffmpeg) |
 | [`video-voice`](skills/video-voice/SKILL.md) | Narration for either skill: local voice (or your own take), beats retimed to the spoken words, ducked music, about -14 LUFS | Nothing extra (ffmpeg) |
 
@@ -49,7 +49,7 @@ What the skills need on your machine:
 
 - Python 3 and Playwright: `pip install playwright && playwright install chromium` (or let it use your installed Google Chrome)
 - ffmpeg (`brew install ffmpeg`)
-- For `video-pro`: [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve) (the free version is enough)
+- For `video-pro`: [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve) (the free version is enough) or CapCut. Not sure which? See [Choose your editor](docs/CHOOSE-YOUR-EDITOR.md)
 
 ## Optional: the `video-ai` command
 
@@ -71,9 +71,9 @@ From a checkout, `uv tool install .` does the same.
 1. The agent reads your project (README, docs, brand folder) and writes a script as **beats**: one idea per scene, with the line you'll say.
 2. It builds one HTML page whose `render(t)` draws any moment of the video as a pure function of time.
 3. Playwright films the page frame by frame and pipes it into ffmpeg.
-4. `video-pro` renders each layer separately (camera placeholder, graphics with a transparent window, captions) and writes an FCPXML timeline that DaVinci Resolve imports with every cut, position and scale in place.
+4. `video-pro` renders each layer separately (camera placeholder, graphics with a transparent window, captions) and writes an FCPXML timeline that DaVinci Resolve or CapCut imports with every cut, position and scale in place.
 
-Then you record yourself reading `SCRIPT.md`, swap your take in for the placeholder (Replace Clip), and edit like any other Resolve project.
+Then you record yourself reading `SCRIPT.md`, swap your take in for the placeholder (Replace Clip), and edit like any other project in your editor.
 
 ## Styles
 
@@ -99,7 +99,7 @@ Click a preview to play the full MP4 (dark and light themes are hosted outside t
 ## Editing your video
 
 - **video-basic:** you edit the HTML and re-render; the MP4 can't be opened back up. See [Editing a video-basic video](docs/EDITING-BASIC.md).
-- **video-pro:** you edit the timeline in DaVinci Resolve. See [Editing a video-pro video in Resolve](docs/EDITING-PRO.md). It also opens in CapCut: see [Editing a video-pro video in CapCut](docs/EDITING-CAPCUT.md).
+- **video-pro:** you edit the timeline in DaVinci Resolve or CapCut. Not sure which? See [Choose your editor](docs/CHOOSE-YOUR-EDITOR.md). Guides: [Resolve](docs/EDITING-PRO.md), [CapCut](docs/EDITING-CAPCUT.md). Final Cut Pro is untested: [Editing in Final Cut Pro](docs/EDITING-FCP.md).
 
 ## Review a render
 
