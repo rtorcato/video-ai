@@ -5,7 +5,8 @@
 <style>
 /*
   Overlay styles over real footage: word caption with voice waveform, screen inset, lower third, ring-icon diagram,
-  chapter title. One timeline in beats.json (`overlayStyle`), any theme: this page loads Graphite (style A).
+  chapter title. One timeline in beats.json (`overlayStyle`), any theme: this page loads Graphite (style A) and
+  Broadsheet (style B); set overlayStyle.style to "graphite" or "broadsheet".
   Footage: set overlayStyle.footage to { "image": "shot.jpg" } or a frame sequence { "frames": "src/%05d.jpg", "fps": 30,
   "count": N }; with none, a flat placeholder scene is drawn. Voice level for the waveform: scripts/overlay_rms.py.
   Docs: docs/OVERLAY-STYLES.md
@@ -19,6 +20,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
 <script src="beats.js"></script>
 <script src="overlay_styles.js"></script>
 <script src="overlay_style_graphite.js"></script>
+<script src="overlay_style_broadsheet.js"></script>
 <script>
 const CFG = window.BEATS.overlayStyle;
 const OV = OverlayStyles.create({ host: document.getElementById("stage"), W: 1920, H: 1080, config: CFG });
@@ -26,5 +28,5 @@ OV.warnings.forEach(w => console.warn("overlay timeline: " + w));
 // render() returns a promise: it resolves once the footage frame for t has decoded, and Playwright waits for it.
 function render(t){ return OV.draw(t); }
 window.render = render; window.DURATION = OV.duration;
-Promise.all(["400 60px 'Instrument Serif'","italic 400 60px 'Instrument Serif'","500 18px 'Space Grotesk'","500 18px 'JetBrains Mono'","500 18px 'Inter Tight'","500 14px 'IBM Plex Mono'"].map(f=>document.fonts.load(f))).then(()=>render(0));
+Promise.all(["400 60px 'Instrument Serif'","italic 400 60px 'Instrument Serif'","500 18px 'Space Grotesk'","500 18px 'JetBrains Mono'","500 18px 'Inter Tight'","500 14px 'IBM Plex Mono'","400 60px 'Newsreader'","italic 400 60px 'Newsreader'","600 56px 'Newsreader'"].map(f=>document.fonts.load(f))).then(()=>render(0));
 </script></body></html>

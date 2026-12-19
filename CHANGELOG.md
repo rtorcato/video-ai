@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- `video-basic` overlay style B, Broadsheet (`overlay_style_broadsheet.js`): light editorial paper cards with an ink top rule, Newsreader serif (OFL, newly vendored) with the current word italic, underlined 4 px and emerald, a thin-line waveform, a printed-photo screen inset, numbered ring nodes and a full paper chapter page. Same five overlays and timeline as style A; choose it with `overlayStyle.style: "broadsheet"`. Docs in `docs/OVERLAY-STYLES.md`.
 - `video-pro` CapCut export: `make_fcpxml.py --capcut` writes `<project>-<kind>-capcut.fcpxml` and turns each PNG sequence into a PNG-in-MOV with alpha, since CapCut imports PNG sequences as one still and shows ffmpeg ProRes 4444 alpha as black. Guide in `docs/EDITING-CAPCUT.md`.
 - Vertical (9:16) layouts for the default page and all six `video-basic` styles: `--size 1080x1920` (any size taller than wide) lays the page out on a 1080x1920 stage inside the Shorts/Reels/TikTok safe area, with camera beats stacked (camera on top, graphics below; `stack` beat mode in `beats.schema.json`). `render.py check` gains a `safe-zone` rule on the vertical stage, burned-in captions move clear of the platform UI, and CI checks every template at 9:16.
 - `video-basic` skill: one HTML page rendered to an MP4 with Playwright and ffmpeg, with a shared style guide and starter page.

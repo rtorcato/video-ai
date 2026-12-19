@@ -181,6 +181,8 @@
 			env: env,
 			level: level,
 			placeholderScreen: placeholderScreen,
+			rmsFps: rmsFps,
+			frame: (t) => framePath(t),
 			W: W,
 			H: H,
 		}
