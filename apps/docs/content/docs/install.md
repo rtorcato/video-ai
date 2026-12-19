@@ -32,7 +32,7 @@ uv tool install git+https://github.com/rtorcato/video-ai
 video-ai doctor
 ```
 
-`video-ai doctor` checks Python, ffmpeg, Playwright and a browser, and prints a fix for anything missing. The other commands are `render`, `validate`, `subs`, `review`, `compose`, `grade`, `pro`, `voice` and `capture`; the [CLI page](./cli.md) has the full map. The skills never need the command.
+`video-ai doctor` checks Python, ffmpeg, Playwright and a browser, and prints a fix for anything missing. The other commands are `render`, `validate`, `subs`, `clips`, `review`, `compose`, `grade`, `pro`, `voice` and `capture`; the [CLI page](./cli.md) has the full map. The skills never need the command.
 
 ## Check it works
 

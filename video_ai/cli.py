@@ -19,6 +19,7 @@ class Command(NamedTuple):
 COMMANDS = [
     Command(("render",), "video-basic", "render.py", "film a page: stills, video, sheet, check, validate, kit, subs, review, compose, grade"),
     Command(("validate",), "video-basic", "beats.py", "check beats.json files, change nothing"),
+    Command(("clips",), "video-basic", "clips.py", "check clips.json and cut its clips (check | trim)"),
     Command(("subs",), "video-basic", "subs.py", "SRT and WebVTT from the beats' vo lines"),
     Command(("review",), "video-basic", "review.py", "write the local review page"),
     Command(("compose",), "video-basic", "compose.py", "put a recorded take into the page's camera box"),

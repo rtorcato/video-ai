@@ -12,12 +12,16 @@
   python3 render.py kit <page.html> [out_dir]   -> publish kit: thumb.jpg, PUBLISH.md, loop.gif, loop.webm
                                                    (thumb, publish and loop make one each; see publish.py)
   python3 render.py subs [beats.json] [--max-chars N] [--out BASE]                  -> BASE.srt + BASE.vtt from the vo lines
+  python3 render.py clips check|trim <clips.json> [...]                              -> check clips.json, cut its clips; see clips.py
   python3 render.py review <page.html> [--video RATIO=PATH] [--no-check] [--open]   -> review.html: preview, checks, timeline, copy-back instruction
 
 Video options: --jobs N films N segments at once (default: half the CPUs, at most 4). An interrupted
 render resumes where it stopped; --fresh starts over. --offline (any mode) fails the render if the page
 tries to load anything from the network. --captions (stills or video) burns the beats' vo lines in as
 captions, the same cues `subs` writes (see subs.py); it needs a beats.json.
+
+A clips.json next to the page is checked before a video renders: a clip with licence "unknown" stops the
+render, and so does CC-BY-SA-* unless you pass --allow-sharealike (see clips.py).
 
 Pages are designed on a 1920x1080 stage. --size scales that stage to the output (3840x2160 = 2x, exact).
 A vertical size (taller than wide, e.g. --size 1080x1920 for Shorts, Reels and TikTok) uses a 1080x1920
@@ -46,7 +50,7 @@ HERE = Path(__file__).resolve().parent
 FPS = 30
 W, H = 1920, 1080
 JOBS = max(1, min(4, (os.cpu_count() or 2) // 2))
-FLAGS = set()  # --offline, --fresh, --captions
+FLAGS = set()  # --offline, --fresh, --captions, --allow-sharealike
 
 
 def parse_opts(argv):
@@ -55,7 +59,7 @@ def parse_opts(argv):
     rest, i = [], 0
     while i < len(argv):
         a = argv[i]
-        if a in ("--offline", "--fresh", "--captions"):
+        if a in ("--offline", "--fresh", "--captions", "--allow-sharealike"):
             FLAGS.add(a)
             i += 1
             continue
@@ -116,12 +120,32 @@ def load_beats(page_path):
     return data
 
 
+def gate_clips(page_path):
+    """Refuse to render when the clips.json next to the page has a clip we may not use. Prints warnings."""
+    src = page_path.parent / "clips.json"
+    if not src.is_file():
+        return
+    import clips
+    try:
+        data = clips.load(src)
+    except clips.ClipsError as e:
+        raise SystemExit(str(e)) from None
+    problems, warnings = clips.check(data, src.parent, "--allow-sharealike" in FLAGS)
+    for w in warnings:
+        print("warning:", w, file=sys.stderr)
+    if problems:
+        raise SystemExit(str(clips.ClipsError(src, problems)))
+
+
 def main():
     if len(sys.argv) >= 3 and sys.argv[1] == "validate":
         sys.exit(beats.main(sys.argv[2:]))
     if len(sys.argv) >= 2 and sys.argv[1] == "subs":
         import subs
         sys.exit(subs.main(sys.argv[2:]))
+    if len(sys.argv) >= 3 and sys.argv[1] == "clips":
+        import clips
+        sys.exit(clips.main(sys.argv[2:]))
     if len(sys.argv) >= 2 and sys.argv[1] == "review":
         import review
         sys.exit(review.main(sys.argv[2:]))
@@ -142,6 +166,8 @@ def main():
     stage_w, stage_h = stage_for(page_path, W, H)
     scale = min(W / stage_w, H / stage_h)
     cfg = load_beats(page_path)
+    if mode == "video":
+        gate_clips(page_path)
     from playwright.sync_api import sync_playwright
 
     ensure_fonts(page_path)

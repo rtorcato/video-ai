@@ -28,7 +28,7 @@ uv tool install git+https://github.com/rtorcato/video-ai
 video-ai doctor
 ```
 
-`doctor` checks Python, ffmpeg, Playwright and a browser before you render. The other commands run the skills' scripts: `render`, `validate`, `subs`, `review`, `compose`, `grade`, `pro`, `voice` and `capture`. The skills work without it.
+`doctor` checks Python, ffmpeg, Playwright and a browser before you render. The other commands run the skills' scripts: `render`, `validate`, `subs`, `clips`, `review`, `compose`, `grade`, `pro`, `voice` and `capture`. The skills work without it.
 
 ## Where to go next
 
