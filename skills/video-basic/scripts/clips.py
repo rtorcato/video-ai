@@ -56,6 +56,14 @@ def load(path):
     beats._check(data, schema, schema, "$", out)
     seen = {}
     for i, c in enumerate(data.get("clips") or [] if isinstance(data, dict) else []):
+        if isinstance(c, dict):
+            # The schema patterns end in `$`, which also matches before a trailing newline, so
+            # 'unknown\n' would pass the shape check and then slip past the == 'unknown' gate.
+            # No field that is matched, compared or used in a path may hold a control character.
+            for key in ("id", "file", "source", "licence", "sha256"):
+                v = c.get(key)
+                if isinstance(v, str) and any(ord(ch) < 32 or ord(ch) == 127 for ch in v):
+                    out.append(f"clips[{i}]: {key} must not contain control characters or newlines")
         if isinstance(c, dict) and isinstance(c.get("id"), str):
             if c["id"] in seen:
                 out.append(f"clips[{i}] ({c['id']}): id is already used by clips[{seen[c['id']]}]")

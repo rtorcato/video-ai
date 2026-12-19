@@ -65,6 +65,13 @@ class Shape(unittest.TestCase):
         for part in ("clips[0].licence", "clips[0].source", "clips[0].out", "clips[0].id"):
             self.assertIn(part, text)
 
+    def test_trailing_newline_cannot_bypass_the_licence_gate(self):
+        # `$` in a schema pattern matches before a trailing newline, so 'unknown\n' used to load
+        # and then pass the == 'unknown' render gate.
+        for field, value in (("licence", "unknown\n"), ("id", "hall\n"), ("sha256", "\n"), ("file", "clips/hall.mp4\n")):
+            with self.assertRaises(clips.ClipsError, msg=field):
+                self.load(manifest(**{field: value}))
+
     def test_missing_required_and_duplicate_ids(self):
         with self.assertRaises(clips.ClipsError) as cm:
             self.load({"version": 1, "clips": [{"id": "a"}]})
