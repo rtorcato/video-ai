@@ -103,7 +103,7 @@
 			var bars = '',
 				n = 54
 			for (let i = 0; i < n; i++) {
-				let fr = f - (n - 1 - i),
+				const fr = f - (n - 1 - i),
 					shape = Math.sin((Math.PI * (i + 0.5)) / n) ** 0.35,
 					h = Math.max(4, Math.round(64 * shape * E.level(fr))),
 					op = fr < 0 ? 0.15 : 0.35 + 0.65 * (i / n)
@@ -154,7 +154,7 @@
 				dots = ''
 			if (u > 2.0) {
 				for (let k = 0; k < 2; k++) {
-					let p = ((u - 2.0) * 0.38 + k * 0.5) % 1,
+					const p = ((u - 2.0) * 0.38 + k * 0.5) % 1,
 						pt = pathEl.getPointAtLength(p * PLEN),
 						a = Math.sin(Math.PI * p)
 					dots += `<circle cx="${pt.x}" cy="${pt.y}" r="5" fill="#A898FF" opacity="${a}" style="filter:drop-shadow(0 0 8px #A898FF)"/>`
@@ -200,8 +200,70 @@
 		},
 	}
 
+	// ---- clip and source-card (clips-v1) ----
+	var sourceRow = (s, style) =>
+		`<div class="abs glass" style="${style};padding:14px 22px;display:flex;gap:14px;align-items:baseline">${brk}<span class="label" style="font-size:15px">Source</span><span style="font:500 22px 'Space Grotesk',sans-serif">${esc(s.source.replace(/^Source:\s*/i, ''))}</span></div>`
+	var creditRow = (E, s, style, u) =>
+		`<div class="abs glass" style="${style};padding:14px 22px;display:flex;align-items:center;gap:16px;${E.blurIn(u, 0.3)}">${brk}<span style="width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)"></span><span style="font:400 30px ${SERIF}">${esc(s.credit)}</span><span class="mono" style="font-size:14px;color:var(--mute)">${E.licence(s)}</span></div>`
+
+	components.clip = (c) => {
+		var u = c.u,
+			d = c.d,
+			E = c.E,
+			s = c.seg
+		if (s.layout === 'inset') {
+			const v = env(u, d, 0.55, 0.25),
+				ry = -16 - (1 - v.e) * 22,
+				tx = (1 - v.e) * 90
+			return `<div class="abs" style="left:880px;top:170px;width:900px;height:540px;perspective:1800px;opacity:${v.v}">
+ <div style="width:100%;height:100%;transform:translateX(${tx}px) rotateY(${ry}deg) rotateX(5deg);transform-origin:left center;border-radius:16px;padding:10px;background:var(--glass);border:1.5px solid var(--acc);box-shadow:0 0 0 1px rgba(168,152,255,.25),0 0 ${30 + 30 * v.e}px rgba(168,152,255,.45),0 40px 80px rgba(0,0,0,.45)">
+  <div style="width:100%;height:100%;border-radius:9px;overflow:hidden">${E.clipPicture(s, u)}</div></div></div>
+ <div style="opacity:${v.v}">${creditRow(E, s, 'left:930px;top:760px', u)}</div>`
+		}
+		// Full-bleed: a hard cut in and out. The credit chip follows 300 ms after the cut.
+		return `<div class="abs" style="inset:0">${E.clipPicture(s, u)}</div>
+<div class="abs" style="inset:0;box-shadow:inset 0 0 220px rgba(0,0,0,.55)"></div>
+<div class="abs" style="left:70px;top:60px;right:70px;bottom:60px"><div class="brk" style="inset:0"><i></i><i></i><i></i><i></i></div></div>
+<div class="abs glass" style="left:110px;bottom:110px;padding:18px 26px 18px 22px;display:flex;align-items:center;gap:20px;${E.blurIn(u, 0.3)}">
+ <span style="width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 14px var(--acc)"></span>
+ <div><div class="label" style="font-size:15px">Archive clip</div><div style="font:400 40px/1.05 ${SERIF};margin-top:4px">${esc(s.credit)}</div></div>
+ <div class="mono" style="font-size:15px;margin-left:16px;align-self:flex-end;color:var(--mute)">${E.licence(s)}</div></div>`
+	}
+
+	components.source = (c) => {
+		var u = c.u,
+			d = c.d,
+			E = c.E,
+			s = c.seg
+		var v = env(u, d)
+		if (s.kind === 'article')
+			return `<div class="abs" style="left:90px;top:120px;width:960px;height:760px;perspective:2000px;opacity:${v.v};transform:translateY(${(1 - v.e) * 12 - v.o * 6}px)">
+ <div style="width:100%;height:100%;transform:rotateY(6deg) rotateX(2deg);transform-origin:right center;border-radius:16px;padding:10px;background:var(--glass);border:1.5px solid var(--acc);box-shadow:0 0 50px rgba(168,152,255,.35),0 40px 80px rgba(0,0,0,.45)">
+  <div style="width:100%;height:100%;border-radius:9px;overflow:hidden">${E.article(s, u)}</div></div></div>
+ <div style="opacity:${v.v}">${sourceRow(s, 'left:110px;top:910px')}</div>`
+		var head = [s.org, s.date]
+			.filter(Boolean)
+			.map((x) => esc(String(x).toUpperCase()))
+			.join(' — ')
+		return `<div class="abs glass" style="left:110px;top:200px;width:1060px;padding:52px 60px 46px;${E.cardStyle(u, d)}">${brk}
+ ${head ? `<div class="mono" style="font-size:17px;letter-spacing:.16em">${head}</div>` : ''}
+ <div style="font:400 74px/1.08 ${SERIF};margin-top:26px;letter-spacing:-.01em">“${E.markText(s.text, s, u)}”</div>
+ ${s.who ? `<div style="font:500 22px 'Space Grotesk',sans-serif;margin-top:34px">${esc(s.who)}</div>` : ''}
+ <div style="margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:flex;gap:14px;align-items:baseline"><span class="label" style="font-size:15px">Source</span><span style="font:400 19px 'Space Grotesk',sans-serif;color:#C9C9D3">${esc(s.source.replace(/^Source:\s*/i, ''))}</span></div></div>`
+	}
+
 	OverlayStyles.theme('graphite', {
 		glass: GLASS,
+		// Highlight mark: solid violet marker with a soft glow, ink #121317 on it (7.6:1). The sweep grows its width.
+		hl: {
+			ink: '#121317',
+			padx: 6,
+			top: -1,
+			italic: false,
+			paint: (p) =>
+				`background:#A898FF;border-radius:5px;box-shadow:0 0 ${18 * p}px rgba(168,152,255,.55)`,
+		},
+		defaults: { quote: 0 },
 		css: css,
 		components: components,
 		// Chapter title: the footage behind it blurs 22px, darkens and pushes in slightly.
