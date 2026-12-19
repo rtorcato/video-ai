@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rtorcato/video-ai/clips.schema.json",
+  "title": "video-ai clips.json",
+  "description": "The reference clips and B-roll a video cuts in, with where each came from and under what licence. clips.py checks this shape, then the files (exists, in/out inside the source, credit set when required) and gates the render: a clip with licence 'unknown' is refused, and CC-BY-SA-* is refused unless --allow-sharealike is passed. 'fair-use-claim' is only ever set by hand, never by a tool.",
+  "type": "object",
+  "required": ["version", "clips"],
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "clips": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/clip" }
+    }
+  },
+  "$defs": {
+    "clip": {
+      "type": "object",
+      "required": ["id", "file", "in", "out", "source", "licence"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "description": "Unique, and safe to use in a file name."
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source file, relative to clips.json."
+        },
+        "in": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Trim start in the source, seconds."
+        },
+        "out": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Trim end in the source, seconds."
+        },
+        "source": { "enum": ["local", "pexels", "pixabay", "wikimedia", "archive", "nasa", "url"] },
+        "original_url": { "type": "string" },
+        "creator": { "type": "string" },
+        "creator_url": { "type": "string" },
+        "credit": { "type": "string", "description": "The credit line shown on screen." },
+        "licence": {
+          "type": "string",
+          "pattern": "^(own|Pexels|Pixabay|CC0|PD|US-Gov|CC-BY-[0-9]+(\\.[0-9]+)?|CC-BY-SA-[0-9]+(\\.[0-9]+)?|fair-use-claim|unknown)$",
+          "description": "own | Pexels | Pixabay | CC0 | PD | US-Gov | CC-BY-<ver> | CC-BY-SA-<ver> | fair-use-claim | unknown"
+        },
+        "licence_url": { "type": "string" },
+        "attribution_required": { "type": "boolean" },
+        "fetched_at": { "type": "string" },
+        "sha256": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})?$",
+          "description": "Of the source file. Optional; when set, a changed file is refused."
+        },
+        "keep_audio": { "type": "boolean" },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

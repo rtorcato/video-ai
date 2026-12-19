@@ -42,8 +42,9 @@ Each subcommand passes everything after its name, untouched, to one script under
 
 | Command | Skill | Script | What it does |
 |---|---|---|---|
-| `video-ai render` | `video-basic` | `render.py` | Film a page: stills, video, sheet, check, validate, kit, subs, review, compose, grade |
+| `video-ai render` | `video-basic` | `render.py` | Film a page: stills, video, sheet, check, validate, kit, subs, clips, review, compose, grade |
 | `video-ai validate` | `video-basic` | `beats.py` | Check `beats.json` files; changes nothing |
+| `video-ai clips` | `video-basic` | `clips.py` | Check `clips.json` and cut its clips (`check` or `trim`); see the [clips guide](https://github.com/rtorcato/video-ai/blob/main/docs/CLIPS.md) |
 | `video-ai subs` | `video-basic` | `subs.py` | SRT and WebVTT from the beats' `vo` lines |
 | `video-ai review` | `video-basic` | `review.py` | Write the local [review page](./review-page.md) |
 | `video-ai compose` | `video-basic` | `compose.py` | Put a recorded take into the page's camera box |

@@ -13,6 +13,10 @@ skills/video-basic/templates/**/overlays.js
 skills/video-basic/templates/**/overlay_style*.js
 examples/**/overlays.js
 *.parts/
+# clips.json media and the cached trims (clips.py); the manifest itself is committed
+**/clips/.cache/
+**/clips/*.webm
+**/clips/*.mkv
 __pycache__/
 .DS_Store
 .claude/settings.local.json

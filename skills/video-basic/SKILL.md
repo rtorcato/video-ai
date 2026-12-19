@@ -48,7 +48,7 @@ Give each section its own background and blur-dissolve between scenes. Keep capt
 
 ## 3. Build the page
 
-Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `scripts/` folder's contents (`render.py`, `check.py`, `parallel.py`, `compose.py`, `grade.py`, `publish.py`, `subs.py`, `review.py`, `review_template.html`, `beats.py`, `beats.schema.json` and `fonts/`), and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
+Work in one folder per video: `index.html`, `beats.json`, a copy of the whole `scripts/` folder's contents (`render.py`, `check.py`, `parallel.py`, `compose.py`, `grade.py`, `publish.py`, `subs.py`, `clips.py`, `clips.schema.json`, `review.py`, `review_template.html`, `beats.py`, `beats.schema.json` and `fonts/`), and any assets next to them. Start from `templates/index.html` and its `beats.json`: edit the beats, and add or change a layout in the page's `L` object when a scene needs one. With a style template, copy `templates/<style>/index.html` and its `beats.json`, edit the beats, paste `brand.json` into `BRAND`, and set `THEME`. The length is always the last beat's `end`.
 
 ## 4. Check, then render once
 
@@ -105,6 +105,17 @@ For a video built on real footage (a talking head, a screen recording, product s
 - **Progress bar:** `{ "type": "progress" }`: off unless you add it. One segment per beat, labelled by the beat's `chapter` (else its `title` or `name`), with a chip at each chapter start. Give `chapters: [{start, end, label}]` to choose your own.
 
 Bars, chips and the kicker use `brand.json` `colors.accent` (default `#818cf8`); the callout uses `colors.pill` (default `#ffd43b`); an overlay's own `accent` or `color` overrides either. The 9:16 layout stays inside the safe zones `check` enforces. See [style.md](references/style.md#overlays).
+
+### Clips and B-roll
+
+To cut in reference clips or B-roll, list them in a `clips.json` next to `beats.json`: for each clip an `id`, `file`, `in`/`out` seconds, `source`, `licence` and, when the licence needs it, a `credit`. Then:
+
+```bash
+python3 clips.py check clips.json                  # files exist, in/out inside the source, licence and credit set
+python3 clips.py trim clips.json --size 1920x1080 --fps 30   # frame-accurate cuts in clips/.cache/
+```
+
+`render.py video` runs the check first and refuses a clip with licence `unknown`, and `CC-BY-SA-*` unless you pass `--allow-sharealike`. Never set `fair-use-claim` yourself: that is the owner's call for each video. See [Clips and B-roll](../../docs/CLIPS.md).
 
 ### Themed overlay styles
 
