@@ -1,6 +1,6 @@
 # Overlay styles
 
-Five motion-graphics overlays for real footage (a talking head, an interview), in a themed look. One timeline drives them, and a theme only adds colours, type and shapes, so a new look never touches the timing code. Style **A, Graphite** ships now; **B, Broadsheet** and **C, Signal** are themes on the same engine (C ships here; B has its own PR).
+Five motion-graphics overlays for real footage (a talking head, an interview), in a themed look. One timeline drives them, and a theme only adds colours, type and shapes, so a new look never touches the timing code. Styles **A, Graphite**, **B, Broadsheet** and **C, Signal** ship now.
 
 | Overlay | What it shows | Speaker is pushed |
 |---|---|---|
@@ -16,7 +16,7 @@ Plain HTML and CSS, rendered with headless Chrome by `render.py` like every othe
 
 Copy `skills/video-basic/templates/overlay-styles/` (the page and its `beats.json`) next to your footage. `render.py` copies the engine, the theme and the fonts beside the page.
 
-0. Pick the look with `overlayStyle.style`: `"graphite"` (A) or `"signal"` (C). The page loads both themes.
+0. Pick the look with `overlayStyle.style`: `"graphite"` (A), `"broadsheet"` (B) or `"signal"` (C). The page loads all three themes.
 1. Put the footage next to the page and point `overlayStyle.footage` at it: `{ "image": "shot.jpg" }`, or a frame sequence `{ "frames": "src/%05d.jpg", "fps": 30, "count": 1260 }`. With none, a flat placeholder scene is drawn.
 2. Fill the waveform from the real audio: `python3 skills/video-basic/scripts/overlay_rms.py talk.m4a --into beats.json` writes `overlayStyle.rms` (one level per frame).
 3. Edit `overlayStyle.segments` (below), then look before you render: `python3 render.py stills index.html 10.5 20 29` and `python3 render.py check index.html`.
@@ -57,6 +57,16 @@ Glass `rgba(18,19,23,.84)` with a 26 px backdrop blur and a 1 px `rgba(255,255,2
 
 The current word never relies on colour alone: it is also underlined and lifted.
 
+## Style B, Broadsheet
+
+Light and editorial. White paper cards `#FFFFFF` with a soft drop shadow and a 6 px ink `#15171B` top rule that draws left to right; captions `#5A5F69`, accent emerald `#0B7A55`, chapter page `#F3F4F2`. Square corners, hairline rules, a thin-line waveform under a rule (played part emerald, the rest grey), the screen set as a printed photo (white border, -2.4° tilt, a `FIG.` caption underneath), outlined ring nodes with numbered dots on a dotted line, and a red dot only as the timecode marker on the caption card.
+
+Motion: cards slide up over 500 ms and the rules draw left to right; exit is 200 ms. The chapter is a full paper page with a big italic emerald numeral and a framed still of the next shot (`still` image, or the footage frame at the chapter's start).
+
+Fields beyond the shared ones: `inset` takes `caption` (the figure caption, default the url), `fig` (default `FIG. 2`); `chapter` takes `still` and `next` (a line under the framed still); `diagram` takes `source` (a small note at the foot of the card); `lower` shows `tag` as a numbered box (`NO.`).
+
+Contrast, computed: emerald on white 5.34:1, emerald on the chapter page 4.84:1, caption grey on white 6.41:1, ink on white 17.9:1. The current word is italic, underlined 4 px and emerald, so it never relies on colour alone; for Chinese, Japanese and Korean text it is underlined and coloured but never set in faux italics. Cards are opaque, so there is no glass opacity to hold, and the theme passes `glass: null`.
+
 ## Style C, Signal
 
 Bold and flat, the loudest of the three: it suits Shorts-style clips more than a 15-minute interview. Lime `#D4FF3A`, black `#0B0B0B`, white, and `#4A4A4A` for the unplayed part of the waveform. **No blur, glow, transparency or gradients**: `tests/test_overlay_style_signal.py` fails if any appear in the source or in what is rendered, mid-motion included. Archivo 900 at 125% width in capitals for words and titles, Space Mono bold for tags and numbers. Pills and circles, 4-6 px black outlines, hard 10-16 px offset shadows, 2-12° tilts.
@@ -77,11 +87,13 @@ All SIL Open Font License 1.1, vendored in `skills/video-basic/scripts/fonts/` w
 | Family | Used for | Licence |
 |---|---|---|
 | Instrument Serif (new) | Words, titles, names; italic for the accent word | OFL 1.1, Copyright 2022 The Instrument Serif Project Authors ([`fonts/instrumentserif/OFL.txt`](../skills/video-basic/scripts/fonts/instrumentserif/OFL.txt)) |
+| Newsreader (new, style B) | Words, titles, names; italic for the current word | OFL 1.1, Copyright 2020 The Newsreader Project Authors ([`fonts/newsreader/OFL.txt`](../skills/video-basic/scripts/fonts/newsreader/OFL.txt)) |
+| Inter Tight, IBM Plex Mono (style B) | Kickers and labels, caps at 0.16-0.18em; timecodes and figures | OFL 1.1 |
 | Archivo (900, 125% width), Space Mono (style C) | Words, titles; tags and numbers | OFL 1.1 |
 | Space Grotesk | Labels, caps at 0.14em | OFL 1.1 |
 | JetBrains Mono | Numbers, chapter index | OFL 1.1 |
 
-Chinese, Japanese and Korean text: the serif stack ends in `Noto Serif SC` (OFL), which is not vendored yet because of its size. Install it locally, or the text falls back to the system serif.
+Chinese, Japanese and Korean text: the serif stack ends in `Noto Serif SC` and the label stack in `Noto Sans SC` (both OFL), which are not vendored yet because of their size. Install them locally, or the text falls back to the system fonts.
 
 ## Add another theme
 

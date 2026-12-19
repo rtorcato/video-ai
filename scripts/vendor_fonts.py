@@ -25,6 +25,7 @@ FAMILIES = [
     "Instrument+Serif:ital@0;1",
     "JetBrains+Mono:wght@400;700;800",
     "Manrope:wght@500;700;800",
+    "Newsreader:ital,wght@0,400;0,600;1,400;1,600",
     "Space+Grotesk:wght@500;700",
     "Space+Mono:wght@400;700",
 ]
