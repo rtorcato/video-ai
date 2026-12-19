@@ -199,8 +199,8 @@ importers:
         specifier: ^3.12.0
         version: 3.12.0(@types/node@26.6.11)
       '@rtorcato/repo-tooling':
-        specifier: ^6.4.0
-        version: 6.4.0(@biomejs/biome@2.6.10)(@types/node@26.6.11)(tslib@2.9.1)(typescript@7.0.2)
+        specifier: ^6.7.2
+        version: 6.7.2(@biomejs/biome@2.6.10)(@types/node@26.6.11)(tslib@2.9.1)(typescript@7.0.2)
 
   apps/docs:
     dependencies:
@@ -1998,8 +1998,8 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@rtorcato/repo-tooling@6.4.0':
-    resolution: {integrity: sha512-XTRQgmDpCFBu7FXc+PT7/vqIse2LHf9HsRA+v3t6kNIAoNtgiXXVcHU706u3bc4is3FgQz21Uwn8uDL0yPU7qw==}
+  '@rtorcato/repo-tooling@6.7.2':
+    resolution: {integrity: sha512-B26WncG8wc36F7Rym2R3aCFn6wfJ7+PJ2H5tnuhdTSTcWvQ1uR3kn/YF8D/7mcVfBWpD5lfMu7+1x5KwnnvJMg==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -8881,7 +8881,7 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
 
-  '@rtorcato/repo-tooling@6.4.0(@biomejs/biome@2.6.10)(@types/node@26.6.11)(tslib@2.9.1)(typescript@7.0.2)':
+  '@rtorcato/repo-tooling@6.7.2(@biomejs/biome@2.6.10)(@types/node@26.6.11)(tslib@2.9.1)(typescript@7.0.2)':
     dependencies:
       chalk: 6.0.1
       commander: 15.1.0
