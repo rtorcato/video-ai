@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="video-ai:stages" content="1920x1080">
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+/*
+  Reference clips and source cards over real footage: `clip` (full-bleed or inset, with credit and licence) and `source`
+  (an article with highlighted phrases, or a quote), in style A, B or C. One timeline in beats.json (`overlayStyle`); set
+  overlayStyle.style to "graphite", "broadsheet" or "signal". The pictures here are drawn placeholders; give a clip
+  `frames` or `image`, and an article card `image` (a screenshot) with `highlights` boxes [x, y, w, h].
+  Credit and licence for a clip, and the source line of a card, are required: without them the page does not render.
+  Docs: docs/OVERLAY-STYLES.md and docs/CLIPS.md
+*/
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:absolute;inset:0;overflow:hidden}
+</style></head>
+<body>
+<div id="stage"></div>
+<script src="beats.js"></script>
+<script src="overlay_styles.js"></script>
+<script src="overlay_style_graphite.js"></script>
+<script src="overlay_style_broadsheet.js"></script>
+<script src="overlay_style_signal.js"></script>
+<script>
+const CFG = window.BEATS.overlayStyle;
+const OV = OverlayStyles.create({ host: document.getElementById("stage"), W: 1920, H: 1080, config: CFG });
+OV.warnings.forEach(w => console.warn("overlay timeline: " + w));
+// render() returns a promise: it resolves once the footage frame for t has decoded, and Playwright waits for it.
+function render(t){ return OV.draw(t); }
+window.render = render; window.DURATION = OV.duration;
+Promise.all(["400 60px 'Instrument Serif'","italic 400 60px 'Instrument Serif'","500 18px 'Space Grotesk'","500 18px 'JetBrains Mono'","500 18px 'Inter Tight'","500 14px 'IBM Plex Mono'","400 60px 'Newsreader'","italic 400 60px 'Newsreader'","600 56px 'Newsreader'","900 60px 'Archivo'","700 20px 'Space Mono'"].map(f=>document.fonts.load(f))).then(()=>render(0));
+</script></body></html>

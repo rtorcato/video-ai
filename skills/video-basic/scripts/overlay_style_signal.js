@@ -182,7 +182,68 @@
 		},
 	}
 
+	// ---- clip and source-card (clips-v1) ----
+	var srcLine = (s) => esc(s.source.replace(/^Source:\s*/i, ''))
+	var hidden = (k) => (k <= 0.001 ? 'visibility:hidden;' : '')
+	var creditPills = (E, s, size, pad) =>
+		`<span class="disp" style="background:${BLK};color:${WHT};border-radius:${size > 40 ? 22 : 18}px;padding:${pad};font-size:${size}px">${esc(s.credit)}</span>
+ <span class="mono" style="background:${WHT};color:${BLK};border:4px solid ${BLK};border-radius:999px;padding:6px 16px;font-size:15px;text-transform:uppercase">${E.licence(s)}</span>`
+
+	components.clip = (c) => {
+		var u = c.u,
+			d = c.d,
+			E = c.E,
+			s = c.seg
+		if (s.layout === 'inset') {
+			const k = scaleOf(u, d)
+			return `<div class="abs" data-check-ignore style="left:930px;top:160px;width:860px;height:520px;border:6px solid ${BLK};border-radius:28px;overflow:hidden;box-shadow:16px 16px 0 ${LIME},16px 16px 0 6px ${BLK};transform:rotate(3.5deg) scale(${k});${hidden(k)}">${E.clipPicture(s, u)}</div>
+<div class="abs disp" style="left:850px;top:110px;width:150px;height:150px;border-radius:50%;background:${LIME};border:5px solid ${BLK};display:grid;place-items:center;font-size:34px;color:${BLK};transform:rotate(-12deg) scale(${k});${hidden(k)}">Clip</div>
+<div class="abs" style="left:960px;top:760px;display:flex;gap:12px;align-items:center;transform:scale(${k});transform-origin:0 0;${hidden(k)}">${creditPills(E, s, 30, '14px 22px 11px')}</div>`
+		}
+		// Full-bleed: a hard cut in and out, nothing scales or fades. The pills pop in 300 ms after the cut.
+		var p = pop(u - 0.3)
+		return `<div class="abs" style="inset:0">${E.clipPicture(s, u)}</div>
+<div class="abs" style="left:110px;bottom:100px;display:flex;align-items:center;gap:14px;transform:scale(${p});transform-origin:0 100%;${hidden(u < 0.3 ? 0 : p)}">
+ <span class="mono" style="background:${LIME};color:${BLK};border:4px solid ${BLK};border-radius:999px;padding:10px 22px">● CLIP</span>
+ <span class="disp" style="background:${BLK};color:${WHT};border-radius:22px;padding:18px 28px 14px;font-size:44px;box-shadow:8px 8px 0 ${LIME}">${esc(s.credit)}</span>
+ <span class="mono" style="background:${WHT};color:${BLK};border:4px solid ${BLK};border-radius:999px;padding:8px 18px;font-size:16px;transform:rotate(-2deg);text-transform:uppercase">${E.licence(s)}</span></div>`
+	}
+
+	components.source = (c) => {
+		var u = c.u,
+			d = c.d,
+			E = c.E,
+			s = c.seg
+		var k = scaleOf(u, d)
+		if (s.kind === 'article')
+			return `<div class="abs" data-check-ignore style="left:100px;top:110px;width:960px;height:740px;border:6px solid ${BLK};border-radius:28px;overflow:hidden;box-shadow:16px 16px 0 ${BLK};transform:rotate(-2deg) scale(${k});${hidden(k)}">${E.article(s, u)}</div>
+<div class="abs" style="left:130px;top:880px;display:flex;gap:12px;align-items:center;transform:rotate(-1deg) scale(${k});transform-origin:0 0;${hidden(k)}">
+ <span class="mono" style="background:${LIME};color:${BLK};border:4px solid ${BLK};border-radius:999px;padding:8px 20px">SOURCE</span>
+ <span class="mono" style="background:${BLK};color:${WHT};border-radius:999px;padding:10px 22px;text-transform:uppercase">${srcLine(s)}</span></div>`
+		// Quote: a black page that cuts in; its contents pop.
+		var head = [s.org, s.date]
+			.filter(Boolean)
+			.map((x) => esc(String(x).toUpperCase()))
+			.join(' / ')
+		return `<div class="abs" style="inset:0;background:${BLK}"></div>
+<div class="abs" style="inset:0;transform:scale(${k});${hidden(k)}">
+ ${head ? `<div class="abs mono" style="left:110px;top:100px;background:${LIME};color:${BLK};border-radius:999px;padding:12px 26px">${head}</div>` : ''}
+ <div class="abs disp" style="left:96px;top:150px;font-size:300px;color:${LIME}">“</div>
+ <div class="abs disp" style="left:110px;top:340px;width:1700px;font-size:98px;line-height:1.08;color:${WHT}">${E.markText(s.text, s, u)}</div>
+ ${s.who ? `<div class="abs mono" style="left:110px;top:810px;color:${WHT};font-size:24px;text-transform:uppercase">— ${esc(s.who)}</div>` : ''}
+ <div class="abs mono" style="left:110px;bottom:90px;display:flex;gap:12px;align-items:center"><span style="background:${WHT};color:${BLK};border-radius:999px;padding:8px 20px">SOURCE</span><span style="color:${LIME}">${srcLine(s)}</span></div></div>`
+	}
+
 	OverlayStyles.theme('signal', {
+		// Highlight mark: a lime pill with a 3px black outline, black on it (17.0:1). The sweep grows its width.
+		hl: {
+			ink: BLK,
+			padx: 8,
+			top: -3,
+			italic: false,
+			paint: () => `background:${LIME};border:3px solid ${BLK};border-radius:999px`,
+		},
+		defaults: { quote: 50 },
 		glass: null, // flat fills only: no glass to hold at 0.84
 		css: css,
 		components: components,

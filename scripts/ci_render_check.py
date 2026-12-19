@@ -33,7 +33,7 @@ pages = [BASIC / "templates" / "index.html", *sorted(BASIC.glob("templates/*/ind
 sys.path.insert(0, str(BASIC / "scripts"))
 from parallel import VERTICAL_STAGE, stage_for  # noqa: E402
 
-LANDSCAPE_ONLY = {"overlay-styles"}  # 16:9 only for now: no vertical layout of the overlay styles yet
+LANDSCAPE_ONLY = {"overlay-styles", "overlay-clips"}  # 16:9 only for now: no vertical layout of the overlay styles yet
 
 for page in pages:
     res = run([str(BASIC / "scripts" / "render.py"), "check", str(page)], ROOT)

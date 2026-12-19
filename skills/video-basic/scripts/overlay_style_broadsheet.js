@@ -211,7 +211,61 @@
 		},
 	}
 
+	// ---- clip and source-card (clips-v1) ----
+	var srcLine = (s) => esc(s.source.replace(/^Source:\s*/i, ''))
+
+	components.clip = (c) => {
+		var u = c.u,
+			d = c.d,
+			E = c.E,
+			s = c.seg
+		if (s.layout === 'inset') {
+			const r = rise(u, d)
+			return `<div class="abs" style="left:900px;top:150px;width:860px;opacity:${r.v};transform:translateY(${r.y}px) rotate(-2.4deg)">
+ <div class="card" style="padding:18px 18px 22px"><div style="height:480px;overflow:hidden">${E.clipPicture(s, u)}</div>
+ <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;opacity:${fade(u, 0.5)}"><div style="font:italic 400 26px ${SERIF};color:var(--ink)"><span style="font:600 16px ${SANS};letter-spacing:.14em;color:var(--acc);font-style:normal;margin-right:12px">ARCHIVE</span>${esc(s.credit)}</div>
+ <span class="mono" style="font-size:14px">${E.licence(s)}</span></div></div></div>`
+		}
+		// Full-bleed: a hard cut in and out. The credit tab follows 300 ms after the cut.
+		return `<div class="abs" style="inset:0">${E.clipPicture(s, u)}</div>
+<div class="abs card" style="left:110px;bottom:100px;display:${u < 0.3 ? 'none' : 'flex'};align-items:stretch;opacity:${fade(u, 0.3, 0.25)}">
+ <div style="width:10px;background:var(--acc)"></div>
+ <div style="padding:18px 30px 20px 24px"><div class="kicker" style="font-size:15px">Archive</div><div style="font:italic 400 40px/1.1 ${SERIF};margin-top:4px">${esc(s.credit)}</div></div>
+ <div style="border-left:1px solid ${DIM};padding:18px 24px;display:flex;align-items:flex-end"><span class="mono" style="font-size:14px">${E.licence(s)}</span></div></div>`
+	}
+
+	components.source = (c) => {
+		var u = c.u,
+			d = c.d,
+			E = c.E,
+			s = c.seg
+		var r = rise(u, d)
+		if (s.kind === 'article')
+			return `<div class="abs" style="left:100px;top:110px;width:940px;opacity:${r.v};transform:translateY(${r.y}px) rotate(-1.6deg)">
+ <div class="card" style="padding:16px 16px 20px"><div style="height:690px;overflow:hidden;border:1px solid #E3E5E9">${E.article(s, u)}</div>
+ <div style="font:italic 400 22px ${SERIF};color:var(--mute);margin-top:14px"><span style="font:600 15px ${SANS};letter-spacing:.14em;color:var(--ink);font-style:normal;margin-right:12px">SOURCE</span>${srcLine(s)}</div></div></div>`
+		// Quote: a full paper page between ink rules; the rules draw left to right.
+		var head = [s.org, s.date].filter(Boolean).map((x) => esc(String(x).toUpperCase()))
+		return `<div class="abs" style="inset:0;background:${PAGE};opacity:${r.v}"></div>
+${rule(u, d, 0.1, 0.5, `left:140px;right:140px;top:140px;border-top:2px solid ${INK}`)}${rule(u, d, 0.25, 0.5, `left:140px;right:140px;bottom:140px;border-top:1px solid ${INK}`)}
+<div style="opacity:${r.v};transform:translateY(${r.y * 0.6}px)">
+ ${head.length ? `<div class="abs" style="left:140px;top:160px;font:600 18px ${SANS};letter-spacing:.18em;color:var(--acc)">${head[0]}${head[1] ? ` <span style="color:${INK}">— ${head[1]}</span>` : ''}</div>` : ''}
+ <div class="abs" style="left:126px;top:200px;font:italic 400 300px/1 ${SERIF};color:var(--acc)">“</div>
+ <div class="abs" style="left:300px;top:290px;width:1380px;font:400 92px/1.1 ${SERIF};color:${INK};letter-spacing:-.02em">${E.markText(s.text, s, u)}</div>
+ ${s.who ? `<div class="abs" style="left:300px;top:720px;font:600 26px ${SANS};color:${INK}">${esc(s.who)}</div>` : ''}
+ <div class="abs mono" style="left:140px;bottom:96px;font-size:18px"><span style="color:${INK}">SOURCE:</span> ${srcLine(s)}</div></div>`
+	}
+
 	OverlayStyles.theme('broadsheet', {
+		// Highlight mark: mint #C4E8D6 with a 4px emerald underline, ink on it (13.6:1); the phrase is italic. The sweep grows its width.
+		hl: {
+			ink: '#15171B',
+			padx: 4,
+			top: 0,
+			italic: true,
+			paint: () => 'background:#C4E8D6;box-shadow:inset 0 -4px 0 #0B7A55',
+		},
+		defaults: { quote: 50 },
 		glass: null, // opaque paper cards: nothing to hold at 0.84
 		css: css,
 		components: components,

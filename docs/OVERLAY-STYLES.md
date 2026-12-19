@@ -1,6 +1,6 @@
 # Overlay styles
 
-Five motion-graphics overlays for real footage (a talking head, an interview), in a themed look. One timeline drives them, and a theme only adds colours, type and shapes, so a new look never touches the timing code. Styles **A, Graphite**, **B, Broadsheet** and **C, Signal** ship now.
+Seven motion-graphics overlays for real footage (a talking head, an interview), in a themed look: five for your own material and two for outside material, `clip` and `source`. One timeline drives them, and a theme only adds colours, type and shapes, so a new look never touches the timing code. Styles **A, Graphite**, **B, Broadsheet** and **C, Signal** ship now.
 
 | Overlay | What it shows | Speaker is pushed |
 |---|---|---|
@@ -9,6 +9,8 @@ Five motion-graphics overlays for real footage (a talking head, an interview), i
 | `lower` | Name, role and a tag | centred |
 | `diagram` | Three ring-icon nodes on a dotted connector with travelling dots | right |
 | `chapter` | The footage blurs and darkens behind a big title | centred |
+| `clip` | A short outside clip cut into the edit, full-bleed or as a tilted inset, with its credit and licence | centred (full), left (inset) |
+| `source` | An article screenshot or a typeset quote with highlighted phrases and a source line | right (article), right or centred (quote) |
 
 Plain HTML and CSS, rendered with headless Chrome by `render.py` like every other `video-basic` page. Nothing in it comes from a reference video: the icons are hand-drawn SVG and the fonts are SIL OFL.
 
@@ -98,3 +100,57 @@ Chinese, Japanese and Korean text: the serif stack ends in `Noto Serif SC` and t
 ## Add another theme
 
 A theme is one file, `overlay_style_<name>.js`: it calls `OverlayStyles.theme(name, { glass, css, components, footageFx })`, where `components` has one function per overlay (`lower`, `caption`, `inset`, `diagram`, `chapter`) returning HTML for a moment in time. Copy `overlay_style_graphite.js`. The engine supplies the timeline, framing, enter and exit envelopes, the word timing, the audio level and the footage frame, so a theme only draws. Load it after `overlay_styles.js` in the page and set `"style"`. A theme with transparent cards passes `glass: { ..., a }` and is held to the 0.84 floor; a theme with solid cards passes `glass: null`.
+
+## Clips and source cards
+
+Two overlays show other people's material. They carry the credit and the source on screen and keep the material short. **Whether a clip or a quote is fair use is your call for each video; the tool never decides it.** This is not legal advice. Where clips come from: [Clips and B-roll](CLIPS.md). Placeholder pictures and pages are drawn by the tool, so a demo uses no outside material. Start from `skills/video-basic/templates/overlay-clips/` (the page and its `beats.json`, which holds one of each).
+
+### `clip`
+
+```json
+{ "type": "clip", "start": 20, "end": 25, "layout": "full", "clip": "server-hall", "clipAudio": "mute",
+  "frames": { "frames": "clip/%05d.jpg", "fps": 30, "count": 150 } }
+```
+
+| Field | Use |
+|---|---|
+| `clip` | An `id` from `clips.json`. Put the manifest's `clips` array in `overlayStyle.clips` and the segment takes its `credit` and `licence` from it. |
+| `credit`, `licence` | Set them on the segment to override the manifest, or to skip it. **`credit` is required: no credit, no render.** `create()` throws and `OverlayStyles.validate(config)` lists the reasons. The licence is shown in words ("Pexels licence", "Public domain", "CC BY 4.0", "Fair use · commentary" for `fair-use-claim`); `licenceLabel` sets your own. |
+| `layout` | `full` (default) or `inset`. Inset when the speaker is reacting to the clip, full when the clip carries the story. |
+| `frames` or `image` | The picture: a frame sequence (`{ "frames": "clip/%05d.jpg", "fps": 30, "count": N }`, made from the trimmed clip with `ffmpeg -i clips/.cache/<file>.mp4 clip/%05d.jpg`) or a still. With neither, a drawn placeholder. |
+| `clipAudio` | `mute` (default) or `duck`. `OV.audioPlan` lists each clip with its mode; `duck` is -18 dB under the voice, for example `ffmpeg ... -filter_complex "[1:a]volume=-18dB[c]; [0:a][c]amix"` over the same range. The page draws the picture only. |
+
+The original `url` stays in `clips.json` and is never shown. Clips run 3-8 s, default 5 s; the lint warns above 8 s.
+
+- **Full-bleed**: a hard cut to the clip and a hard cut back, with no fade. The speaker's audio keeps running. The credit appears 300 ms after the cut and stays until the cut back.
+- **Inset**: enters like the v1 screen inset; the speaker is punched in to 150% and pushed left (`framing` 100). The credit and licence sit under the frame.
+- **A**: corner brackets 60-70 px in from the edges, a soft dark vignette, a glass chip (violet dot, "ARCHIVE CLIP", Instrument Serif credit, mono licence); inset in a violet-edged frame tilted `rotateY(-16deg) rotateX(5deg)`.
+- **B**: a white paper tab with a 10 px emerald bar, "ARCHIVE" kicker, italic Newsreader credit and the licence in mono behind a hairline; inset as a printed photo at -2.4° with an "ARCHIVE" caption.
+- **C**: a lime "● CLIP" pill, a black Archivo credit pill with an 8 px lime offset shadow, the licence as a white pill at -2°; inset in a black frame at 3.5° with a lime offset shadow and a "CLIP" sticker.
+
+### `source`
+
+```json
+{ "type": "source", "start": 30, "end": 35, "kind": "article", "source": "Example News, 12 Oct 2026",
+  "image": "article.png", "highlights": [[120, 340, 520, 44], [120, 392, 380, 44]] }
+{ "type": "source", "start": 44, "end": 49, "kind": "quote", "source": "Keynote transcript, example.com",
+  "org": "Company Name", "date": "12 October 2026", "who": "Name, Role",
+  "text": "We think most of the work will happen on the device, not in a data centre.", "highlights": ["on the device"] }
+```
+
+| Field | Use |
+|---|---|
+| `kind` | `article` (a screenshot) or `quote` (typeset). |
+| `source` | The line shown on every card, "Source: Example News, 12 Oct 2026". **Required**: no source line, no render. |
+| `image`, `highlights` | Article: the screenshot, and highlight boxes `[x, y, w, h]` in image pixels. The screenshot is shown as published; the tool only adds marks on top. Capture body text at 28 px or more at 1080p (1.5-2x zoom, or crop to the paragraph). |
+| `paragraphs`, `headline`, `outlet`, `date`, `url`, `section`, `byline` | Article with no screenshot: a neutral page is drawn and `highlights` are phrases found in `paragraphs`. |
+| `text`, `highlights` | Quote: the text (about 30 words at most; the lint warns above) and the phrases to mark. `org`, `date` and `who` fill the header and attribution. |
+| `sentence` | Optional: the highlighted sentence, used for the hold time below. |
+
+**At most 2 highlights per card**, and each phrase must be in the text; both are refused at create time. Marked phrases never break across lines.
+
+- **Motion**: the card enters like the v1 cards (A fade, rise and blur; B slide-up with the rules drawing; C scale with overshoot). 600 ms after it lands each highlight sweeps left to right over 400 ms, one after another, 300 ms apart. Hold = 2 s + 0.35 s per word of the highlighted sentence, 4-8 s in all (`OverlayStyles.sourceHold(segment)`; the lint warns when a card is shorter). Exit 200 ms.
+- **A**: article in a glass frame at `rotateY(6deg)`, quote as a glass card over the footage (speaker pushed right). Highlight: solid violet `#A898FF` marker with a soft glow, ink `#121317` on it (7.6:1).
+- **B**: article as a white print at -1.6°; quote as a full paper page `#F3F4F2` between ink rules with a big emerald open-quote. Highlight: mint `#C4E8D6` with a 4 px emerald `#0B7A55` underline, ink on mint 13.6:1.
+- **C**: article in a black frame at -2° with a hard shadow; quote on a black page with a lime open-quote and white Archivo text. Highlight: lime `#D4FF3A` pill with a 3 px black outline, black on lime 17.0:1.
+- New contrast pairs, computed: B emerald kicker on `#F3F4F2` 4.84:1 and on white 5.34:1, B mono `#5A5F69` on `#F3F4F2` 5.81:1, A licence `#A9AAB6` on glass 8.06:1. The A glass stays at 0.84 opacity or more here too, and C stays flat.

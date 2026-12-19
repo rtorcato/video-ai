@@ -119,7 +119,7 @@ python3 clips.py trim clips.json --size 1920x1080 --fps 30   # frame-accurate cu
 
 ### Themed overlay styles
 
-For the five-overlay look (word caption with a voice waveform, screen inset, lower third, ring-icon diagram, chapter title) in a themed style, start from `templates/overlay-styles/index.html` and read [Overlay styles](../../docs/OVERLAY-STYLES.md). Styles A (Graphite), B (Broadsheet) and C (Signal, loud: suits Shorts-style clips) ship; `overlay_rms.py` fills the waveform from the audio.
+For the five-overlay look (word caption with a voice waveform, screen inset, lower third, ring-icon diagram, chapter title) in a themed style, start from `templates/overlay-styles/index.html` and read [Overlay styles](../../docs/OVERLAY-STYLES.md). Styles A (Graphite), B (Broadsheet) and C (Signal, loud: suits Shorts-style clips) ship; `overlay_rms.py` fills the waveform from the audio. To cut in outside material, use the `clip` and `source` overlays (`templates/overlay-clips/`): a clip needs its `credit` and a source card its `source` line or nothing renders, a card holds at most 2 highlights, and the tool never decides fair use (see [the docs](../../docs/OVERLAY-STYLES.md#clips-and-source-cards)).
 
 ## Colour grading (optional)
 

@@ -1,0 +1,84 @@
+{
+  "name": "Overlay clips and source cards",
+  "beats": [
+    {
+      "id": "b1",
+      "start": 0,
+      "end": 56,
+      "vo": "Placeholder interview with a clip, an inset clip, an article card and a quote card."
+    }
+  ],
+  "overlayStyle": {
+    "style": "graphite",
+    "fps": 30,
+    "duration": 56,
+    "punch": 1.5,
+    "fade": {
+      "in": 0.4,
+      "out": 0.6
+    },
+    "clips": [
+      {
+        "id": "stage-demo",
+        "credit": "Placeholder keynote, 2007",
+        "licence": "fair-use-claim"
+      },
+      {
+        "id": "site-demo",
+        "credit": "Aerial, data centre build",
+        "licence": "Pexels"
+      }
+    ],
+    "segments": [
+      {
+        "type": "clip",
+        "start": 2,
+        "end": 7,
+        "layout": "full",
+        "clip": "stage-demo",
+        "clipAudio": "mute"
+      },
+      {
+        "type": "clip",
+        "start": 17,
+        "end": 22,
+        "layout": "inset",
+        "clip": "site-demo"
+      },
+      {
+        "type": "source",
+        "start": 32,
+        "end": 37,
+        "kind": "article",
+        "source": "Example News, 12 Oct 2026",
+        "outlet": "Example News",
+        "date": "Technology · 12 Oct 2026",
+        "url": "examplenews.com/ai/small-models",
+        "section": "AI",
+        "headline": "Small models are catching up faster than anyone planned",
+        "byline": "By Placeholder Author · 4 min read",
+        "paragraphs": [
+          "Benchmarks published this week show open models running on a laptop now trail the frontier by only a few months, down from more than a year in 2024. Analysts say the gap"
+        ],
+        "highlights": [
+          "on a laptop",
+          "only a few months"
+        ]
+      },
+      {
+        "type": "source",
+        "start": 48,
+        "end": 53,
+        "kind": "quote",
+        "org": "Company Name",
+        "date": "12 October 2026",
+        "who": "Placeholder Name, Chief Executive",
+        "source": "Company keynote transcript, example.com",
+        "text": "We think most of the work will happen on the device, not in a data centre.",
+        "highlights": [
+          "on the device"
+        ]
+      }
+    ]
+  }
+}

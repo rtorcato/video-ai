@@ -2,7 +2,7 @@
 
 `clips.json` lists the footage a video cuts in, where each clip came from and under what licence. `clips.py` checks it, cuts each clip to an exact range, and the render refuses footage you may not use. It needs ffmpeg and nothing else: no outside service and no key.
 
-The on-screen overlay that shows a clip (full-bleed, inset, credit line) is a separate piece of work. This page covers the manifest and the trimmed files the overlay will read.
+The on-screen overlay that shows a clip (full-bleed or inset, with its credit and licence) is the `clip` overlay of the [overlay styles](OVERLAY-STYLES.md#clips-and-source-cards). This page covers the manifest and the trimmed files that overlay reads: its `credit` and `licence` come from here, and it refuses to render a clip with no credit.
 
 ## The manifest
 
