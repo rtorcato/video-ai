@@ -4,7 +4,8 @@
 //
 //   content/docs/guides/<slug>.md   docs/*.md, with repo-relative links rewritten
 //   content/docs/skills/<name>.md   skills/<name>/SKILL.md
-//   content/styles/<name>.mdx       one page per style (Styles table + template tokens)
+//   content/styles/<name>.mdx       one page per style (Styles table + template tokens;
+//                                   overlay styles A, B, C from OVERLAY_META below)
 //   .generated/styles.json          style data for the homepage and style pages
 //   static/img/gifs/                the style preview GIFs from docs/
 //   static/fonts/                   the vendored OFL fonts, for the font samples
@@ -161,7 +162,7 @@ function guideExtras(slug, body, styles) {
 			`:::tip[Making one video look like a channel you like?]\n\nUse ${link} instead. This page is for adding a look to the repo.\n\n:::`
 	)
 	const grid = styles
-		.filter((s) => s.name !== 'default')
+		.filter((s) => s.name !== 'default' && !s.overlay)
 		.map(
 			(s) =>
 				`<a href="${BASE}styles/${s.name}"><img src="${BASE}img/styles/${s.name}-poster.png" alt="" loading="lazy" /><span><b>${s.name}</b><span>${s.base}</span></span></a>`
@@ -313,6 +314,83 @@ const STYLE_META = {
 }
 const ORDER = ['default', 'ledger', 'prompt', 'walkthrough', 'gameshow', 'orbit', 'market']
 
+// Overlay styles A, B and C (docs/OVERLAY-STYLES.md). They draw over real footage with
+// one shared template, templates/overlay-styles, and pick the look with the `style` key
+// in beats.json. A style is listed only once its theme file is in the repo.
+const OVERLAY_TEMPLATE = 'overlay-styles'
+const OVERLAY_ORDER = ['graphite', 'broadsheet', 'signal']
+const OVERLAY_META = {
+	graphite: {
+		label: 'Graphite',
+		letter: 'A',
+		short: 'Overlay A: dark glass and violet',
+		useFor: 'Interviews and talking heads',
+		look: 'Dark glass cards (rgba(18,19,23,.84), 26 px blur, 1 px border), violet accent with a soft glow, 18 px radius, violet corner brackets, a tilted screen with a violet edge.',
+		motion: 'Cards fade, rise and unblur; the current caption word is underlined and lifted.',
+		fonts: [
+			['Instrument Serif', 400, 'words, titles and names; italic for the accent word'],
+			['Space Grotesk', 500, 'labels, caps at 0.14em'],
+			['JetBrains Mono', 500, 'numbers and the chapter index'],
+		],
+		palette: [
+			['Glass', '#121317'],
+			['Text', '#F4F4F6'],
+			['Labels', '#A9AAB6'],
+			['Accent', '#A898FF'],
+		],
+		notes: [
+			'**Glass opacity stays at 0.84 or higher.** Violet text on a white wall behind the glass is 4.73:1 at .84 and 3.3:1 at .74, which fails WCAG AA. The engine refuses to register a theme with a lower alpha, and the tests fail if the theme file or the rendered card drops below it.',
+			'The current word never relies on colour alone: it is also underlined and lifted.',
+		],
+	},
+	broadsheet: {
+		label: 'Broadsheet',
+		letter: 'B',
+		short: 'Overlay B: light and editorial',
+		useFor: 'Explainers, news and analysis',
+		look: 'White paper cards with a soft shadow and a 6 px ink top rule, emerald accent, square corners, hairline rules, a thin-line waveform, the screen set as a printed photo with a FIG. caption.',
+		motion: 'Cards slide up over 500 ms and the rules draw left to right; exit is 200 ms.',
+		fonts: [
+			['Newsreader', 400, 'words, titles and names; italic for the current word'],
+			['Inter Tight', 600, 'kickers and labels, caps at 0.16em'],
+			['IBM Plex Mono', 500, 'timecodes and figures'],
+		],
+		palette: [
+			['Paper', '#FFFFFF'],
+			['Ink', '#15171B'],
+			['Page', '#F3F4F2'],
+			['Accent', '#0B7A55'],
+		],
+		notes: [
+			'Contrast, computed: emerald on white 5.34:1, caption grey on white 6.41:1, ink on white 17.9:1.',
+			'The current word is italic, underlined and emerald, so it never relies on colour alone. Cards are opaque, so there is no glass opacity to hold.',
+		],
+	},
+	signal: {
+		label: 'Signal',
+		letter: 'C',
+		short: 'Overlay C: bold, flat and loud',
+		useFor: 'Shorts-style clips more than long interviews',
+		look: 'Lime, black and white. No blur, glow, transparency or gradients. Pills and circles, thick black outlines, hard offset shadows, 2-12 degree tilts.',
+		motion:
+			'Cards scale from 0.8 to 1 in 250 ms with a slight overshoot and out in 200 ms; nothing fades.',
+		fonts: [
+			['Archivo', 900, 'words and titles, capitals at 125% width'],
+			['Space Mono', 700, 'tags and numbers'],
+		],
+		palette: [
+			['Lime', '#D4FF3A'],
+			['Black', '#0B0B0B'],
+			['White', '#FFFFFF'],
+			['Unplayed', '#4A4A4A'],
+		],
+		notes: [
+			'Flat on purpose: the tests fail if any blur, glow, transparency or gradient appears in the source or in what is rendered, mid-motion included.',
+			'Contrast, computed: black on lime and lime on black are 17.0:1, black on white 19.8:1.',
+		],
+	},
+}
+
 /** Rows of the Styles table in references/style.md, keyed by style. */
 function styleTable() {
 	const md = read(join(ROOT, 'skills/video-basic/references/style.md'))
@@ -357,38 +435,141 @@ const sentence = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s)
 /** "30–60s quizzes and myth-busters: one question per…" -> the part before the colon. */
 const short = (s) => sentence((s ?? '').split(':')[0].trim())
 
+/** The overlay styles whose theme file has landed in the repo. */
+function buildOverlayStyles() {
+	const scripts = join(ROOT, 'skills/video-basic/scripts')
+	const have = existsSync(
+		join(ROOT, 'skills/video-basic/templates', OVERLAY_TEMPLATE, 'index.html')
+	)
+	return OVERLAY_ORDER.filter(
+		(n) => have && existsSync(join(scripts, `overlay_style_${n}.js`))
+	).map((name) => {
+		const m = OVERLAY_META[name]
+		return {
+			name,
+			label: m.label,
+			letter: m.letter,
+			short: m.short,
+			base: '',
+			useFor: m.useFor,
+			look: m.look,
+			motion: m.motion,
+			fonts: m.fonts.map(([family, weight, role]) => ({ family, weight, role })),
+			dark: [],
+			light: [],
+			overlay: true,
+			palette: m.palette,
+			notes: m.notes,
+			gif: null,
+			gifLight: null,
+			seconds: 0,
+			poster: `img/styles/${name}-poster.png`,
+			videoDark: null,
+			videoLight: null,
+			src: { gif: null, lightGif: null },
+		}
+	})
+}
+
 function buildStyles() {
 	const table = styleTable()
 	const templates = join(ROOT, 'skills/video-basic/templates')
-	return ORDER.filter((n) => n === 'default' || existsSync(join(templates, n, 'index.html'))).map(
-		(name) => {
-			const meta = STYLE_META[name]
-			const row = table[name] ?? {}
-			const html = read(join(templates, name === 'default' ? '' : name, 'index.html'))
-			const gif = name === 'default' ? 'docs/preview.gif' : `docs/styles/${name}.gif`
-			const lightGif = `docs/styles/${name}-light.gif`
-			const hasVideo = name !== 'default'
-			return {
-				name,
-				label: meta.label,
-				short: meta.short,
-				base: meta.base,
-				useFor: meta.useFor ?? short(row.useFor),
-				look: row.look ?? meta.short,
-				motion: row.motion ?? '',
-				fonts: meta.fonts.map(([family, weight, role]) => ({ family, weight, role })),
-				dark: swatches(tokens(html, 'dark')),
-				light: swatches(tokens(html, 'light')),
-				gif: `img/gifs/${name}.gif`,
-				gifLight: existsSync(join(ROOT, lightGif)) ? `img/gifs/${name}-light.gif` : null,
-				seconds: existsSync(join(ROOT, gif)) ? gifSeconds(join(ROOT, gif)) : 0,
-				poster: `img/styles/${name}-poster.png`,
-				videoDark: hasVideo ? `${MEDIA}/${name}-dark.mp4` : null,
-				videoLight: hasVideo ? `${MEDIA}/${name}-light.mp4` : null,
-				src: { gif, lightGif },
-			}
+	const own = ORDER.filter(
+		(n) => n === 'default' || existsSync(join(templates, n, 'index.html'))
+	).map((name) => {
+		const meta = STYLE_META[name]
+		const row = table[name] ?? {}
+		const html = read(join(templates, name === 'default' ? '' : name, 'index.html'))
+		const gif = name === 'default' ? 'docs/preview.gif' : `docs/styles/${name}.gif`
+		const lightGif = `docs/styles/${name}-light.gif`
+		const hasVideo = name !== 'default'
+		return {
+			name,
+			label: meta.label,
+			short: meta.short,
+			base: meta.base,
+			useFor: meta.useFor ?? short(row.useFor),
+			look: row.look ?? meta.short,
+			motion: row.motion ?? '',
+			fonts: meta.fonts.map(([family, weight, role]) => ({ family, weight, role })),
+			dark: swatches(tokens(html, 'dark')),
+			light: swatches(tokens(html, 'light')),
+			overlay: false,
+			palette: [],
+			gif: `img/gifs/${name}.gif`,
+			gifLight: existsSync(join(ROOT, lightGif)) ? `img/gifs/${name}-light.gif` : null,
+			seconds: existsSync(join(ROOT, gif)) ? gifSeconds(join(ROOT, gif)) : 0,
+			poster: `img/styles/${name}-poster.png`,
+			videoDark: hasVideo ? `${MEDIA}/${name}-dark.mp4` : null,
+			videoLight: hasVideo ? `${MEDIA}/${name}-light.mp4` : null,
+			src: { gif, lightGif },
 		}
-	)
+	})
+	return [...own, ...buildOverlayStyles()]
+}
+
+/** Page for an overlay style: what it looks like, the `style` key and the footage note. */
+function overlayStylePage(s, i) {
+	const lines = [
+		'---',
+		`title: ${yaml(`${s.label} (overlay ${s.letter})`)}`,
+		`sidebar_label: ${yaml(`${s.label} (${s.letter})`)}`,
+		`sidebar_position: ${i + 1}`,
+		`sidebar_class_name: ${yaml(`vai-sw vai-sw--${s.name}`)}`,
+		`description: ${yaml(`${s.label}: ${s.short}. An overlay style for real footage.`)}`,
+		'custom_edit_url: null',
+		'---',
+		'',
+		"import { StyleMeta, StylePreview, StyleSpec, StyleTokens, StyleFonts, OtherStyles } from '@site/src/components/StylePage'",
+		'',
+		`# ${s.label} (overlay ${s.letter})`,
+		'',
+		`<StyleMeta name="${s.name}" />`,
+		'',
+		`<p className="vai-lead">${s.short.replace(/[{}<>]/g, '')}. For ${s.useFor.toLowerCase()}.</p>`,
+		'',
+		':::note[Overlay styles apply to real footage]',
+		'',
+		'An overlay style draws captions, lower thirds, screen insets, diagrams, chapter cards and clip and source cards over your own footage. It is not a template for the explainer flow, so it does not use the beats of a generated video. The other styles on this site are templates.',
+		'',
+		':::',
+		'',
+		'## Preview {#preview}',
+		'',
+		`<StylePreview name="${s.name}" />`,
+		'',
+		`<StyleSpec name="${s.name}" />`,
+		'',
+		'## Use it',
+		'',
+		`Copy \`skills/video-basic/templates/overlay-styles/\` next to your footage and set the look in \`beats.json\`:`,
+		'',
+		'```json',
+		`{ "overlayStyle": { "style": "${s.name}", "segments": [] } }`,
+		'```',
+		'',
+		`Fill \`segments\` as in [Overlay styles](${REPO}/blob/main/docs/OVERLAY-STYLES.md#the-timeline), then \`python3 render.py video index.html out.mp4\`.`,
+		'',
+		'## Notes',
+		'',
+		...s.notes.flatMap((n) => [`- ${n}`]),
+		'',
+		'## Palette',
+		'',
+		`<StyleTokens name="${s.name}" />`,
+		'',
+		'### Fonts',
+		'',
+		`<StyleFonts name="${s.name}" />`,
+		'',
+		`All SIL Open Font License 1.1, vendored in \`skills/video-basic/scripts/fonts/\`. Full write-up: [Overlay styles](${REPO}/blob/main/docs/OVERLAY-STYLES.md).`,
+		'',
+		'## Other styles',
+		'',
+		`<OtherStyles name="${s.name}" />`,
+		'',
+	]
+	return lines.join('\n')
 }
 
 function stylePage(s, i) {
@@ -483,13 +664,16 @@ function generateStyles(styles) {
 		if (f !== 'index.mdx') rmSync(join(STYLES_OUT, f), { force: true })
 	}
 	styles.forEach((s, i) => {
-		writeFileSync(join(STYLES_OUT, `${s.name}.mdx`), stylePage(s, i))
+		writeFileSync(
+			join(STYLES_OUT, `${s.name}.mdx`),
+			s.overlay ? overlayStylePage(s, i) : stylePage(s, i)
+		)
 	})
 
 	rmSync(GIFS_OUT, { recursive: true, force: true })
 	mkdirSync(GIFS_OUT, { recursive: true })
 	for (const s of styles) {
-		if (existsSync(join(ROOT, s.src.gif)))
+		if (s.src.gif && existsSync(join(ROOT, s.src.gif)))
 			cpSync(join(ROOT, s.src.gif), join(GIFS_OUT, `${s.name}.gif`))
 		if (s.gifLight) cpSync(join(ROOT, s.src.lightGif), join(GIFS_OUT, `${s.name}-light.gif`))
 	}

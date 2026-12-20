@@ -55,6 +55,7 @@ const sidebars: SidebarsConfig = {
 				)
 			)
 		),
+		section('Overlay styles', docs(['graphite', 'broadsheet', 'signal'].map((s) => `styles/${s}`))),
 		section(
 			'Guides',
 			docs(

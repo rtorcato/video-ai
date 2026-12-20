@@ -12,9 +12,18 @@ export function StyleMeta({ name }: Props): ReactElement | null {
 	return (
 		<div className="vai-meta">
 			<span className="vai-live">Shipped</span>
-			<span>video-basic template</span>
-			{s.name === 'default' ? null : <span>dark + light</span>}
-			<span>brand.json</span>
+			{s.overlay ? (
+				<>
+					<span>Overlay style</span>
+					<span>real footage</span>
+				</>
+			) : (
+				<>
+					<span>video-basic template</span>
+					{s.name === 'default' ? null : <span>dark + light</span>}
+					<span>brand.json</span>
+				</>
+			)}
 		</div>
 	)
 }
@@ -32,6 +41,16 @@ export function StylePreview({ name }: Props): ReactElement | null {
 	const gifDark = useBaseUrl(s ? `/${s.gif}` : '/')
 	const gifLight = useBaseUrl(s?.gifLight ? `/${s.gifLight}` : '/')
 	if (!s) return null
+	if (s.overlay) {
+		return (
+			<figure className="vai-stage">
+				<img src={poster} alt={`${s.label} overlay style, caption card`} width={640} height={360} />
+				<figcaption className="vai-stage__bar">
+					<span>Still from the sample beats, on a placeholder scene</span>
+				</figcaption>
+			</figure>
+		)
+	}
 	const still = reduced || paused
 	const gif = theme === 'light' && s.gifLight ? gifLight : gifDark
 	const video = theme === 'light' ? s.videoLight : s.videoDark
@@ -102,6 +121,23 @@ export function StyleSpec({ name }: Props): ReactElement | null {
 export function StyleTokens({ name }: Props): ReactElement | null {
 	const s = useStyle(name)
 	if (!s) return null
+	if (s.overlay) {
+		return (
+			<div className="vai-tok">
+				<div className="vai-tok__theme">
+					<b>Palette</b>
+					<div className="vai-sws">
+						{s.palette.map(([token, hex]) => (
+							<div key={token}>
+								<span style={{ background: hex }} />
+								{token} <code>{hex}</code>
+							</div>
+						))}
+					</div>
+				</div>
+			</div>
+		)
+	}
 	return (
 		<div className="vai-tok">
 			{(['dark', 'light'] as const).map((theme) => (

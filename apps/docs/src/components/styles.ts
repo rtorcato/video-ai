@@ -13,7 +13,11 @@ export type Style = {
 	fonts: Array<{ family: string; weight: number; role: string }>
 	dark: Array<[string, string]>
 	light: Array<[string, string]>
-	gif: string
+	/** Overlay styles (A, B, C) draw over real footage: no template, GIF or full video. */
+	overlay: boolean
+	/** Palette swatches of an overlay style (one theme). Empty for template styles. */
+	palette: Array<[string, string]>
+	gif: string | null
 	gifLight: string | null
 	seconds: number
 	poster: string

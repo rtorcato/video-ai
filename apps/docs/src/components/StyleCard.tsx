@@ -12,8 +12,8 @@ export function StyleCard({ style }: { style: Style }): ReactElement {
 	const reduced = useReducedMotion()
 	const [active, setActive] = useState(false)
 	const poster = useBaseUrl(`/${style.poster}`)
-	const gif = useBaseUrl(`/${style.gif}`)
-	const playing = active && !reduced
+	const gif = useBaseUrl(`/${style.gif ?? style.poster}`)
+	const playing = active && !reduced && style.gif !== null
 	const on = (): void => setActive(true)
 	const off = (): void => setActive(false)
 	return (
@@ -45,7 +45,9 @@ export function StyleCard({ style }: { style: Style }): ReactElement {
 				</div>
 				<p>{style.useFor}</p>
 				<div className="vai-card__foot">
-					{style.videoDark && style.videoLight ? (
+					{style.overlay ? (
+						<span>Overlay for real footage</span>
+					) : style.videoDark && style.videoLight ? (
 						<span className="vai-card__videos">
 							Full video: <a href={style.videoDark}>dark</a> · <a href={style.videoLight}>light</a>
 						</span>
@@ -61,9 +63,18 @@ export function StyleCard({ style }: { style: Style }): ReactElement {
 	)
 }
 
-/** The styles grid. The homepage leaves out Default (it's in the hero); /styles shows all. */
-export function StyleGrid({ all = false }: { all?: boolean }): ReactElement {
-	const styles = useStyles().filter((s) => all || s.name !== 'default')
+/**
+ * The styles grid. The homepage leaves out Default (it's in the hero) and the overlay
+ * styles; /styles shows the template styles, and `overlay` shows the overlay ones.
+ */
+export function StyleGrid({
+	all = false,
+	overlay = false,
+}: {
+	all?: boolean
+	overlay?: boolean
+}): ReactElement {
+	const styles = useStyles().filter((s) => s.overlay === overlay && (all || s.name !== 'default'))
 	return (
 		<div className="vai-grid">
 			{styles.map((s) => (
