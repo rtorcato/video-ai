@@ -41,11 +41,13 @@ const read = (p) => readFileSync(p, 'utf8')
 
 /** docs/<FILE>.md -> slug and sidebar label. Order is the sidebar order. */
 export const GUIDES = [
+	{ file: 'CHOOSE-YOUR-EDITOR.md', slug: 'choose-your-editor', label: 'Choose your editor' },
 	{ file: 'ADD-A-STYLE.md', slug: 'adding-a-style', label: 'Adding a new style' },
 	{ file: 'COPY-A-STYLE.md', slug: 'copying-a-style', label: 'Copying a style you like' },
 	{ file: 'EDITING-BASIC.md', slug: 'editing-basic', label: 'Editing a video-basic video' },
 	{ file: 'EDITING-PRO.md', slug: 'editing-in-resolve', label: 'Editing in DaVinci Resolve' },
 	{ file: 'EDITING-CAPCUT.md', slug: 'editing-in-capcut', label: 'Editing in CapCut' },
+	{ file: 'EDITING-FCP.md', slug: 'editing-in-final-cut-pro', label: 'Editing in Final Cut Pro' },
 	{ file: 'REMOTION.md', slug: 'remotion', label: 'Remotion export (optional)' },
 ]
 const SKILL_NAMES = ['video-basic', 'video-pro', 'video-capture', 'video-voice']
