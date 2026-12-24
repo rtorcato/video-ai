@@ -146,6 +146,16 @@ class InBrowser(unittest.TestCase):
         for part in ("holds 2.0 s", "2.0 s of clean talking head", "8 words"):
             self.assertIn(part, text)
 
+    def test_placeholder_screen_escapes_the_url(self):
+        url = '<img src=x onerror="window.pwned=1">&'
+        got = self.page.evaluate("""async url => {
+            const host = document.createElement('div')
+            const config = { style: 'graphite', segments: [{ type: 'inset', start: 0, end: 5, url }] }
+            await OverlayStyles.create({ host, W: 1920, H: 1080, config }).draw(2)
+            return [host.querySelector('.app .url').textContent, host.querySelectorAll('.ovs-ov img').length]
+        }""", url)
+        self.assertEqual(got, [url, 0])
+
     def test_caption_words_follow_their_timestamps(self):
         cur = lambda t: self.page.evaluate(  # noqa: E731
             f"OV.draw({t}).then(() => [...document.querySelectorAll('.ovs-ov span[style*=underline]')].map(e => e.textContent))")
