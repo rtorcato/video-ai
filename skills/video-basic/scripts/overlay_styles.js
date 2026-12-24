@@ -258,7 +258,7 @@ ${[0, 1, 2, 3].map((r) => [0, 1, 2, 3, 4, 5, 6].map((c) => ((r * 7 + c) % 5 === 
 	function placeholderScreen(u, url) {
 		var k = eo((u - 0.4) / 1),
 			draw = eo((u - 0.5) / 1.3)
-		return `<div class="app"><div class="bar"><i></i><i></i><i></i><div class="url">${url || 'placeholder.app/monthly'}</div></div>
+		return `<div class="app"><div class="bar"><i></i><i></i><i></i><div class="url">${esc(url || 'placeholder.app/monthly')}</div></div>
 <div class="body"><div class="kpi"><b>Average</b><span>${Math.round(2450 * k)}</span></div><div class="kpi"><b>Change</b><span>+${(3.5 * k).toFixed(1)}%</span></div><div class="kpi"><b>Listings</b><span>18.2k</span></div>
 <div class="chart"><b>Placeholder metric, last 12 months</b>
 <svg viewBox="0 0 600 190" width="100%" height="88%" preserveAspectRatio="none"><g stroke="#E3E5E9" stroke-width="1"><line x1="0" y1="40" x2="600" y2="40"/><line x1="0" y1="100" x2="600" y2="100"/><line x1="0" y1="160" x2="600" y2="160"/></g>
