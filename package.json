@@ -13,7 +13,7 @@
 		"tooling:doctor": "repo-tooling doctor --offline"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.6.10",
+		"@biomejs/biome": "^2.6.11",
 		"@rtorcato/repo-ai": "^3.12.0",
 		"@rtorcato/repo-tooling": "^6.7.2"
 	},
