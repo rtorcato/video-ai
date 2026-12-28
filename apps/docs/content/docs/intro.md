@@ -8,7 +8,7 @@ description: Agent skills that turn a software project into an explainer or show
 
 video-ai is a set of agent skills for making explainer and showcase videos for software projects: a talking head and animated UI cards. They're built for Claude and work with any agent that reads `SKILL.md` skills.
 
-Everything renders from HTML with headless Chrome and ffmpeg. You don't need a Remotion license, Adobe or paid AI video credits.
+Everything renders from HTML with headless Chrome and ffmpeg. You don't need a Remotion license, Adobe or paid AI video credits. If you have Higgsfield credits, one optional skill can use them.
 
 ## The skills
 
@@ -18,6 +18,7 @@ Everything renders from HTML with headless Chrome and ffmpeg. You don't need a R
 | [`video-pro`](skills/video-pro.md) | A layered timeline (FCPXML) for DaVinci Resolve or CapCut: camera, graphics and caption tracks, with Fusion title templates (Resolve only) for editable text | DaVinci Resolve (free) or CapCut |
 | [`video-capture`](skills/video-capture.md) | The real web UI (Playwright) and real terminal output, filmed as clips and frame sequences a card can show | Nothing extra |
 | [`video-voice`](skills/video-voice.md) | Narration for either skill, with beats retimed to the spoken words and a ducked music bed | Nothing extra |
+| [`video-generate`](skills/video-generate.md) | Optional: a clip or a still made with your Higgsfield credits, after you say yes to the price | Your Higgsfield account and its CLI |
 
 ## The `video-ai` command
 

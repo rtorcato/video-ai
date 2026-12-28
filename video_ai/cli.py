@@ -29,13 +29,14 @@ COMMANDS = [
     Command(("pro", "fcpxml"), "video-pro", "make_fcpxml.py", "write the FCPXML timeline"),
     Command(("voice",), "video-voice", "voice.py", "narrate | retime | mix"),
     Command(("capture",), "video-capture", "capture.py", "film a web UI or real terminal output (web | term)"),
+    Command(("generate",), "video-generate", "generate.py", "optional, Higgsfield credits: price | run | fetch | log"),
 ]
 
 # Scripts that are imported by the ones above, never run on their own. The completeness test
 # requires every other script under skills/*/scripts/ to be reachable through COMMANDS.
 LIBRARY_SCRIPTS = {"beats.py", "check.py", "parallel.py", "publish.py"}
 
-SKILL_ORDER = ["video-basic", "video-pro", "video-voice", "video-capture"]
+SKILL_ORDER = ["video-basic", "video-pro", "video-voice", "video-capture", "video-generate"]
 
 
 def skills_dir() -> Path:

@@ -43,7 +43,9 @@ const sidebars: SidebarsConfig = {
 		section(
 			'Skills',
 			docs(
-				['video-basic', 'video-pro', 'video-capture', 'video-voice'].map((s) => `docs/skills/${s}`)
+				['video-basic', 'video-pro', 'video-capture', 'video-voice', 'video-generate'].map(
+					(s) => `docs/skills/${s}`
+				)
 			)
 		),
 		section('Review', docs(['docs/review-page'])),

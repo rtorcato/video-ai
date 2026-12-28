@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- `video-generate`, an optional skill for a user's own Higgsfield credits: it shows the price and balance, generates only with a yes for that price and those settings (once), stops when the price is unknown, logs credits spent and adds the file to `clips.json`. It never installs the CLI or logs in.
 - `video-basic` guide for making a video with only your current AI plan (`references/no-credits.md`): what it can and can't make, what ChatGPT, Google and Claude plans add (checked 28 December 2026), how to bring files in and how to brief the agent.
 - `video-basic` accepts generated files from any tool: `clips.json` takes `source: "generated"` with `tool` (required), `model`, `prompt`, `credits_spent` and `realistic`, and stills (`.png`, `.jpg`, `.webp`) as clips. `PUBLISH.md` reminds you about YouTube's AI disclosure rule when a generated file may look real. See `docs/CLIPS.md`.
 - `video-basic` motion and kinetic type guide (`references/motion.md`): type pairing, graphics, 19 tested `render(t)` recipes, talking-head rules and pitfalls. Playfair Display Italic (OFL) is vendored with the other fonts.

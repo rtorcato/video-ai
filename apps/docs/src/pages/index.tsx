@@ -35,6 +35,11 @@ const SKILLS = [
 		'Narration with beats retimed to the spoken words and ducked music.',
 		'local voice or your own take',
 	],
+	[
+		'video-generate',
+		'Optional: a clip or still from your Higgsfield credits, after you say yes to the price.',
+		'your Higgsfield account',
+	],
 ]
 
 /** The clapperboard mark from brand/favicon.svg, drawn in the accent. */
@@ -183,7 +188,7 @@ export default function Home(): ReactElement {
 					<div className={styles.head}>
 						<div>
 							<h2 className={styles.h2}>Skills</h2>
-							<p className={styles.sub}>Four skills, each a folder you can copy on its own.</p>
+							<p className={styles.sub}>Five skills, each a folder you can copy on its own.</p>
 						</div>
 						<Link className={styles.more} to="/docs/install">
 							Install →

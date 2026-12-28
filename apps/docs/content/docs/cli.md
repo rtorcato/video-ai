@@ -54,6 +54,7 @@ Each subcommand passes everything after its name, untouched, to one script under
 | `video-ai pro fcpxml` | `video-pro` | `make_fcpxml.py` | Write the FCPXML timeline |
 | `video-ai voice` | `video-voice` | `voice.py` | `narrate`, `retime` or `mix` |
 | `video-ai capture` | `video-capture` | `capture.py` | Film a web UI or real terminal output (`web` or `term`) |
+| `video-ai generate` | `video-generate` | `generate.py` | Optional: price and run a Higgsfield generation (`price`, `run`, `fetch`, `log`) |
 | `video-ai doctor` | none | built in | Check your machine; see below |
 
 A few examples:

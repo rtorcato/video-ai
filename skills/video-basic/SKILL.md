@@ -121,7 +121,7 @@ python3 clips.py trim clips.json --size 1920x1080 --fps 30   # frame-accurate cu
 
 `render.py video` runs the check first and refuses a clip with licence `unknown`, and `CC-BY-SA-*` unless you pass `--allow-sharealike`. Never set `fair-use-claim` yourself: that is the owner's call for each video. See [Clips and B-roll](../../docs/CLIPS.md).
 
-A file the user made with an AI tool (a video, or a still: `.png`, `.jpg`, `.webp`) goes in the same list with `"source": "generated"` and `"tool"` (required), plus `model`, `prompt` and `credits_spent` if they know them. Add `"realistic": false` only for drawn, animated or plainly unreal footage. A still shows for `out - in` seconds. This skill doesn't generate anything or spend credits.
+A file the user made with an AI tool (a video, or a still: `.png`, `.jpg`, `.webp`) goes in the same list with `"source": "generated"` and `"tool"` (required), plus `model`, `prompt` and `credits_spent` if they know them. Add `"realistic": false` only for drawn, animated or plainly unreal footage. A still shows for `out - in` seconds. This skill doesn't generate anything or spend credits; the optional **video-generate** skill does, after the user's yes.
 
 ### Themed overlay styles
 
