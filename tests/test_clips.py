@@ -5,7 +5,9 @@ Run from the repo root: python -m unittest discover -s tests
 """
 import copy
 import json
+import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -155,12 +157,50 @@ class Stills(unittest.TestCase):
                              "-vf", "scale=1:1,format=rgb24", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
         self.assertTrue(px[0] > 200 and px[1] < 60 and px[2] < 60, (name, tuple(px)))
 
+    def trim_cli(self, name):
+        """`clips.py trim` on a 4 s still, with a time limit: a loop that never ends fails instead of hanging."""
+        (self.dir / "clips.json").write_text(json.dumps(manifest(file=f"clips/{name}", **{"in": 0, "out": 4})))
+        cmd = [sys.executable, str(SCRIPTS / "clips.py"), "trim", str(self.dir / "clips.json"), "--size", "320x180"]
+        # its own process group, so the time limit stops the ffmpeg it started too
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+        try:
+            out, err = p.communicate(timeout=60)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            p.communicate()
+            self.fail(f"trim of {name} did not end")
+        return subprocess.CompletedProcess(cmd, p.returncode, out, err)
+
     def test_png_and_jpeg_stills_check_and_trim(self):
         for name in ("shot.png", "shot.jpg", "shot.JPEG"):
             self.check_trim(name)
 
     def test_a_percent_in_the_name_is_not_a_frame_number(self):
         self.check_trim("take%03d.png")
+
+    def test_the_format_comes_from_the_content_not_the_name(self):
+        for name, real in (("shot.png", "jpg"), ("shot.jpg", "png")):
+            self.still(name)
+            self.still(f"real.{real}")
+            shutil.copy(self.dir / "clips" / f"real.{real}", self.dir / "clips" / name)
+            r = self.trim_cli(name)
+            self.assertEqual(r.returncode, 0, (name, r.stderr[-300:]))
+            frames = probe(r.stdout.strip(), "nb_read_frames", count=True)["nb_read_frames"]
+            self.assertEqual(int(frames), 120, name)
+
+    def test_a_still_ffmpeg_cannot_decode_fails_and_does_not_hang(self):
+        self.still("good.png")
+        self.still("good.jpg")
+        png_ = (self.dir / "clips" / "good.png").read_bytes()
+        jpg = (self.dir / "clips" / "good.jpg").read_bytes()
+        bad = {"text.png": b"not an image\n" * 50, "empty.png": b"", "cut.png": png_[:len(png_) // 2],
+               "cut.jpg": jpg[:len(jpg) // 2], "header.jpg": jpg[:3]}
+        for name, data in bad.items():
+            (self.dir / "clips" / name).write_bytes(data)
+            r = self.trim_cli(name)
+            self.assertNotEqual(r.returncode, 0, name)
+            self.assertIn("ffmpeg failed trimming", r.stderr, name)
+            self.assertEqual(list((self.dir / "clips" / ".cache").glob("*.mp4")), [], name)
 
     def test_a_missing_still_is_refused(self):
         problems, _ = clips.check(manifest(file="clips/nope.png"), self.dir)

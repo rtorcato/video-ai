@@ -29,6 +29,7 @@ import json
 import shutil
 import subprocess
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 
 import beats  # the schema checker lives there
@@ -154,16 +155,23 @@ def trim(clip, base, w=1920, h=1080, fps=30):
     if out.is_file():
         return out
     out.parent.mkdir(parents=True, exist_ok=True)
-    vf = f"fps={fps},scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1"
-    if is_still(src):  # pattern_type none: a % in the file name is part of the name, not a frame number
-        read, audio = ["-f", "image2", "-pattern_type", "none", "-loop", "1", "-framerate", str(fps)], False
+    size = f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1"
+    still = is_still(src)
+    if still:
+        # The picture is read once and repeated by the loop filter, so one ffmpeg can't decode ends the run
+        # (the image reader's -loop retries it for ever). From stdin, the format comes from the content, not
+        # the name, and a % in the name is not a frame number.
+        read, audio = ["-xerror", "-i", "pipe:0"], False
+        vf = f"{size},loop=loop=-1:size=1,setpts=N/{fps}/TB,fps={fps}"
     else:
-        read, audio = ["-ss", f"{clip['in']:.3f}"], clip.get("keep_audio")
-    cmd = ["ffmpeg", "-v", "error", "-y", *read, "-i", str(src), "-t", f"{clip['out'] - clip['in']:.3f}",
+        read, audio = ["-ss", f"{clip['in']:.3f}", "-i", str(src)], clip.get("keep_audio")
+        vf = f"fps={fps},{size}"
+    cmd = ["ffmpeg", "-v", "error", "-y", *read, "-t", f"{clip['out'] - clip['in']:.3f}",
            "-vf", vf, "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p"]
     cmd += ["-c:a", "aac", "-b:a", "192k"] if audio else ["-an"]
     part = out.with_name(out.name + ".part.mp4")
-    r = subprocess.run([*cmd, str(part)], capture_output=True, text=True)
+    with open(src, "rb") if still else nullcontext() as stdin:
+        r = subprocess.run([*cmd, str(part)], stdin=stdin, capture_output=True, text=True)
     if r.returncode != 0:
         part.unlink(missing_ok=True)
         raise SystemExit(f"ffmpeg failed trimming {clip['id']}:\n{r.stderr.strip()[-600:]}")
