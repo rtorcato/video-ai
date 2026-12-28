@@ -15,7 +15,12 @@ Agent skills for making explainer and showcase videos for software projects: tal
 
 ![Preview: a window beat from the torcato.dev showcase](docs/preview.gif)
 
-Everything renders from HTML with headless Chrome and ffmpeg. No Remotion license, no Adobe, no paid AI video credits.
+Everything renders from HTML with headless Chrome and ffmpeg. No Remotion license, no Adobe.
+
+There are two ways to make a video:
+
+- **With the AI plan you already have** (the default). No paid video credits: see [a video without paid credits](skills/video-basic/references/no-credits.md).
+- **With Higgsfield credits** (optional). A few generated shots for what HTML can't draw, each priced and approved by you first: see [`video-generate`](skills/video-generate/SKILL.md).
 
 ## Skills
 
@@ -45,6 +50,8 @@ npx skills add https://github.com/rtorcato/video-ai
 ```
 
 Or copy a folder from `skills/` into your agent's skills directory (for Claude Code: `~/.claude/skills/`). On claude.ai, zip a skill folder and upload it in the skills settings.
+
+video-ai has no version numbers: an install gets what's on `main`. [How to update each install method](https://docs.torcato.dev/video-ai/docs/install#update).
 
 What the skills need on your machine:
 

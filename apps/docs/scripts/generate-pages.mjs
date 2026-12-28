@@ -2,7 +2,7 @@
 // behind it. Run before every start/build (see package.json). Everything it writes
 // is gitignored:
 //
-//   content/docs/guides/<slug>.md   docs/*.md, with repo-relative links rewritten
+//   content/docs/guides/<slug>.md   the GUIDES files, with repo-relative links rewritten
 //   content/docs/skills/<name>.md   skills/<name>/SKILL.md
 //   content/styles/<name>.mdx       one page per style (Styles table + template tokens;
 //                                   overlay styles A, B, C from OVERLAY_META below)
@@ -40,16 +40,32 @@ const read = (p) => readFileSync(p, 'utf8')
 
 // ---------- Guides ----------
 
-/** docs/<FILE>.md -> slug and sidebar label. Order is the sidebar order. */
+/** Repo file -> slug and sidebar label. Order is the sidebar order (see sidebars.ts). */
 export const GUIDES = [
-	{ file: 'CHOOSE-YOUR-EDITOR.md', slug: 'choose-your-editor', label: 'Choose your editor' },
-	{ file: 'ADD-A-STYLE.md', slug: 'adding-a-style', label: 'Adding a new style' },
-	{ file: 'COPY-A-STYLE.md', slug: 'copying-a-style', label: 'Copying a style you like' },
-	{ file: 'EDITING-BASIC.md', slug: 'editing-basic', label: 'Editing a video-basic video' },
-	{ file: 'EDITING-PRO.md', slug: 'editing-in-resolve', label: 'Editing in DaVinci Resolve' },
-	{ file: 'EDITING-CAPCUT.md', slug: 'editing-in-capcut', label: 'Editing in CapCut' },
-	{ file: 'EDITING-FCP.md', slug: 'editing-in-final-cut-pro', label: 'Editing in Final Cut Pro' },
-	{ file: 'REMOTION.md', slug: 'remotion', label: 'Remotion export (optional)' },
+	{
+		src: 'skills/video-basic/references/no-credits.md',
+		slug: 'no-credits',
+		label: 'Without paid credits',
+	},
+	{ src: 'docs/CHOOSE-YOUR-EDITOR.md', slug: 'choose-your-editor', label: 'Choose your editor' },
+	{ src: 'docs/ADD-A-STYLE.md', slug: 'adding-a-style', label: 'Adding a new style' },
+	{ src: 'docs/COPY-A-STYLE.md', slug: 'copying-a-style', label: 'Copying a style you like' },
+	{
+		src: 'skills/video-basic/references/motion.md',
+		slug: 'motion-and-type',
+		label: 'Motion and kinetic type',
+	},
+	{ src: 'docs/CLIPS.md', slug: 'clips', label: 'Clips and B-roll' },
+	{ src: 'docs/OVERLAY-STYLES.md', slug: 'overlay-styles', label: 'Using overlay styles' },
+	{ src: 'docs/EDITING-BASIC.md', slug: 'editing-basic', label: 'Editing a video-basic video' },
+	{ src: 'docs/EDITING-PRO.md', slug: 'editing-in-resolve', label: 'Editing in DaVinci Resolve' },
+	{ src: 'docs/EDITING-CAPCUT.md', slug: 'editing-in-capcut', label: 'Editing in CapCut' },
+	{
+		src: 'docs/EDITING-FCP.md',
+		slug: 'editing-in-final-cut-pro',
+		label: 'Editing in Final Cut Pro',
+	},
+	{ src: 'docs/REMOTION.md', slug: 'remotion', label: 'Remotion export (optional)' },
 ]
 const SKILL_NAMES = ['video-basic', 'video-pro', 'video-capture', 'video-voice', 'video-generate']
 
@@ -66,7 +82,7 @@ const RAIL = {
 }
 
 /**
- * Rewrites a markdown link target found in `fromFile` (repo-relative): another guide
+ * Rewrites a markdown link target found in `fromFile` (repo-relative): a guide or skill
  * becomes a doc link, anything else in the repo becomes a GitHub URL.
  * `docDir` is the folder of the generated page, relative to content/docs.
  */
@@ -75,7 +91,7 @@ function rewriteTarget(target, fromFile, docDir) {
 	const [path, hash = ''] = target.split('#')
 	const repoPath = normalize(join(dirname(fromFile), path))
 	const anchor = hash ? `#${hash}` : ''
-	const guide = GUIDES.find((g) => `docs/${g.file}` === repoPath)
+	const guide = GUIDES.find((g) => g.src === repoPath)
 	if (guide) return `${relative(docDir, `guides/${guide.slug}.md`) || `${guide.slug}.md`}${anchor}`
 	const skill = SKILL_NAMES.find((s) => `skills/${s}/SKILL.md` === repoPath)
 	if (skill) return `${relative(docDir, `skills/${skill}.md`)}${anchor}`
@@ -181,11 +197,11 @@ function generateGuides(styles) {
 	rmSync(GUIDES_OUT, { recursive: true, force: true })
 	mkdirSync(GUIDES_OUT, { recursive: true })
 	GUIDES.forEach((g, i) => {
-		const src = join(ROOT, 'docs', g.file)
+		const src = join(ROOT, g.src)
 		if (!existsSync(src)) return
 		const raw = read(src)
 		const { title, body } = stripH1(raw)
-		const numbered = numberSteps(rewriteLinks(body, `docs/${g.file}`, 'guides'))
+		const numbered = numberSteps(rewriteLinks(body, g.src, 'guides'))
 		const withExtras = guideExtras(g.slug, numbered.body, styles)
 		const lines = [
 			'---',
@@ -193,12 +209,12 @@ function generateGuides(styles) {
 			`sidebar_label: ${yaml(g.label)}`,
 			`sidebar_position: ${i + 1}`,
 			`description: ${yaml(firstParagraph(body))}`,
-			`custom_edit_url: ${REPO}/edit/main/docs/${g.file}`,
+			`custom_edit_url: ${REPO}/edit/main/${g.src}`,
 			'---',
 			'',
 			`# ${title || g.label}`,
 			'',
-			`<div class="vai-meta"><span>Guide</span><span>~${readMinutes(raw)} min read</span><span>From <code>docs/${g.file}</code></span></div>`,
+			`<div class="vai-meta"><span>Guide</span><span>~${readMinutes(raw)} min read</span><span>From <code>${g.src}</code></span></div>`,
 			'',
 			railHtml(g.slug, numbered.steps),
 			withExtras,
@@ -550,7 +566,7 @@ function overlayStylePage(s, i) {
 		`{ "overlayStyle": { "style": "${s.name}", "segments": [] } }`,
 		'```',
 		'',
-		`Fill \`segments\` as in [Overlay styles](${REPO}/blob/main/docs/OVERLAY-STYLES.md#the-timeline), then \`python3 render.py video index.html out.mp4\`.`,
+		`Fill \`segments\` as in [Overlay styles](../docs/guides/overlay-styles.md#the-timeline), then \`python3 render.py video index.html out.mp4\`.`,
 		'',
 		'## Notes',
 		'',
@@ -564,7 +580,7 @@ function overlayStylePage(s, i) {
 		'',
 		`<StyleFonts name="${s.name}" />`,
 		'',
-		`All SIL Open Font License 1.1, vendored in \`skills/video-basic/scripts/fonts/\`. Full write-up: [Overlay styles](${REPO}/blob/main/docs/OVERLAY-STYLES.md).`,
+		`All SIL Open Font License 1.1, vendored in \`skills/video-basic/scripts/fonts/\`. Full write-up: [Overlay styles](../docs/guides/overlay-styles.md).`,
 		'',
 		'## Other styles',
 		'',

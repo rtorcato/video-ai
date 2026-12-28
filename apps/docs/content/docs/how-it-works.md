@@ -10,6 +10,12 @@ description: From your README to an MP4 or an editable timeline in four steps, a
 3. **Film it.** Playwright steps the page frame by frame and pipes the frames into ffmpeg.
 4. **Ship.** `video-basic` hands you an MP4. `video-pro` renders each layer separately (camera placeholder, graphics with a transparent window, captions) and writes an FCPXML timeline that DaVinci Resolve or CapCut imports with every cut, position and scale in place.
 
+## Two ways to make a video
+
+The four steps need only the AI plan you already have: see [A video without paid credits](guides/no-credits.md). If you want a real-looking shot that HTML can't draw, the optional [video-generate](skills/video-generate.md) skill makes it with your Higgsfield credits, after you say yes to the price.
+
+## After the render
+
 With `video-pro`, you then record yourself reading `SCRIPT.md`, swap your take in for the placeholder (Replace Clip) and edit it like any other project in your editor.
 
 ## Your brand
