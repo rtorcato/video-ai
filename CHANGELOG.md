@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Two examples: `examples/kinetic-type/`, a 20 s video built from the motion recipes, and `examples/generated-clips/`, a `clips.json` with `source: "generated"` entries over hand-drawn stand-in stills. CI renders both. The motion docs page plays the four published demos.
 - The docs site has pages for the no-credit guide, the motion and kinetic type recipes, clips and overlay styles, built from the same files as the repo, and says how to update each install method.
 - `video-generate`, an optional skill for a user's own Higgsfield credits: it shows the price and balance, generates only with a yes for that price and those settings (once), stops when the price is unknown, logs credits spent and adds the file to `clips.json`. It never installs the CLI or logs in.
 - `video-basic` guide for making a video with only your current AI plan (`references/no-credits.md`): what it can and can't make, what ChatGPT, Google and Claude plans add (checked 28 December 2026), how to bring files in and how to brief the agent.

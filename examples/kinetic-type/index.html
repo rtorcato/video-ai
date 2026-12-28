@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kinetic type sample</title>
+<meta name="video-ai:stages" content="1920x1080">
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+/*
+  A 20 s kinetic type video built from the recipes in skills/video-basic/references/motion.md. Every frame is
+  drawn from t alone by render(t). Everything on screen is drawn here: no footage, images or stickers from
+  anywhere else. "Your Name" and "YOUR PROJECT" are placeholders, and the chart is sample data.
+*/
+:root{--cobalt:#2855d9;--deep:#2148bd;--pill:#f9a8d2;--crimson:#ce0f55;--lav:#eae6f8;--off:#fcfcfb;--leaf:#93cc4c;--sky:#9fd4f5;--hot:#f2639f;--ink:#0b1020;--wall:#241a40}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:'Inter Tight',sans-serif;color:var(--ink)}
+.scene,.fill{position:absolute;inset:0;overflow:hidden}
+.scene{visibility:hidden}
+.abs{position:absolute}
+.pf{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;letter-spacing:-.025em}
+.t{white-space:pre;letter-spacing:-.04em;font-weight:600;line-height:1.1}
+.grid{position:absolute;inset:-80px;background-image:linear-gradient(var(--g) 2px,transparent 2px),linear-gradient(90deg,var(--g) 2px,transparent 2px);background-size:320px 280px}
+.lab{position:absolute;top:44px;font-size:22px;letter-spacing:.02em}
+.hl{position:absolute;left:0;right:0;text-align:center;font-size:92px}
+.pill{position:absolute;height:132px;border-radius:66px;background:var(--pill);overflow:hidden}
+.pill b{position:absolute;left:18px;top:18px;width:96px;height:96px;border-radius:50%;background:var(--cobalt);color:#fff;font-weight:600;font-size:50px;display:grid;place-items:center}
+.pill .t{position:absolute;left:150px;top:36px;font-size:54px}
+.card{position:absolute;background:#fff;border-radius:34px}
+.br{position:absolute;width:44px;height:44px;border:3px solid #17379c}
+svg.st{position:absolute;overflow:visible}
+canvas{position:absolute;inset:0}
+#spk{position:absolute;inset:0;transform-origin:0 0}
+#spk svg{position:absolute;left:0;top:0}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,9,32,.72),rgba(14,9,32,.35) 38%,transparent 60%)}
+</style>
+</head>
+<body>
+<div id="stage">
+<div class="scene" id="S1">
+<!-- the speaker is a drawn stand-in -->
+<div id="spk" data-check-ignore>
+<svg id="room" viewBox="0 0 1920 1080" width="1920" height="1080"><defs>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffb56b" stop-opacity=".62"/><stop offset=".45" stop-color="#ff8f5a" stop-opacity=".2"/><stop offset="1" stop-color="#ff8f5a" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow2"><stop offset="0" stop-color="#6f8dff" stop-opacity=".4"/><stop offset="1" stop-color="#6f8dff" stop-opacity="0"/></radialGradient>
+<linearGradient id="wall" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#1a1433"/><stop offset=".6" stop-color="#33244f"/><stop offset="1" stop-color="#241a40"/></linearGradient></defs>
+<rect width="1920" height="1080" fill="url(#wall)"/>
+<g id="window"><rect x="1010" y="70" width="230" height="330" rx="10" fill="#120e27"/><rect x="1024" y="84" width="202" height="302" rx="4" fill="#33509e"/><circle cx="1176" cy="146" r="22" fill="#f6e7c9"/><path d="M1024 330h34v-60h40v36h30v-88h44v70h28v-30h26v128h-202z" fill="#1b2350"/><g fill="#ffd38a"><rect x="1068" y="284" width="8" height="10"/><rect x="1082" y="302" width="8" height="10"/><rect x="1138" y="238" width="8" height="10"/><rect x="1154" y="262" width="8" height="10"/><rect x="1138" y="300" width="8" height="10"/><rect x="1208" y="290" width="8" height="10"/></g><path d="M1125 84v302M1024 235h202" stroke="#120e27" stroke-width="9"/></g>
+<g id="shelf"><rect x="1480" y="300" width="380" height="16" rx="4" fill="#6d4030"/><rect x="1480" y="560" width="380" height="16" rx="4" fill="#6d4030"/>
+<g><rect x="1500" y="196" width="26" height="104" fill="#2855d9"/><rect x="1528" y="180" width="32" height="120" fill="#f2639f"/><rect x="1562" y="206" width="20" height="94" fill="#eae6f8"/><rect x="1584" y="190" width="30" height="110" fill="#ce0f55"/><rect x="1622" y="194" width="24" height="108" fill="#93cc4c" transform="rotate(9 1634 300)"/></g>
+<g fill="#4c8a3a"><path d="M1780 240c-50-20-60-70-44-104 30 24 48 60 44 104Z"/><path d="M1784 240c-8-54 10-100 44-122 10 46-6 94-44 122Z" fill="#6bab4d"/><path d="M1790 244c22-44 56-58 88-52-10 34-42 58-88 52Z"/></g><path d="M1748 238h76l-10 62h-56Z" fill="#eae6f8"/>
+<g><rect x="1506" y="440" width="96" height="120" rx="6" fill="#eae6f8"/><path d="M1554 468l9 22 23-6-13 20 17 17-24 3-1 24-17-17-20 14 5-24-23-8 22-10-6-23 20 13Z" fill="#ce0f55"/><rect x="1640" y="528" width="150" height="32" fill="#2855d9"/><rect x="1652" y="500" width="126" height="28" fill="#f9a8d2"/><rect x="1646" y="476" width="138" height="24" fill="#fcfcfb"/></g></g>
+<circle cx="1700" cy="700" r="430" fill="url(#glow)"/><circle cx="1125" cy="260" r="330" fill="url(#glow2)"/>
+<g id="lamp"><rect x="1704" y="720" width="12" height="260" fill="#3a2540"/><path d="M1652 612h116l38 118h-192Z" fill="#ffc98a"/></g></svg>
+<svg id="person" viewBox="0 0 1920 1080" width="1920" height="1080">
+<g id="torso"><path d="M1010 1000c0-190 50-300 190-336 54-14 170-14 224 0 140 36 190 146 190 336Z" fill="#dcd5f3"/><path d="M1424 664c140 36 190 146 190 336h-150c10-120 0-240-40-336Z" fill="#c3b8e6"/>
+<path d="M1214 662c30 62 166 62 196 0l22 14c-30 104-210 104-240 0Z" fill="#b9addf"/><path d="M1270 740v110M1352 740v96" stroke="#fcfcfb" stroke-width="9" stroke-linecap="round"/></g>
+<g id="head"><path d="M1270 590h84v84c-20 34-64 34-84 0Z" fill="#a9694b"/>
+<path d="M1206 452c0-110 212-110 212 0v62c0 74-52 122-106 122s-106-48-106-122Z" fill="#cd8d68"/><ellipse cx="1203" cy="508" rx="18" ry="28" fill="#bd7c59"/><ellipse cx="1421" cy="508" rx="18" ry="28" fill="#bd7c59"/>
+<path d="M1192 446c-8-160 248-160 240 0Z" fill="#ce0f55"/><rect x="1184" y="410" width="256" height="50" rx="22" fill="#a90a45"/>
+<g id="brows" stroke="#54332a" stroke-width="9" stroke-linecap="round"><path d="M1250 478q19-14 38-4M1338 474q19-10 38 4" fill="none"/></g>
+<g id="eyes" fill="#21162f"><ellipse class="eye" cx="1269" cy="508" rx="8.5" ry="11"/><ellipse class="eye" cx="1357" cy="508" rx="8.5" ry="11"/></g>
+<path d="M1313 516q-10 24 2 28" stroke="#a9694b" stroke-width="6" fill="none" stroke-linecap="round"/><path id="mouth" fill="#6b1230" stroke="#6b1230" stroke-width="7" stroke-linejoin="round"/></g>
+<rect x="760" y="962" width="1200" height="130" fill="#1a2f86"/><rect x="760" y="950" width="1200" height="20" rx="8" fill="#3c62dc"/>
+<g id="armR"><path d="M1556 952c-40 4-140 0-176-30" stroke="#c3b8e6" stroke-width="82" stroke-linecap="round" fill="none"/><g transform="translate(1366 900)"><circle r="37" fill="#cd8d68"/><path d="M-10-16l-42-28M-20-4l-46-10M-18 10l-42 8" stroke="#cd8d68" stroke-width="19" stroke-linecap="round"/><path d="M12-22l-6-40" stroke="#cd8d68" stroke-width="20" stroke-linecap="round"/></g></g>
+<g id="armL"><path d="M1066 952c40 4 120 0 160-34" stroke="#dcd5f3" stroke-width="82" stroke-linecap="round" fill="none"/><g transform="translate(1240 894)"><circle r="37" fill="#cd8d68"/><path d="M10-16l40-30M20-4l46-12M18 10l44 6" stroke="#cd8d68" stroke-width="19" stroke-linecap="round"/><path d="M-12-22l4-40" stroke="#cd8d68" stroke-width="20" stroke-linecap="round"/></g></g>
+<g id="mug"><path d="M1716 868h84v70c0 18-84 18-84 0Z" fill="#93cc4c"/><path d="M1800 884c36 0 36 44 0 42" stroke="#93cc4c" stroke-width="12" fill="none"/></g>
+</svg>
+</div>
+<div class="shade"></div>
+<div class="fill" id="ov"></div>
+</div>
+<div class="scene" id="S2" style="background:var(--cobalt)">
+<div class="fill" id="s2cam"><div class="grid" id="g2" data-check-ignore style="--g:rgba(255,255,255,.2)"></div><canvas id="dots" width="1920" height="1080"></canvas></div>
+</div>
+<div class="scene" id="S4">
+<div class="fill" style="background:linear-gradient(#2f8fe0,#7cc3f4 55%,#d3edfc 85%)"></div>
+<svg class="abs" id="cl" data-check-ignore style="left:-140px;top:120px" width="2200" height="760" viewBox="0 0 2200 760"><defs>
+<filter id="puff" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".013" numOctaves="5" seed="8"/><feDisplacementMap in="SourceGraphic" scale="95" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="2.2"/></filter>
+<linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fbfdff"/><stop offset="1" stop-color="#c6def3"/></linearGradient></defs><g id="clouds" filter="url(#puff)"></g></svg>
+<svg class="abs" id="hi" data-check-ignore style="left:-40px;top:560px" width="2000" height="560" viewBox="0 0 2000 560"><defs>
+<filter id="grass" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".09 .32" numOctaves="4" seed="4" result="n"/><feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .22  0 0 0 0 .02  0 1.5 0 0 -.62" result="d"/><feComposite in="d" in2="SourceGraphic" operator="in" result="t"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="t"/></feMerge></filter>
+<linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fcf6c"/><stop offset="1" stop-color="#5f9f43"/></linearGradient>
+<linearGradient id="h2" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#8fd04b"/><stop offset=".7" stop-color="#4c9330"/></linearGradient>
+<linearGradient id="h3" x1="0" y1="0" x2=".1" y2="1"><stop offset="0" stop-color="#93cc4c"/><stop offset="1" stop-color="#2f7422"/></linearGradient></defs>
+<g filter="url(#grass)"><path fill="url(#h1)" d="M0 190C220 90 420 80 640 150S1080 220 1290 130 1720 40 2000 130V560H0Z"/></g>
+<g filter="url(#grass)"><path fill="url(#h2)" d="M0 250C180 170 380 210 600 270S980 330 1180 250 1600 150 2000 270V560H0Z"/></g>
+<g filter="url(#grass)"><path fill="url(#h3)" d="M0 400C260 290 560 300 860 370S1500 440 2000 330V560H0Z"/></g></svg>
+<div class="fill" id="s4ui"></div>
+</div>
+<div class="scene" id="S3" style="background:var(--lav)">
+<div class="grid" id="g3" data-check-ignore style="--g:#d9d2f0"></div>
+<div class="fill" id="s3ui"></div>
+</div>
+<canvas id="px" width="1920" height="1080"></canvas>
+</div>
+<script>
+const DURATION = 20;
+const T = { close: 2.6, s2: 5, s3: 9.3, s4: 13.2, s5: 16.4 };   // scene starts, in seconds
+
+// ---- helpers, as in motion.md ----
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const P = (t, s, d) => clamp((t - s) / d);
+const eo = x => 1 - Math.pow(1 - x, 4);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = x => x <= 0 ? 0 : 1 + 2.9 * Math.pow(x - 1, 3) + 1.9 * Math.pow(x - 1, 2);
+const lerp = (a, b, k) => a + (b - a) * k;
+const hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+const add = (parent, html) => { parent.insertAdjacentHTML('beforeend', html); return parent.lastElementChild; };
+const css = (n, o) => Object.assign(n.style, o);
+
+// ---- stickers: our own shapes ----
+const petals = (n, r, d) => Array.from({ length: 181 }, (_, i) => { const a = i / 90 * Math.PI, q = r + d * Math.cos(n * a); return `${i ? 'L' : 'M'}${(q * Math.sin(a)).toFixed(2)} ${(-q * Math.cos(a)).toFixed(2)}`; }).join('') + 'Z';
+const SHAPES = { bloom: petals(5, 36, 13), daisy: petals(9, 40, 7), spark: 'M0-50C5-14 14-5 50 0 14 5 5 14 0 50-5 14-14 5-50 0-14-5-5-14 0-50Z' };
+const stickers = [];
+function sticker(parent, shape, x, y, size, colour, at, hole) {
+  const s = add(parent, `<svg class="st" data-check-ignore style="left:${x - size / 2}px;top:${y - size / 2}px" width="${size}" height="${size}" viewBox="-50 -50 100 100"><path d="${SHAPES[shape]}" fill="${colour}"/>${hole ? `<circle r="11" fill="${hole}"/>` : ''}</svg>`);
+  stickers.push({ s, at, k: stickers.length });
+}
+
+// ---- type-on, letter by letter. A run is a string, or [string] for the serif word. ----
+const typed = [];
+function type(parent, runs, at, rate, style = '', cls = '') {
+  const n = add(parent, `<div class="t ${cls}" style="${style}"></div>`);
+  for (const run of runs) {
+    const box = Array.isArray(run) ? add(n, '<span class="pf"></span>') : n;
+    for (const c of Array.isArray(run) ? run[0] : run) add(box, '<span></span>').textContent = c;
+  }
+  typed.push({ letters: [...n.querySelectorAll('span:not(.pf)')], at, rate });
+  return n;
+}
+
+// ---- 1 and 5: words beside the speaker ----
+const A = add($('ov'), '<div class="fill"></div>'), B = add($('ov'), '<div class="fill"></div>'), C = add($('ov'), '<div class="fill"></div>');
+const L = 'position:absolute;left:150px;';
+sticker(A, 'bloom', 780, 372, 64, 'var(--sky)', .25, 'var(--wall)');
+type(A, [['No editor,']], .35, 19, L + 'top:370px;font-size:148px;color:var(--hot)');
+type(A, ['no timeline,'], .95, 22, L + 'top:560px;font-size:64px;font-weight:800;color:#fff');
+type(A, ['no credits.'], 1.4, 22, 'position:absolute;left:330px;top:640px;font-size:64px;color:#fff');
+type(B, ['it’s just'], T.close + .15, 22, L + 'top:372px;font-size:64px;font-weight:800;color:#fff');
+type(B, [['a web page']], T.close + .5, 19, L + 'top:446px;font-size:148px;color:var(--sky)');
+type(B, ['recorded frame by frame'], T.close + 1.05, 30, 'position:absolute;left:210px;top:642px;font-size:56px;color:#fff');
+sticker(B, 'daisy', 872, 452, 60, 'var(--hot)', T.close + .3, 'var(--wall)');
+sticker(B, 'spark', 148, 674, 46, 'var(--leaf)', T.close + 1);
+type(C, ['Your clip'], T.s5 + .2, 20, L + 'top:350px;font-size:64px;font-weight:800;color:#fff');
+type(C, [['goes here']], T.s5 + .5, 19, L + 'top:424px;font-size:148px;color:var(--pill)');
+sticker(C, 'bloom', 752, 420, 62, 'var(--leaf)', T.s5 + .35, 'var(--wall)');
+
+// the follow bar and the pointer that clicks it
+const bar = add(C, '<div class="abs" style="left:570px;top:868px;width:400px;height:130px;color:#fff"><div class="abs" style="left:0;top:7px;width:116px;height:116px;border-radius:50%;background:var(--cobalt);border:4px solid #fff"></div><div class="abs t" style="left:146px;top:36px;font-size:54px;font-weight:800">Your Name</div></div>');
+sticker(bar.firstElementChild, 'daisy', 54, 54, 72, 'var(--pill)', T.s5 + .7, '#2855d9');
+const button = add(C, '<div class="abs" style="left:996px;top:876px;height:114px;border-radius:57px;overflow:hidden"><div class="abs t" style="left:0;width:270px;text-align:center;top:30px;font-size:50px;font-weight:800">Follow</div><div class="abs t" style="left:0;width:372px;top:30px;padding-left:102px;font-size:50px;font-weight:800;color:#fff">Following<svg class="abs" style="left:40px;top:3px" width="46" height="46" viewBox="0 0 46 46" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1" d="M6 25l12 12L40 11"/></svg></div></div>');
+const [follow, following] = button.children, tick = button.querySelector('path');
+const HAND = '<rect x="30" y="2" width="17" height="62" rx="8.5"/><rect x="46" y="34" width="16" height="36" rx="8"/><rect x="61" y="38" width="15" height="34" rx="7.5"/><rect x="75" y="43" width="14" height="32" rx="7"/><path d="M30 52h59v22c0 20-10 30-28 30-16 0-24-6-32-19L11 65c-6-9 5-16 12-9l10 11Z"/>';
+const pointer = add(C, `<svg class="abs" data-check-ignore width="112" height="124" viewBox="0 0 100 110" style="overflow:visible;transform-origin:38px 4px"><g stroke="#0b1020" stroke-width="9" stroke-linejoin="round" fill="#0b1020">${HAND}</g><g fill="#fff">${HAND}</g><path d="M47 52v14M62 54v14M76 58v12" stroke="#0b1020" stroke-width="3" stroke-linecap="round"/></svg>`);
+
+// ---- 2: numbered pills joined by dotted lines ----
+const s2 = $('s2cam');
+const labels = (parent, left, at, colour) => {
+  type(parent, [left], at, 40, `left:64px;color:${colour}`, 'lab');
+  type(parent, ['YOUR PROJECT'], at + .1, 40, `right:64px;color:${colour}`, 'lab');
+};
+labels(s2, '01 / RECIPE', T.s2 + .1, '#fff');
+type(s2, ['The recipe is ', ['short.']], T.s2 + .2, 30, 'top:124px;color:#fff', 'hl');
+sticker(s2, 'bloom', 1352, 130, 74, 'var(--hot)', T.s2 + .15, '#2855d9');
+const pills = [[220, 400, 560, '1', 'Your footage', T.s2 + .75], [1140, 400, 560, '2', 'A web page', T.s2 + 1.2], [640, 740, 640, '+', 'Finished video', T.s2 + 2.45]].map(([x, y, w, n, label, at]) => {
+  const p = add(s2, `<div class="pill" style="left:${x}px;top:${y}px"><b></b></div>`);
+  p.firstElementChild.textContent = n;
+  type(p, [label], at + .3, 32);
+  return { p, w, at };
+});
+sticker(s2, 'daisy', 1704, 532, 96, 'var(--leaf)', T.s2 + 1.55, '#2855d9');
+sticker(s2, 'spark', 622, 880, 70, 'var(--sky)', T.s2 + 2.8);
+const dots = $('dots').getContext('2d');
+const trail = points => points.slice(1).flatMap(([c, d], i) => {
+  const [a, b] = points[i], n = Math.round(Math.hypot(c - a, d - b) / 13);
+  return Array.from({ length: n }, (_, j) => [lerp(a, c, j / n), lerp(b, d, j / n)]);
+});
+const trails = [[trail([[500, 540], [500, 630], [956, 732]]), T.s2 + 1.75], [trail([[1420, 540], [1420, 630], [964, 732]]), T.s2 + 1.9]];
+
+// ---- 3: one chart in a card ----
+const s3 = $('s3ui');
+labels(s3, '02 / OUTPUT', T.s3 + .1, '#1d1b3a');
+const head = add(s3, '<div class="card" style="left:180px;top:130px;width:1560px;height:220px"></div>');
+const chart = add(s3, '<div class="card" style="left:180px;top:382px;width:1560px;height:600px"></div>');
+type(head, ['Build it once, ', ['reuse it']], T.s3 + .75, 32, 'top:46px', 'hl');
+sticker(s3, 'daisy', 1452, 200, 76, 'var(--leaf)', T.s3 + .7, '#fff');
+const x0 = 150, x1 = 1440, gy = v => 530 - (v - 1) * 190;
+add(chart, `<svg class="abs" width="1560" height="600"><g font-size="28" font-weight="600" fill="#4a4d63"><text x="70" y="${gy(1) + 10}">1×</text><text x="70" y="${gy(2) + 10}">2×</text><text x="70" y="${gy(3) + 10}">3×</text></g><path d="M${x0} ${gy(1)}H${x1}" stroke="#c9ccd8" stroke-width="3"/><path d="M${x0} ${gy(2)}H${x1}M${x0} ${gy(3)}H${x1}" stroke="#c3c7d6" stroke-width="3" stroke-dasharray="3 13" stroke-linecap="round"/><path class="area" fill="#2855d9" opacity=".09"/><path class="line" fill="none" stroke="#2855d9" stroke-width="9" stroke-linecap="round"/><g class="knob"><circle r="34" fill="#2855d9" opacity=".18"/><circle r="17" fill="#2855d9" stroke="#fff" stroke-width="6"/></g></svg>`);
+const area = chart.querySelector('.area'), line = chart.querySelector('.line'), knob = chart.querySelector('.knob');
+type(chart, ['Videos finished (sample data)'], T.s3 + .95, 32, 'position:absolute;left:70px;top:42px;font-size:44px');
+type(chart, ['Editing by hand'], T.s3 + 1.25, 32, 'position:absolute;right:120px;top:476px;font-size:30px;color:#4a4d63;letter-spacing:-.01em');
+const tag = add(chart, '<div class="abs t" style="width:190px;height:104px;border-radius:26px;background:var(--lav);color:var(--deep);font-size:64px;display:grid;place-items:center"></div>');
+
+// ---- 4: three counters over a drawn sky ----
+(() => {
+  let seed = 5;
+  const next = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  $('clouds').innerHTML = [[230, 470, 1.25], [760, 300, .55], [1240, 430, .8], [1850, 400, 1.4]].map(([x, y, k]) => {
+    let d = '';
+    for (let i = 0; i < 15; i++) {
+      const u = (i / 14 - .5) * 2, r = (1 - u * u) * 95 * k + 28 * k;
+      d += `M${x + u * 300 * k - r} ${y - (1 - u * u) * 62 * k * next()}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+    }
+    return `<g fill="url(#cg)"><path d="${d}"/></g>`;
+  }).join('');
+})();
+const s4 = $('s4ui');
+labels(s4, '03 / COST', T.s4 + .95, '#0a1f66');
+const brackets = [[64, 96, '3px 0 0 3px'], [1812, 96, '3px 3px 0 0'], [64, 940, '0 0 3px 3px'], [1812, 940, '0 3px 3px 0']]
+  .map(([x, y, w]) => add(s4, `<div class="br" style="left:${x}px;top:${y}px;border-width:${w}"></div>`));
+type(s4, ['Made with ', ['zero credits']], T.s4 + .8, 34, 'top:158px;font-size:116px', 'hl');
+sticker(s4, 'bloom', 1546, 152, 80, 'var(--hot)', T.s4 + .75, '#fff');
+const stats = [[250, 'paid video credits', 0, '', 0], [730, 'frames drawn', 600, '', .12], [1210, 'of video', 20, 's', .24]].map(([x, label, value, unit, delay]) => {
+  const card = add(s4, `<div class="card" style="left:${x}px;top:390px;width:460px;height:360px;text-align:center"><div class="t" style="font-size:176px;color:var(--deep);margin-top:56px;font-variant-numeric:tabular-nums"></div><div class="t" style="font-size:44px;margin-top:12px;letter-spacing:-.02em"></div></div>`);
+  card.children[1].textContent = label;
+  return { card, number: card.children[0], value, unit, at: T.s4 + .8 + delay };
+});
+
+// ---- pixel-block dissolve: reveals a card block by block from the right ----
+const px = $('px').getContext('2d');
+function pixels(n, x, y, w, h, cell, k) {
+  if (k >= 1) { n.style.clipPath = 'none'; return; }
+  const tint = ['#fff', '#fff', '#9fd4f5', '#fff'], span = .42;
+  let d = '';
+  for (let j = 0; j < Math.ceil(h / cell); j++) for (let i = 0; i < Math.ceil(w / cell); i++) {
+    const u = (1 - (i + .5) * cell / w) * .72 - (j * cell / h) * .12 + .12;
+    const a = k - (u * (1 - span) / .84 + hash(i + 7, j + 3) * span * .55 + hash(i >> 2, (j >> 1) + 40) * span * .45) * .96;
+    if (a > 0) d += `M${i * cell} ${j * cell}h${cell + .5}v${cell + .5}h${-cell - .5}Z`;
+    if (a > -.07 && a < .05) {
+      px.globalAlpha = .75 * (1 - Math.abs(a + .01) / .06) * hash(i, j + 9);
+      px.fillStyle = tint[(i * 3 + j * 5) % 4];
+      px.fillRect(x + i * cell, y + j * cell, cell, cell);
+    }
+  }
+  px.globalAlpha = 1;
+  n.style.clipPath = d ? `path('${d}')` : 'inset(100%)';
+}
+
+// the chart slide leaves by breaking into blocks over the sky
+function breakApart(n, k) {
+  const c = 60;
+  let d = '';
+  for (let j = 0; j < 18; j++) for (let i = 0; i < 32; i++) {
+    const a = k * 1.08 - ((1 - (i + .5) / 32) * .62 + hash(i, j) * .2 + hash(i >> 2, j >> 1) * .18);
+    if (a < 0) d += `M${i * c} ${j * c}h${c + .5}v${c + .5}h${-c - .5}Z`;
+    if (Math.abs(a) < .06) {
+      px.globalAlpha = .8 * (1 - Math.abs(a) / .06);
+      px.fillStyle = ['#fff', '#9fd4f5', '#eae6f8'][(i + j * 2) % 3];
+      px.fillRect(i * c, j * c, c, c);
+    }
+  }
+  px.globalAlpha = 1;
+  n.style.clipPath = d ? `path('${d}')` : 'inset(100%)';
+}
+
+// ---- the drawn speaker: wide shot, then a close crop on the phrase boundary ----
+function speaker(t) {
+  const close = t >= T.close && t < T.s2;
+  const shot = close ? { scale: 1.62, x: -760, y: -330 } : { scale: 1, x: 0, y: 0 };
+  const zoom = 1 + .012 * (close ? t - T.close : t >= T.s5 ? t - T.s5 : t);
+  $('spk').style.transform = `translate(${shot.x}px,${shot.y}px) scale(${shot.scale}) translate(1300px,540px) scale(${zoom}) translate(-1300px,-540px)`;
+  $('room').style.filter = close ? 'blur(7px)' : 'blur(2.5px)';
+  const s = Math.sin, talk = .5 + .5 * s(t * 17) * s(t * 5.3 + 1);
+  const turn = (id, angle, x, y, dy = 0) => $(id).setAttribute('transform', `translate(0 ${dy}) rotate(${angle} ${x} ${y})`);
+  turn('head', 2.6 * s(t * 1.7) + 1.2 * s(t * 4.1), 1312, 650, 4 * s(t * 3.3));
+  turn('armL', 7 * s(t * 2.3) - 5, 1066, 952);
+  turn('armR', -7 * s(t * 2 + 1.2) + 5, 1556, 952);
+  $('torso').setAttribute('transform', `translate(0 ${3 * s(t * 1.6)})`);
+  const w = 30 - 7 * talk, h = 26 * talk;
+  $('mouth').setAttribute('d', `M${1313 - w} 576Q1313 ${588 - 6 * talk} ${1313 + w} 576Q1313 ${588 + h * 1.7} ${1313 - w} 576Z`);
+  $('brows').setAttribute('transform', `translate(0 ${-5 * Math.max(0, s(t * 2.1))})`);
+  const blink = t % 2.7, open = blink < .16 ? Math.abs(blink - .08) / .08 : 1;
+  for (const eye of document.querySelectorAll('.eye')) eye.setAttribute('ry', Math.max(1.2, 11 * open));
+}
+
+function render(t) {
+  px.clearRect(0, 0, 1920, 1080);
+  const wipe = .95, withSpeaker = t < T.s2 || t >= T.s5;
+  const show = (id, on) => { $(id).style.visibility = on ? 'visible' : 'hidden'; };
+  show('S1', withSpeaker);
+  show('S2', t >= T.s2 && t < T.s3);
+  show('S3', t >= T.s3 && t < T.s4 + wipe);
+  show('S4', t >= T.s4 && t < T.s5);
+  A.style.display = t < T.close ? '' : 'none';
+  B.style.display = t >= T.close && t < T.s2 ? '' : 'none';
+  C.style.display = t >= T.s5 ? '' : 'none';
+  for (const o of typed) o.letters.forEach((n, i) => { n.style.opacity = P(t, o.at + i / o.rate, .13); });
+  for (const { s, at, k } of stickers) {
+    const p = P(t, at, .45);
+    s.style.transform = `scale(${back(p)}) rotate(${lerp(-120, 0, eo(p)) + 9 * Math.sin(t * 1.5 + k)}deg)`;
+  }
+  if (withSpeaker) speaker(t);
+
+  if (t >= T.s2 && t < T.s3) {
+    const q = (t - T.s2) / (T.s3 - T.s2);
+    s2.style.transform = `scale(${1 + .035 * q})`;
+    $('g2').style.transform = `translate(${-30 * q}px,${-18 * q}px)`;
+    for (const { p, w, at } of pills) {
+      const a = eo(P(t, at, .3)), b = eo(P(t, at + .12, .6));
+      css(p, { width: `${lerp(132, w, b)}px`, opacity: a, transform: `scale(${lerp(.6, 1, a)})`, filter: a < 1 ? `blur(${8 * (1 - a)}px)` : 'none' });
+    }
+    dots.clearRect(0, 0, 1920, 1080);
+    dots.fillStyle = '#fff';
+    for (const [points, at] of trails) {
+      const k = eio(P(t, at, .75)) * points.length;
+      points.forEach(([x, y], i) => {
+        const a = clamp(k - i);
+        if (!a) return;
+        dots.globalAlpha = a;
+        dots.beginPath();
+        dots.arc(x, y, 3.2, 0, 7);
+        dots.fill();
+      });
+    }
+    dots.globalAlpha = 1;
+  }
+
+  if (t >= T.s3 && t < T.s4 + wipe) {
+    const q = (t - T.s3) / 4;
+    $('g3').style.transform = `translate(${-34 * q}px,${-12 * q}px)`;
+    pixels(head, 180, 130, 1560, 220, 24, P(t, T.s3 + .1, .8));
+    pixels(chart, 180, 382, 1560, 600, 24, P(t, T.s3 + .18, 1));
+    const k = eio(P(t, T.s3 + 1.35, 1.5)), f = u => 1 + 2 * Math.pow(u, 1.75), steps = Math.max(1, Math.round(k * 90));
+    let d = '';
+    for (let i = 0; i <= steps; i++) {
+      const u = k * i / steps;
+      d += `${i ? 'L' : 'M'}${(x0 + u * (x1 - x0 - 90)).toFixed(1)} ${gy(f(u)).toFixed(1)}`;
+    }
+    const x = x0 + k * (x1 - x0 - 90), y = gy(f(k)), on = P(t, T.s3 + 1.25, .25);
+    line.setAttribute('d', d);
+    line.style.opacity = on;
+    area.setAttribute('d', `${d}L${x} ${gy(1)}L${x0} ${gy(1)}Z`);
+    knob.setAttribute('transform', `translate(${x} ${y}) scale(${back(on) * (1 + .08 * Math.sin(t * 6))})`);
+    tag.textContent = `${Math.round(f(k) * 10) / 10}×`;
+    css(tag, { left: `${x - 250}px`, top: `${y - 122}px`, transform: `scale(${back(P(t, T.s3 + 1.6, .4))})`, transformOrigin: '100% 100%' });
+    // the slide is leaving: its half-eaten words are a transition, not something to read
+    $('S3').toggleAttribute('data-check-ignore', t >= T.s4);
+    if (t >= T.s4) breakApart($('S3'), P(t, T.s4, wipe));
+    else $('S3').style.clipPath = 'none';
+  }
+
+  if (t >= T.s4 && t < T.s5) {
+    const q = t - T.s4;
+    $('cl').style.transform = `translateX(${-16 * q}px)`;
+    $('hi').style.transform = `translateY(${-5 * q}px) scale(${1 + .006 * q})`;
+    for (const b of brackets) b.style.opacity = P(t, T.s4 + .9, .4);
+    for (const { card, number, value, unit, at } of stats) {
+      const k = eo(P(t, at, .6)), m = eo(P(t, at + .1, 1.1));
+      css(card, { opacity: clamp(k * 1.4), transform: `translateY(${lerp(90, 0, k) + 4 * Math.sin(t * 1.6 + at * 9)}px) scale(${lerp(.92, 1, k)})`, filter: k < .98 ? `blur(${14 * (1 - k)}px)` : 'none' });
+      number.textContent = `${Math.round(value * m)}${unit}`;
+    }
+  }
+
+  if (t >= T.s5) {
+    const s = T.s5, click = s + 2.05;
+    const k = eo(P(t, s + .6, .5)), j = eo(P(t, s + .85, .45));
+    const down = P(t, click - .08, .08) - P(t, click + .02, .16), m = eo(P(t, click + .05, .4));
+    css(bar, { opacity: k, transform: `translateY(${30 * (1 - k)}px)` });
+    css(button, { opacity: j, width: `${lerp(270, 372, m)}px`, background: t < click + .02 ? '#fff' : '#ce0f55', transform: `translateY(${24 * (1 - j)}px) scale(${1 - .07 * down})` });
+    follow.style.opacity = t < click + .02 ? 1 : 0;
+    following.style.opacity = P(t, click + .08, .2);
+    tick.setAttribute('stroke-dashoffset', 1 - eo(P(t, click + .2, .35)));
+    const a = eio(P(t, s + 1.1, .85)), b = eio(P(t, click + .45, .8));
+    const x = lerp(lerp(1600, 1124, a), 1454, b), y = lerp(lerp(640, 922, a), 1010, b) - 70 * Math.sin(Math.PI * a);
+    css(pointer, { left: `${x - 42}px`, top: `${y - 4}px`, opacity: P(t, s + 1.05, .2) * (1 - P(t, click + .95, .3)), transform: `scale(${1 - .13 * down}) rotate(${lerp(12, -6, a)}deg)` });
+  }
+}
+window.render = render;
+window.DURATION = DURATION;
+render(0);
+</script>
+</body>
+</html>

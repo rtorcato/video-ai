@@ -271,7 +271,8 @@ html[data-theme="dark"] {
 	border: 1px solid var(--jt-border);
 	border-radius: 14px;
 }
-.vai-stage img {
+.vai-stage img,
+.vai-stage video {
 	display: block;
 	width: 100%;
 	height: auto;

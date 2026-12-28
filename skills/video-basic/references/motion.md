@@ -4,6 +4,12 @@ Recipes for a punchier, type-led video: a serif italic key word inside a tight s
 
 Use them when the user asks for kinetic type, motion graphics, a social-style edit or "more movement", or when a beat is one sentence that would otherwise sit still. Leave them out of calm tutorials and terminal walkthroughs. Everything here is flat: no 3D.
 
+## Demos
+
+Four short videos made with these recipes; the [recipe table](#recipes) says which shows what. The `type` one is also a page you can copy: [`examples/kinetic-type`](../../../examples/kinetic-type/index.html).
+
+[type](https://media.torcato.dev/video-ai/motion/type.mp4) · [paper](https://media.torcato.dev/video-ai/motion/paper.mp4) · [route](https://media.torcato.dev/video-ai/motion/route.mp4) · [rail](https://media.torcato.dev/video-ai/motion/rail.mp4)
+
 ## Type
 
 - **Two voices in one headline.** A tight sans (Inter Tight 600 to 800, letter-spacing −0.045em) for the sentence, and Playfair Display Italic for the one word that carries it. One serif word or phrase per headline. More than that and nothing stands out.

@@ -112,7 +112,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        template: [default, gameshow, ledger, market, orbit, prompt, walkthrough, iphone-example, video-pro]
+        template: [default, gameshow, ledger, market, orbit, prompt, walkthrough, iphone-example, kinetic-type-example, generated-clips-example, video-pro]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -137,12 +137,15 @@ jobs:
           case "$TEMPLATE" in
             default) src=skills/video-basic/templates ;;
             iphone-example) src=examples/iphone-theft-protection ;;
+            kinetic-type-example) src=examples/kinetic-type ;;
+            generated-clips-example) src=examples/generated-clips ;;
             *) src="skills/video-basic/templates/$TEMPLATE" ;;
           esac
           t="$RUNNER_TEMP/page"
           mkdir -p "$t"
           cp "$src/index.html" "$t/"
           if [ -f "$src/beats.json" ]; then cp "$src/beats.json" "$t/"; fi
+          if [ -f "$src/clips.json" ]; then cp -r "$src/clips.json" "$src/clips" "$t/"; fi
           python skills/video-basic/scripts/render.py --offline --jobs 2 video "$t/index.html" "$t/out.mp4" 6
           frames=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 "$t/out.mp4")
           frames=${frames%,}

@@ -1,0 +1,66 @@
+{
+  "name": "Generated files sample",
+  "beats": [
+    {
+      "id": "b1",
+      "start": 0,
+      "end": 11,
+      "vo": "Two files from any tool, listed in clips.json and cut in with their credit."
+    }
+  ],
+  "overlayStyle": {
+    "style": "graphite",
+    "fps": 30,
+    "duration": 11,
+    "punch": 1.2,
+    "minGap": 1,
+    "fade": {
+      "in": 0.4,
+      "out": 0.6
+    },
+    "clips": [
+      {
+        "id": "harbour",
+        "file": "clips/harbour.png",
+        "in": 0,
+        "out": 4,
+        "source": "generated",
+        "tool": "none (drawn by hand for this sample)",
+        "prompt": "slow push in on a harbour at dawn",
+        "credits_spent": 0,
+        "licence": "own",
+        "credit": "Harbour: a drawing standing in for a generated file"
+      },
+      {
+        "id": "lighthouse",
+        "file": "clips/lighthouse.png",
+        "in": 0,
+        "out": 4,
+        "source": "generated",
+        "tool": "none (drawn by hand for this sample)",
+        "prompt": "a lighthouse at night, the beam turning",
+        "credits_spent": 0,
+        "licence": "own",
+        "credit": "Lighthouse: a drawing standing in for a generated file"
+      }
+    ],
+    "segments": [
+      {
+        "type": "clip",
+        "start": 1,
+        "end": 5,
+        "layout": "full",
+        "clip": "harbour",
+        "image": "clips/harbour.png"
+      },
+      {
+        "type": "clip",
+        "start": 6,
+        "end": 10,
+        "layout": "inset",
+        "clip": "lighthouse",
+        "image": "clips/lighthouse.png"
+      }
+    ]
+  }
+}
