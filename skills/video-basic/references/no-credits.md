@@ -6,7 +6,7 @@ This is the default path, and it needs no paid video credits. Your agent writes 
 
 | You want | How |
 |---|---|
-| Titles, cards, terminals, charts, diagrams, motion | The page itself: `SKILL.md`, `style.md`, `motion.md` |
+| Titles, cards, terminals, charts, diagrams, motion | The page itself: [`SKILL.md`](../SKILL.md), [`style.md`](style.md), [`motion.md`](motion.md) |
 | Yourself talking | Film it, then `render.py compose` puts the take in the camera box |
 | Your software as it really looks | The **video-capture** skill |
 | Narration | The **video-voice** skill: a local voice, or your own recording |

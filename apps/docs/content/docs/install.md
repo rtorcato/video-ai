@@ -5,6 +5,8 @@ description: Add the video-ai skills to your agent, and install what they need o
 
 # Install
 
+There are two ways to make a video: [with only the AI plan you already have](guides/no-credits.md), or with a few extra shots from [your Higgsfield credits](skills/video-generate.md). The install is the same, and nothing here costs credits.
+
 ```bash
 npx skills add rtorcato/video-ai
 ```
@@ -15,7 +17,44 @@ That works with Claude Code and any agent the skills CLI supports. To add one sk
 npx skills add rtorcato/video-ai --skill video-basic
 ```
 
+In Claude Code you can install it as a plugin instead:
+
+```text
+/plugin marketplace add rtorcato/video-ai
+/plugin install video-ai@video-ai
+```
+
 Or copy a folder from [`skills/`](https://github.com/rtorcato/video-ai/tree/main/skills) into your agent's skills directory (for Claude Code: `~/.claude/skills/`). On claude.ai, zip a skill folder and upload it in the skills settings.
+
+## Update
+
+video-ai has no version numbers. An install gets what's on `main` that day, and updating gets what's on `main` now. Use the line that matches how you installed it.
+
+**`npx skills add`:** it asks whether to update this project's skills or your global ones.
+
+```bash
+npx skills@latest update --source rtorcato/video-ai
+```
+
+**The Claude Code plugin:** run both, then `/reload-plugins` or start a new session.
+
+```bash
+claude plugin marketplace update video-ai
+claude plugin update video-ai@video-ai
+```
+
+**A copied folder:** delete the old folder and copy the new one. **On claude.ai:** zip the new folder and upload it in place of the old skill.
+
+**The `video-ai` command:** run the line for the tool you installed it with.
+
+```bash
+uv tool upgrade video-ai --reinstall   # installed with uv
+pipx reinstall video-ai                # installed with pipx
+```
+
+Don't use `pipx upgrade`: the version number never changes, so it says you already have the latest.
+
+If you installed the command from a checkout (`uv tool install .`), run `git pull` there, then `uv tool install --reinstall .`.
 
 ## What the skills need
 

@@ -62,9 +62,13 @@ const sidebars: SidebarsConfig = {
 			'Guides',
 			docs(
 				[
+					'no-credits',
 					'choose-your-editor',
 					'adding-a-style',
 					'copying-a-style',
+					'motion-and-type',
+					'clips',
+					'overlay-styles',
 					'editing-basic',
 					'editing-in-resolve',
 					'editing-in-capcut',

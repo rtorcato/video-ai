@@ -8,7 +8,7 @@ on:
       # The guides, skill pages and style pages are generated from these.
       - 'docs/**'
       - 'skills/**/SKILL.md'
-      - 'skills/video-basic/references/style.md'
+      - 'skills/video-basic/references/**'
       - 'skills/video-basic/templates/**'
       - 'skills/video-basic/scripts/fonts/**'
       - 'brand/**'

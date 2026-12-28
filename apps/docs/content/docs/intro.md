@@ -8,7 +8,12 @@ description: Agent skills that turn a software project into an explainer or show
 
 video-ai is a set of agent skills for making explainer and showcase videos for software projects: a talking head and animated UI cards. They're built for Claude and work with any agent that reads `SKILL.md` skills.
 
-Everything renders from HTML with headless Chrome and ffmpeg. You don't need a Remotion license, Adobe or paid AI video credits. If you have Higgsfield credits, one optional skill can use them.
+Everything renders from HTML with headless Chrome and ffmpeg. You don't need a Remotion license or Adobe.
+
+## Two ways to make a video
+
+- **With the AI plan you already have.** This is the default. Your agent writes the page, your machine renders it, and no paid video credits are spent. Your plan's usual limits still apply. See [A video without paid credits](guides/no-credits.md).
+- **With Higgsfield credits.** Optional. The same page, plus a few generated shots for what HTML can't draw. You see the price and say yes before each one. See [video-generate](skills/video-generate.md).
 
 ## The skills
 

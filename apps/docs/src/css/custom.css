@@ -588,3 +588,21 @@ html[data-theme="dark"] {
 		flex-direction: column;
 	}
 }
+
+/* The shared theme draws tables as `display: table`, so a wide one pushes the whole
+   page sideways on a phone. Scroll the table itself instead. */
+@media (max-width: 720px) {
+	article .markdown table {
+		display: block;
+		overflow-x: auto;
+	}
+	article .markdown table td {
+		min-width: 9em;
+		padding: 10px 12px;
+	}
+	/* The shared theme never wraps a first column, which leaves no room for the rest. */
+	article .markdown table td:first-child {
+		min-width: 7em;
+		white-space: normal;
+	}
+}

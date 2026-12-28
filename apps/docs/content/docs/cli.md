@@ -12,6 +12,8 @@ description: An optional command that lists and runs every video-ai script, and 
 Every skill works without it. Each `SKILL.md` runs from a copied folder with no CLI installed, and nothing in a skill depends on it. Install it only if you want the single entry point and `doctor`.
 :::
 
+There are two ways to make a video, and the command works for both: [with only the AI plan you already have](guides/no-credits.md), where nothing costs video credits, or with extra shots from [your Higgsfield credits](skills/video-generate.md), where `video-ai generate` shows the price first.
+
 ## Install
 
 With [uv](https://docs.astral.sh/uv/) or [pipx](https://pipx.pypa.io/):
@@ -44,7 +46,7 @@ Each subcommand passes everything after its name, untouched, to one script under
 |---|---|---|---|
 | `video-ai render` | `video-basic` | `render.py` | Film a page: stills, video, sheet, check, validate, kit, subs, clips, review, compose, grade |
 | `video-ai validate` | `video-basic` | `beats.py` | Check `beats.json` files; changes nothing |
-| `video-ai clips` | `video-basic` | `clips.py` | Check `clips.json` and cut its clips (`check` or `trim`); see the [clips guide](https://github.com/rtorcato/video-ai/blob/main/docs/CLIPS.md) |
+| `video-ai clips` | `video-basic` | `clips.py` | Check `clips.json` and cut its clips (`check` or `trim`); see the [clips guide](guides/clips.md) |
 | `video-ai subs` | `video-basic` | `subs.py` | SRT and WebVTT from the beats' `vo` lines |
 | `video-ai review` | `video-basic` | `review.py` | Write the local [review page](./review-page.md) |
 | `video-ai compose` | `video-basic` | `compose.py` | Put a recorded take into the page's camera box |
