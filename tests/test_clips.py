@@ -152,10 +152,13 @@ class Stills(unittest.TestCase):
         out = clips.trim({**c, "keep_audio": True}, self.dir, 640, 360, 25)
         v = probe(out, "width", "height", "r_frame_rate", "nb_read_frames", count=True)
         self.assertEqual((v["width"], v["height"], v["r_frame_rate"], int(v["nb_read_frames"])), (640, 360, "25/1", 100), name)
-        # the picture itself, not a black or garbled frame: the last frame is still red
-        px = subprocess.run(["ffmpeg", "-v", "error", "-sseof", "-0.2", "-i", str(out), "-frames:v", "1",
+        # the picture itself, not a black or garbled frame
+        self.assert_ends_red(out, name)
+
+    def assert_ends_red(self, video, what):
+        px = subprocess.run(["ffmpeg", "-v", "error", "-sseof", "-0.2", "-i", str(video), "-frames:v", "1",
                              "-vf", "scale=1:1,format=rgb24", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
-        self.assertTrue(px[0] > 200 and px[1] < 60 and px[2] < 60, (name, tuple(px)))
+        self.assertTrue(px[0] > 200 and px[1] < 60 and px[2] < 60, (what, tuple(px)))
 
     def trim_cli(self, name):
         """`clips.py trim` on a 4 s still, with a time limit: a loop that never ends fails instead of hanging."""
@@ -187,6 +190,19 @@ class Stills(unittest.TestCase):
             self.assertEqual(r.returncode, 0, (name, r.stderr[-300:]))
             frames = probe(r.stdout.strip(), "nb_read_frames", count=True)["nb_read_frames"]
             self.assertEqual(int(frames), 120, name)
+
+    def test_a_second_image_in_a_jpeg_does_not_take_over(self):
+        # a phone's HDR JPEG: the picture, then a smaller grey one (the gain map) appended to the same file
+        self.still("shot.jpg")
+        extra = self.dir / "src" / "gain.jpg"
+        for size, pix in (("320x240", "gray"), ("640x480", "gray"), ("1280x960", "yuvj420p")):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=white:size={size}",
+                            "-frames:v", "1", "-pix_fmt", pix, str(extra)], check=True)
+            both = (self.dir / "src" / "s.jpg").read_bytes() + extra.read_bytes()
+            (self.dir / "clips" / "shot.jpg").write_bytes(both)
+            r = self.trim_cli("shot.jpg")
+            self.assertEqual(r.returncode, 0, (size, pix, r.stderr[-300:]))
+            self.assert_ends_red(r.stdout.strip(), (size, pix))
 
     def test_a_still_ffmpeg_cannot_decode_fails_and_does_not_hang(self):
         self.still("good.png")

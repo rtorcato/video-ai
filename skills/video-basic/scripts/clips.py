@@ -161,7 +161,9 @@ def trim(clip, base, w=1920, h=1080, fps=30):
         # The picture is read once and repeated by the loop filter, so one ffmpeg can't decode ends the run
         # (the image reader's -loop retries it for ever). From stdin, the format comes from the content, not
         # the name, and a % in the name is not a frame number.
-        read, audio = ["-xerror", "-i", "pipe:0"], False
+        # -reinit_filter 0: a phone's HDR JPEG carries a second image of another size or format, which would
+        # otherwise restart the filters and take over the picture.
+        read, audio = ["-xerror", "-reinit_filter", "0", "-i", "pipe:0"], False
         vf = f"{size},loop=loop=-1:size=1,setpts=N/{fps}/TB,fps={fps}"
     else:
         read, audio = ["-ss", f"{clip['in']:.3f}", "-i", str(src)], clip.get("keep_audio")
