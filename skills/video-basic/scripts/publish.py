@@ -11,6 +11,9 @@ The thumbnail is the frame at t. Without t it uses the first beat marked "thumb"
 70% of the way in (after its entrance animation). The loop starts at `start` (default: the same beat's
 start) and runs `seconds` (default 4).
 
+PUBLISH.md gets a "Before you upload" note about YouTube's AI disclosure rule when the clips.json next to
+beats.json lists a generated clip that may look real (any with source "generated" and not "realistic": false).
+
 Chapters come from the beat starts, so they always match the video. YouTube only shows chapters when the
 first is at 00:00, there are at least 3, and each is at least 10 seconds, so beats shorter than
 --min-chapter (default 10; 0 keeps every beat) are folded into the chapter before them.
@@ -30,6 +33,7 @@ THUMB_W, THUMB_H = 1280, 720
 LOOP_W, LOOP_H, LOOP_FPS, LOOP_SECONDS = 640, 360, 15, 4.0
 MIN_CHAPTER = 10.0
 YT_TITLE_MAX = 100
+YT_AI_RULE = "https://support.google.com/youtube/answer/14328491"
 
 
 def plain(s):
@@ -100,10 +104,35 @@ def description(data):
     return [p for p in (intro, plain(data.get("url"))) if p]
 
 
-def publish_md(data, min_len=MIN_CHAPTER):
+def realistic_generated(folder):
+    """The generated clips in folder/clips.json that may look real. [] when there is no clips.json."""
+    src = Path(folder) / "clips.json"
+    if not src.is_file():
+        return []
+    import clips
+    try:
+        data = clips.load(src)
+    except clips.ClipsError as e:
+        raise SystemExit(str(e)) from None
+    return [c for c in data["clips"] if c["source"] == "generated" and c.get("realistic", True)]
+
+
+def disclosure(generated):
+    """The PUBLISH.md lines reminding about YouTube's rule, or [] with no generated clip to ask about."""
+    if not generated:
+        return []
+    names = ", ".join(f"`{c['id']}`" + (f" ({plain(c['tool'])})" if plain(c.get("tool")) else "") for c in generated)
+    return ["", "## Before you upload", "",
+            f"Generated footage that may look real: {names}. In YouTube Studio, under Attributes, set **AI use** to "
+            "Yes if the video makes a real person appear to say or do something they didn't, alters footage of a "
+            "real event or place, or shows a realistic scene that didn't happen. "
+            f"[YouTube's rule]({YT_AI_RULE})."]
+
+
+def publish_md(data, min_len=MIN_CHAPTER, generated=()):
     """The PUBLISH.md text: title options, then a description ready to paste, ending in the chapters."""
     chs = chapters(data, min_len)
-    out = ["# Publish kit", "", "## Title options", ""]
+    out = ["# Publish kit", *disclosure(generated), "", "## Title options", ""]
     out += [f"{i}. {t}" for i, t in enumerate(title_options(data), 1)]
     body = [p + "\n" for p in description(data)] + ["Chapters"] + [f"{stamp(s)} {label}" for s, label in chs]
     fence = "`" * max([3] + [len(r) + 1 for r in re.findall(r"`{3,}", "\n".join(body))])  # outlasts any ``` in beat text
@@ -203,6 +232,11 @@ def _load(path):
         raise SystemExit(str(e)) from None
 
 
+def _remind(generated):
+    if generated:
+        print(f"before you upload: {len(generated)} generated clip(s) may need YouTube's AI disclosure; see PUBLISH.md")
+
+
 def main(args, prepare, offline=False):
     """args = [mode, ...] after render.py's own options. prepare(page) checks beats.json, writes beats.js and
     copies fonts; it returns the beats or None."""
@@ -215,8 +249,10 @@ def main(args, prepare, offline=False):
     if mode == "publish":
         data = _load(src if src.suffix == ".json" else src.parent / "beats.json")
         out = Path(args[2]) if len(args) > 2 else src.parent / "PUBLISH.md"
-        out.write_text(publish_md(data, min_len), encoding="utf-8")
+        generated = realistic_generated(src.parent)
+        out.write_text(publish_md(data, min_len, generated), encoding="utf-8")
         print("wrote", out)
+        _remind(generated)
         return
 
     if not src.is_file():
@@ -237,7 +273,8 @@ def main(args, prepare, offline=False):
             raise SystemExit("kit needs a beats.json next to the page (PUBLISH.md is built from it)")
         d = Path(args[2]).resolve() if len(args) > 2 else src.parent
         os.makedirs(d, exist_ok=True)
-        (d / "PUBLISH.md").write_text(publish_md(data, min_len), encoding="utf-8")
+        generated = realistic_generated(src.parent)
+        (d / "PUBLISH.md").write_text(publish_md(data, min_len, generated), encoding="utf-8")
         t = pick_time(data)
         thumb(src, t, d / "thumb.jpg", offline)
         start = pick_time(data, 0)
@@ -245,3 +282,4 @@ def main(args, prepare, offline=False):
         loop(src, d / "loop.gif", start, secs, offline)
         loop(src, d / "loop.webm", start, secs, offline)
         print("publish kit in", d, "(PUBLISH.md, thumb.jpg, loop.gif, loop.webm)")
+        _remind(generated)

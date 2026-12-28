@@ -115,7 +115,7 @@ Two overlays show other people's material. They carry the credit and the source 
 | Field | Use |
 |---|---|
 | `clip` | An `id` from `clips.json`. Put the manifest's `clips` array in `overlayStyle.clips` and the segment takes its `credit` and `licence` from it. |
-| `credit`, `licence` | Set them on the segment to override the manifest, or to skip it. **`credit` is required: no credit, no render.** `create()` throws and `OverlayStyles.validate(config)` lists the reasons. The licence is shown in words ("Pexels licence", "Public domain", "CC BY 4.0", "Fair use · commentary" for `fair-use-claim`); `licenceLabel` sets your own. |
+| `credit`, `licence` | Set them on the segment to override the manifest, or to skip it. **`credit` is required: no credit, no render.** `create()` throws and `OverlayStyles.validate(config)` lists the reasons. The licence is shown in words ("Pexels licence", "Public domain", "CC BY 4.0", "Fair use · commentary" for `fair-use-claim`, "AI generated" for your own generated file from `clips.json`); `licenceLabel` sets your own. |
 | `layout` | `full` (default) or `inset`. Inset when the speaker is reacting to the clip, full when the clip carries the story. |
 | `frames` or `image` | The picture: a frame sequence (`{ "frames": "clip/%05d.jpg", "fps": 30, "count": N }`, made from the trimmed clip with `ffmpeg -i clips/.cache/<file>.mp4 clip/%05d.jpg`) or a still. With neither, a drawn placeholder. |
 | `clipAudio` | `mute` (default) or `duck`. `OV.audioPlan` lists each clip with its mode; `duck` is -18 dB under the voice, for example `ffmpeg ... -filter_complex "[1:a]volume=-18dB[c]; [0:a][c]amix"` over the same range. The page draws the picture only. |

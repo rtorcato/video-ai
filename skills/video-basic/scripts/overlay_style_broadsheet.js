@@ -223,14 +223,14 @@
 			const r = rise(u, d)
 			return `<div class="abs" style="left:900px;top:150px;width:860px;opacity:${r.v};transform:translateY(${r.y}px) rotate(-2.4deg)">
  <div class="card" style="padding:18px 18px 22px"><div style="height:480px;overflow:hidden">${E.clipPicture(s, u)}</div>
- <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;opacity:${fade(u, 0.5)}"><div style="font:italic 400 26px ${SERIF};color:var(--ink)"><span style="font:600 16px ${SANS};letter-spacing:.14em;color:var(--acc);font-style:normal;margin-right:12px">ARCHIVE</span>${esc(s.credit)}</div>
+ <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;opacity:${fade(u, 0.5)}"><div style="font:italic 400 26px ${SERIF};color:var(--ink)"><span style="font:600 16px ${SANS};letter-spacing:.14em;color:var(--acc);font-style:normal;margin-right:12px">${s.generated ? 'AI CLIP' : 'ARCHIVE'}</span>${esc(s.credit)}</div>
  <span class="mono" style="font-size:14px">${E.licence(s)}</span></div></div></div>`
 		}
 		// Full-bleed: a hard cut in and out. The credit tab follows 300 ms after the cut.
 		return `<div class="abs" style="inset:0">${E.clipPicture(s, u)}</div>
 <div class="abs card" style="left:110px;bottom:100px;display:${u < 0.3 ? 'none' : 'flex'};align-items:stretch;opacity:${fade(u, 0.3, 0.25)}">
  <div style="width:10px;background:var(--acc)"></div>
- <div style="padding:18px 30px 20px 24px"><div class="kicker" style="font-size:15px">Archive</div><div style="font:italic 400 40px/1.1 ${SERIF};margin-top:4px">${esc(s.credit)}</div></div>
+ <div style="padding:18px 30px 20px 24px"><div class="kicker" style="font-size:15px">${s.generated ? 'AI clip' : 'Archive'}</div><div style="font:italic 400 40px/1.1 ${SERIF};margin-top:4px">${esc(s.credit)}</div></div>
  <div style="border-left:1px solid ${DIM};padding:18px 24px;display:flex;align-items:flex-end"><span class="mono" style="font-size:14px">${E.licence(s)}</span></div></div>`
 	}
 

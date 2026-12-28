@@ -119,6 +119,8 @@ python3 clips.py trim clips.json --size 1920x1080 --fps 30   # frame-accurate cu
 
 `render.py video` runs the check first and refuses a clip with licence `unknown`, and `CC-BY-SA-*` unless you pass `--allow-sharealike`. Never set `fair-use-claim` yourself: that is the owner's call for each video. See [Clips and B-roll](../../docs/CLIPS.md).
 
+A file the user made with an AI tool (a video, or a still: `.png`, `.jpg`, `.webp`) goes in the same list with `"source": "generated"` and `"tool"` (required), plus `model`, `prompt` and `credits_spent` if they know them. Add `"realistic": false` only for drawn, animated or plainly unreal footage. A still shows for `out - in` seconds. This skill doesn't generate anything or spend credits.
+
 ### Themed overlay styles
 
 For the five-overlay look (word caption with a voice waveform, screen inset, lower third, ring-icon diagram, chapter title) in a themed style, start from `templates/overlay-styles/index.html` and read [Overlay styles](../../docs/OVERLAY-STYLES.md). Styles A (Graphite), B (Broadsheet) and C (Signal, loud: suits Shorts-style clips) ship; `overlay_rms.py` fills the waveform from the audio. To cut in outside material, use the `clip` and `source` overlays (`templates/overlay-clips/`): a clip needs its `credit` and a source card its `source` line or nothing renders, a card holds at most 2 highlights, and the tool never decides fair use (see [the docs](../../docs/OVERLAY-STYLES.md#clips-and-source-cards)).
@@ -130,6 +132,6 @@ For the five-overlay look (word caption with a voice waveform, screen inset, low
 ## 6. Deliver
 
 - Hand over the MP4 plus `index.html`, `beats.json` and the scripts so the video can be edited and re-rendered.
-- Publish kit: `python3 render.py kit index.html publish/` writes `thumb.jpg` (1280x720), `PUBLISH.md` (title options, a description and YouTube chapters taken from the beat starts, first at 00:00) and a short `loop.gif` + `loop.webm` for a README. Mark the thumbnail beat with `"thumb": true`; `thumb`, `publish` and `loop` make one piece each (see `publish.py`). Beats under 10 s fold into the chapter before them (`--min-chapter 0` keeps every beat). Review the titles and description before posting; they're drafts.
+- Publish kit: `python3 render.py kit index.html publish/` writes `thumb.jpg` (1280x720), `PUBLISH.md` (title options, a description and YouTube chapters taken from the beat starts, first at 00:00) and a short `loop.gif` + `loop.webm` for a README. Mark the thumbnail beat with `"thumb": true`; `thumb`, `publish` and `loop` make one piece each (see `publish.py`). If `PUBLISH.md` has a "Before you upload" note (generated footage that may look real), tell the user. Beats under 10 s fold into the chapter before them (`--min-chapter 0` keeps every beat). Review the titles and description before posting; they're drafts.
 - Say what's real (taken from the repo) and what's a placeholder.
 - The video is silent. The talking-head take supplies the audio once `render.py compose` puts it in (step 5), or add narration with the **video-voice** skill (retime first, then render, then mux). For a layered, editable timeline with the camera in its own track, use **video-pro**.

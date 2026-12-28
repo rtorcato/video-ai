@@ -90,6 +90,83 @@ class Shape(unittest.TestCase):
                 clips.load(p)
 
 
+class Generated(unittest.TestCase):
+    """source 'generated': the tool must be named. No real media needed."""
+
+    def problems(self, **over):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "clips").mkdir()
+            (d / "clips" / "hall.mp4").write_bytes(b"not a video")
+            (d / "clips.json").write_text(json.dumps(manifest(source="generated", **over)))
+            return clips.check(clips.load(d / "clips.json"), d)[0]
+
+    def test_a_named_tool_passes_with_or_without_the_other_fields(self):
+        self.assertEqual(self.problems(tool="Google Flow"), [])
+        self.assertEqual(self.problems(tool="Google Flow", model="Omni Flash", prompt="slow push in\nat dawn",
+                                       credits_spent=30, realistic=False), [])
+
+    def test_no_tool_is_refused(self):
+        for over in ({}, {"tool": ""}, {"tool": "   "}):
+            self.assertTrue(any("tool is empty" in p for p in self.problems(**over)), over)
+
+    def test_the_licence_gate_still_applies(self):
+        self.assertTrue(any("'unknown'" in p for p in self.problems(tool="Google Flow", licence="unknown")))
+
+    def test_bad_types_are_refused(self):
+        for over in ({"tool": 3}, {"tool": "a\nb"}, {"model": "a\x1bb"}, {"credits_spent": -1},
+                     {"credits_spent": "30"}, {"realistic": "no"}):
+            with self.assertRaises(clips.ClipsError, msg=over):
+                self.problems(**{"tool": "x", **over})
+
+    def test_other_sources_need_no_tool(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "clips").mkdir()
+            (d / "clips" / "hall.mp4").write_bytes(b"not a video")
+            self.assertEqual(clips.check(manifest(), d)[0], [])
+
+
+@unittest.skipUnless(HAVE_FFMPEG, "needs ffmpeg and ffprobe")
+class Stills(unittest.TestCase):
+    """An image is a clip that shows for out - in seconds."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        (self.dir / "clips").mkdir()
+
+    def still(self, name):
+        src = self.dir / "src" / ("s" + Path(name).suffix.lower())
+        src.parent.mkdir(exist_ok=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red:size=640x480", "-frames:v", "1",
+                        str(src)], check=True)
+        shutil.copy(src, self.dir / "clips" / name)
+        return {**CLIP, "file": f"clips/{name}", "in": 0, "out": 4, "source": "generated", "tool": "ChatGPT"}
+
+    def check_trim(self, name):
+        c = self.still(name)
+        self.assertEqual(clips.check({"version": 1, "clips": [c]}, self.dir), ([], []), name)
+        out = clips.trim({**c, "keep_audio": True}, self.dir, 640, 360, 25)
+        v = probe(out, "width", "height", "r_frame_rate", "nb_read_frames", count=True)
+        self.assertEqual((v["width"], v["height"], v["r_frame_rate"], int(v["nb_read_frames"])), (640, 360, "25/1", 100), name)
+        # the picture itself, not a black or garbled frame: the last frame is still red
+        px = subprocess.run(["ffmpeg", "-v", "error", "-sseof", "-0.2", "-i", str(out), "-frames:v", "1",
+                             "-vf", "scale=1:1,format=rgb24", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+        self.assertTrue(px[0] > 200 and px[1] < 60 and px[2] < 60, (name, tuple(px)))
+
+    def test_png_and_jpeg_stills_check_and_trim(self):
+        for name in ("shot.png", "shot.jpg", "shot.JPEG"):
+            self.check_trim(name)
+
+    def test_a_percent_in_the_name_is_not_a_frame_number(self):
+        self.check_trim("take%03d.png")
+
+    def test_a_missing_still_is_refused(self):
+        problems, _ = clips.check(manifest(file="clips/nope.png"), self.dir)
+        self.assertTrue(any("file not found" in p for p in problems))
+
+
 class Gate(unittest.TestCase):
     """Rules that need no real video: the file only has to exist (ffprobe can't read it, so the range check is skipped)."""
 

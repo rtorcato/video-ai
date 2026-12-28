@@ -170,6 +170,21 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(self.page.evaluate("OverlayStyles.validate(CFG)"), [])
         self.assertIn("Aerial, data centre build", self.text(14))
 
+    def test_a_generated_file_is_not_tagged_own_footage(self):
+        made = {"id": "site", "credit": "Generated with Google Flow", "licence": "own", "source": "generated"}
+        for style in THEMES:
+            for layout in ("full", "inset"):
+                seg = [{"type": "clip", "start": 12, "end": 17, "layout": layout, "clip": "site"}]
+                self.load(style, segments=seg, clips=[made])
+                text = self.text(14).lower()
+                self.assertIn("ai generated", text, (style, layout))
+                self.assertNotIn("own footage", text, (style, layout))
+                self.assertNotIn("archive", text, (style, layout))
+                self.load(style, segments=seg, clips=[{**made, "source": "local"}])
+                text = self.text(14).lower()
+                self.assertIn("own footage", text, (style, layout))
+                self.assertNotIn("ai generated", text, (style, layout))
+
     def test_a_source_card_with_no_source_line_does_not_render(self):
         self.load("graphite")
         for field in ("article", "quote"):
