@@ -105,6 +105,11 @@
 			if (c) {
 				if (r.credit === undefined) r.credit = c.credit
 				if (r.licence === undefined) r.licence = c.licence
+				// "Archive" and "Own footage" would be wrong on screen for a file an AI tool made.
+				if (c.source === 'generated') {
+					r.generated = true
+					if (r.licenceLabel === undefined && r.licence === 'own') r.licenceLabel = 'AI generated'
+				}
 			}
 		}
 		if (seg.type === 'source') {

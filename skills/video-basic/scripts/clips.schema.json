@@ -25,7 +25,7 @@
         "file": {
           "type": "string",
           "minLength": 1,
-          "description": "Source file, relative to clips.json."
+          "description": "Source file, relative to clips.json: a video, or a still (.png, .jpg, .jpeg, .webp)."
         },
         "in": {
           "type": "number",
@@ -35,9 +35,26 @@
         "out": {
           "type": "number",
           "exclusiveMinimum": 0,
-          "description": "Trim end in the source, seconds."
+          "description": "Trim end in the source, seconds. For a still, out - in is how long it shows."
         },
-        "source": { "enum": ["local", "pexels", "pixabay", "wikimedia", "archive", "nasa", "url"] },
+        "source": {
+          "enum": ["local", "pexels", "pixabay", "wikimedia", "archive", "nasa", "url", "generated"]
+        },
+        "tool": {
+          "type": "string",
+          "description": "The tool that made a generated file. Required when source is 'generated'."
+        },
+        "model": { "type": "string", "description": "The model the tool used." },
+        "prompt": { "type": "string", "description": "What the tool was asked for." },
+        "credits_spent": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Credits this file cost, failed takes included."
+        },
+        "realistic": {
+          "type": "boolean",
+          "description": "Generated files only. false for drawn, animated or plainly unreal footage; otherwise the publish kit reminds you about YouTube's disclosure rule."
+        },
         "original_url": { "type": "string" },
         "creator": { "type": "string" },
         "creator_url": { "type": "string" },

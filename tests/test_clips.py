@@ -5,7 +5,9 @@ Run from the repo root: python -m unittest discover -s tests
 """
 import copy
 import json
+import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -88,6 +90,137 @@ class Shape(unittest.TestCase):
             p.write_text("{")
             with self.assertRaises(clips.ClipsError):
                 clips.load(p)
+
+
+class Generated(unittest.TestCase):
+    """source 'generated': the tool must be named. No real media needed."""
+
+    def problems(self, **over):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "clips").mkdir()
+            (d / "clips" / "hall.mp4").write_bytes(b"not a video")
+            (d / "clips.json").write_text(json.dumps(manifest(source="generated", **over)))
+            return clips.check(clips.load(d / "clips.json"), d)[0]
+
+    def test_a_named_tool_passes_with_or_without_the_other_fields(self):
+        self.assertEqual(self.problems(tool="Google Flow"), [])
+        self.assertEqual(self.problems(tool="Google Flow", model="Omni Flash", prompt="slow push in\nat dawn",
+                                       credits_spent=30, realistic=False), [])
+
+    def test_no_tool_is_refused(self):
+        for over in ({}, {"tool": ""}, {"tool": "   "}):
+            self.assertTrue(any("tool is empty" in p for p in self.problems(**over)), over)
+
+    def test_the_licence_gate_still_applies(self):
+        self.assertTrue(any("'unknown'" in p for p in self.problems(tool="Google Flow", licence="unknown")))
+
+    def test_bad_types_are_refused(self):
+        for over in ({"tool": 3}, {"tool": "a\nb"}, {"model": "a\x1bb"}, {"credits_spent": -1},
+                     {"credits_spent": "30"}, {"realistic": "no"}):
+            with self.assertRaises(clips.ClipsError, msg=over):
+                self.problems(**{"tool": "x", **over})
+
+    def test_other_sources_need_no_tool(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "clips").mkdir()
+            (d / "clips" / "hall.mp4").write_bytes(b"not a video")
+            self.assertEqual(clips.check(manifest(), d)[0], [])
+
+
+@unittest.skipUnless(HAVE_FFMPEG, "needs ffmpeg and ffprobe")
+class Stills(unittest.TestCase):
+    """An image is a clip that shows for out - in seconds."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        (self.dir / "clips").mkdir()
+
+    def still(self, name):
+        src = self.dir / "src" / ("s" + Path(name).suffix.lower())
+        src.parent.mkdir(exist_ok=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red:size=640x480", "-frames:v", "1",
+                        str(src)], check=True)
+        shutil.copy(src, self.dir / "clips" / name)
+        return {**CLIP, "file": f"clips/{name}", "in": 0, "out": 4, "source": "generated", "tool": "ChatGPT"}
+
+    def check_trim(self, name):
+        c = self.still(name)
+        self.assertEqual(clips.check({"version": 1, "clips": [c]}, self.dir), ([], []), name)
+        out = clips.trim({**c, "keep_audio": True}, self.dir, 640, 360, 25)
+        v = probe(out, "width", "height", "r_frame_rate", "nb_read_frames", count=True)
+        self.assertEqual((v["width"], v["height"], v["r_frame_rate"], int(v["nb_read_frames"])), (640, 360, "25/1", 100), name)
+        # the picture itself, not a black or garbled frame
+        self.assert_ends_red(out, name)
+
+    def assert_ends_red(self, video, what):
+        px = subprocess.run(["ffmpeg", "-v", "error", "-sseof", "-0.2", "-i", str(video), "-frames:v", "1",
+                             "-vf", "scale=1:1,format=rgb24", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+        self.assertTrue(px[0] > 200 and px[1] < 60 and px[2] < 60, (what, tuple(px)))
+
+    def trim_cli(self, name):
+        """`clips.py trim` on a 4 s still, with a time limit: a loop that never ends fails instead of hanging."""
+        (self.dir / "clips.json").write_text(json.dumps(manifest(file=f"clips/{name}", **{"in": 0, "out": 4})))
+        cmd = [sys.executable, str(SCRIPTS / "clips.py"), "trim", str(self.dir / "clips.json"), "--size", "320x180"]
+        # its own process group, so the time limit stops the ffmpeg it started too
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+        try:
+            out, err = p.communicate(timeout=60)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            p.communicate()
+            self.fail(f"trim of {name} did not end")
+        return subprocess.CompletedProcess(cmd, p.returncode, out, err)
+
+    def test_png_and_jpeg_stills_check_and_trim(self):
+        for name in ("shot.png", "shot.jpg", "shot.JPEG"):
+            self.check_trim(name)
+
+    def test_a_percent_in_the_name_is_not_a_frame_number(self):
+        self.check_trim("take%03d.png")
+
+    def test_the_format_comes_from_the_content_not_the_name(self):
+        for name, real in (("shot.png", "jpg"), ("shot.jpg", "png")):
+            self.still(name)
+            self.still(f"real.{real}")
+            shutil.copy(self.dir / "clips" / f"real.{real}", self.dir / "clips" / name)
+            r = self.trim_cli(name)
+            self.assertEqual(r.returncode, 0, (name, r.stderr[-300:]))
+            frames = probe(r.stdout.strip(), "nb_read_frames", count=True)["nb_read_frames"]
+            self.assertEqual(int(frames), 120, name)
+
+    def test_a_second_image_in_a_jpeg_does_not_take_over(self):
+        # a phone's HDR JPEG: the picture, then a smaller grey one (the gain map) appended to the same file
+        self.still("shot.jpg")
+        extra = self.dir / "src" / "gain.jpg"
+        for size, pix in (("320x240", "gray"), ("640x480", "gray"), ("1280x960", "yuvj420p")):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=white:size={size}",
+                            "-frames:v", "1", "-pix_fmt", pix, str(extra)], check=True)
+            both = (self.dir / "src" / "s.jpg").read_bytes() + extra.read_bytes()
+            (self.dir / "clips" / "shot.jpg").write_bytes(both)
+            r = self.trim_cli("shot.jpg")
+            self.assertEqual(r.returncode, 0, (size, pix, r.stderr[-300:]))
+            self.assert_ends_red(r.stdout.strip(), (size, pix))
+
+    def test_a_still_ffmpeg_cannot_decode_fails_and_does_not_hang(self):
+        self.still("good.png")
+        self.still("good.jpg")
+        png_ = (self.dir / "clips" / "good.png").read_bytes()
+        jpg = (self.dir / "clips" / "good.jpg").read_bytes()
+        bad = {"text.png": b"not an image\n" * 50, "empty.png": b"", "cut.png": png_[:len(png_) // 2],
+               "cut.jpg": jpg[:len(jpg) // 2], "header.jpg": jpg[:3]}
+        for name, data in bad.items():
+            (self.dir / "clips" / name).write_bytes(data)
+            r = self.trim_cli(name)
+            self.assertNotEqual(r.returncode, 0, name)
+            self.assertIn("ffmpeg failed trimming", r.stderr, name)
+            self.assertEqual(list((self.dir / "clips" / ".cache").glob("*.mp4")), [], name)
+
+    def test_a_missing_still_is_refused(self):
+        problems, _ = clips.check(manifest(file="clips/nope.png"), self.dir)
+        self.assertTrue(any("file not found" in p for p in problems))
 
 
 class Gate(unittest.TestCase):

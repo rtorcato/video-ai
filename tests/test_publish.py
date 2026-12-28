@@ -3,7 +3,10 @@ need Chrome and ffmpeg; CI's render smoke test runs `render.py kit` for those.)
 
 Run from the repo root: python -m unittest discover -s tests
 """
+import json
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -42,6 +45,47 @@ class ChapterTest(unittest.TestCase):
 
     def test_stamps(self):
         self.assertEqual([publish.stamp(s) for s in (0, 59.9, 61, 3725)], ["00:00", "00:59", "01:01", "1:02:05"])
+
+
+class DisclosureTest(unittest.TestCase):
+    """PUBLISH.md reminds about YouTube's AI rule when clips.json lists a generated clip that may look real."""
+
+    CLIP = {"id": "harbour", "file": "clips/harbour.mp4", "in": 0, "out": 5, "source": "generated",
+            "tool": "Google Flow", "licence": "own"}
+
+    def publish(self, *clips_, raw=None):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "beats.json").write_text(json.dumps(make([12, 12, 12])))
+            if clips_ or raw is not None:
+                (d / "clips.json").write_text(raw if raw is not None else json.dumps({"version": 1, "clips": list(clips_)}))
+            r = subprocess.run([sys.executable, str(ROOT / "skills" / "video-basic" / "scripts" / "render.py"), "publish",
+                                str(d / "beats.json")], capture_output=True, text=True)
+            md = d / "PUBLISH.md"
+            return r, md.read_text() if md.is_file() else ""
+
+    def test_a_generated_clip_gets_the_note(self):
+        for extra in ({}, {"realistic": True}):
+            r, md = self.publish({**self.CLIP, **extra})
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("## Before you upload", md)
+            self.assertIn("`harbour` (Google Flow)", md)
+            self.assertIn(publish.YT_AI_RULE, md)
+            self.assertIn("before you upload", r.stdout)
+
+    def test_no_note_without_a_realistic_generated_clip(self):
+        own = {**self.CLIP, "source": "local"}
+        for clips_ in ((), (own,), ({**self.CLIP, "realistic": False},)):
+            r, md = self.publish(*clips_)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertNotIn("Before you upload", md, clips_)
+            self.assertNotIn("before you upload", r.stdout)
+
+    def test_a_broken_clips_json_stops_rather_than_drop_the_note(self):
+        r, md = self.publish(raw="{")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("not valid JSON", r.stderr)
+        self.assertEqual(md, "")
 
 
 class TextTest(unittest.TestCase):

@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- `video-basic` accepts generated files from any tool: `clips.json` takes `source: "generated"` with `tool` (required), `model`, `prompt`, `credits_spent` and `realistic`, and stills (`.png`, `.jpg`, `.webp`) as clips. `PUBLISH.md` reminds you about YouTube's AI disclosure rule when a generated file may look real. See `docs/CLIPS.md`.
 - `video-basic` motion and kinetic type guide (`references/motion.md`): type pairing, graphics, 19 tested `render(t)` recipes, talking-head rules and pitfalls. Playfair Display Italic (OFL) is vendored with the other fonts.
 - `video-basic` overlay style B, Broadsheet (`overlay_style_broadsheet.js`): light editorial paper cards with an ink top rule, Newsreader serif (OFL, newly vendored) with the current word italic, underlined 4 px and emerald, a thin-line waveform, a printed-photo screen inset, numbered ring nodes and a full paper chapter page. Same five overlays and timeline as style A; choose it with `overlayStyle.style: "broadsheet"`. Docs in `docs/OVERLAY-STYLES.md`.
 - `video-basic` overlay style C, Signal (`overlay_style_signal.js`): bold flat look with lime and black, Archivo 900 wide caps, a pill per caption word with a bigger lime current-word pill, hard offset shadows, 250 ms scale pop, and a full lime chapter screen with a circular speaker cut-out. No blur, glow, transparency or gradients (tested). Choose it with `overlayStyle.style: "signal"`. Docs in `docs/OVERLAY-STYLES.md`.

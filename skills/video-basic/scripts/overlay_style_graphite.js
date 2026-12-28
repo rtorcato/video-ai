@@ -226,7 +226,7 @@
 <div class="abs" style="left:70px;top:60px;right:70px;bottom:60px"><div class="brk" style="inset:0"><i></i><i></i><i></i><i></i></div></div>
 <div class="abs glass" style="left:110px;bottom:110px;padding:18px 26px 18px 22px;display:flex;align-items:center;gap:20px;${E.blurIn(u, 0.3)}">
  <span style="width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 14px var(--acc)"></span>
- <div><div class="label" style="font-size:15px">Archive clip</div><div style="font:400 40px/1.05 ${SERIF};margin-top:4px">${esc(s.credit)}</div></div>
+ <div><div class="label" style="font-size:15px">${s.generated ? 'AI clip' : 'Archive clip'}</div><div style="font:400 40px/1.05 ${SERIF};margin-top:4px">${esc(s.credit)}</div></div>
  <div class="mono" style="font-size:15px;margin-left:16px;align-self:flex-end;color:var(--mute)">${E.licence(s)}</div></div>`
 	}
 
