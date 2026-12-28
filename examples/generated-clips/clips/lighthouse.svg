@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<title>A lighthouse at night</title>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1330"/><stop offset="1" stop-color="#2f4f86"/></linearGradient></defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<g fill="#eae6f8"><circle cx="220" cy="140" r="4"/><circle cx="520" cy="260" r="3"/><circle cx="760" cy="110" r="4"/><circle cx="1540" cy="190" r="3"/><circle cx="1760" cy="90" r="4"/><circle cx="1680" cy="380" r="3"/></g>
+<path d="M990 330 60 140v380Z" fill="#ffe9ad" opacity=".28"/><path d="M990 330l870-170v340Z" fill="#ffe9ad" opacity=".16"/>
+<path d="M0 820c260-60 520-40 760 10 90-90 320-120 480-30 240-50 480-30 680 20v260H0Z" fill="#131a36"/>
+<path d="M910 800l32-430h96l32 430Z" fill="#eae6f8"/><path d="M922 640h136l6 80H916ZM936 450h108l6 80H930Z" fill="#ce0f55"/>
+<rect x="924" y="352" width="132" height="22" fill="#0b1020"/><rect x="948" y="292" width="84" height="62" fill="#ffe9ad"/><path d="M936 292l54-58 54 58Z" fill="#ce0f55"/>
+<rect x="972" y="730" width="36" height="70" rx="18" fill="#0b1020"/>
+<path d="M0 930c320-40 640 40 960 10s640-60 960-10v150H0Z" fill="#0a0f24"/>
+</svg>

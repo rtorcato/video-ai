@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<title>A harbour at dawn</title>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f6b"/><stop offset=".6" stop-color="#c2668f"/><stop offset="1" stop-color="#ffb470"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a86"/><stop offset="1" stop-color="#141b3c"/></linearGradient></defs>
+<rect width="1920" height="680" fill="url(#sky)"/><circle cx="1240" cy="650" r="110" fill="#ffe0a3"/>
+<rect y="650" width="1920" height="430" fill="url(#sea)"/>
+<path d="M0 650V560l90-20v-70h60v60l130-10v-90h50v90l120 10 60 40v80Z" fill="#1c1f46"/>
+<g fill="#ffd38a"><rect x="110" y="500" width="14" height="18"/><rect x="220" y="560" width="14" height="18"/><rect x="340" y="480" width="14" height="18"/><rect x="420" y="590" width="14" height="18"/></g>
+<g stroke="#ffe0a3" stroke-width="8" stroke-linecap="round" opacity=".55"><path d="M1150 700h180M1190 750h110M1120 810h90M1260 860h130M1170 930h70"/></g>
+<g fill="#10122b"><path d="M620 800h330l-44 66H668Z"/><path d="M780 796V520l150 250h-138Z"/><path d="M764 796V580l-110 190h98Z"/></g>
+<g fill="#10122b"><path d="M1480 760h230l-30 44h-166Z"/><rect x="1586" y="600" width="10" height="160"/><path d="M1596 610l80 130h-80Z"/></g>
+</svg>

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "clips": [
+    {
+      "id": "harbour",
+      "file": "clips/harbour.png",
+      "in": 0,
+      "out": 4,
+      "source": "generated",
+      "tool": "none (drawn by hand for this sample)",
+      "prompt": "slow push in on a harbour at dawn",
+      "credits_spent": 0,
+      "licence": "own",
+      "credit": "Harbour: a drawing standing in for a generated file"
+    },
+    {
+      "id": "lighthouse",
+      "file": "clips/lighthouse.png",
+      "in": 0,
+      "out": 4,
+      "source": "generated",
+      "tool": "none (drawn by hand for this sample)",
+      "prompt": "a lighthouse at night, the beam turning",
+      "credits_spent": 0,
+      "licence": "own",
+      "credit": "Lighthouse: a drawing standing in for a generated file"
+    }
+  ]
+}

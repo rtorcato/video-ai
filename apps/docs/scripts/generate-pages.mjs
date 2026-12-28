@@ -171,8 +171,21 @@ function readMinutes(md) {
 	return Math.max(1, Math.round(md.split(/\s+/).length / 220))
 }
 
+/** The motion guide's line of demo links becomes one player per link. Nothing plays by itself. */
+function demoPlayers(body) {
+	return body.replace(/^\[\w+\]\(https:\/\/media\.torcato\.dev\/[^\n]*\.mp4\)$/m, (line) =>
+		[...line.matchAll(/\[(\w+)\]\(([^)]+)\)/g)]
+			.map(
+				([, name, url]) =>
+					`<figure class="vai-stage"><video controls preload="metadata" playsinline src="${url}" aria-label="The ${name} demo"></video><figcaption class="vai-stage__bar"><span>${name} demo, silent</span></figcaption></figure>`
+			)
+			.join('\n')
+	)
+}
+
 /** Extras the mockup adds to one guide: the admonition and the base-template grid. */
 function guideExtras(slug, body, styles) {
+	if (slug === 'motion-and-type') return demoPlayers(body)
 	if (slug !== 'adding-a-style') return body
 	let out = body.replace(
 		/^This is for adding a look to the repo\. To make one video look like a channel you like, use (\[[^\]]+\]\([^)]+\)) instead\.$/m,
