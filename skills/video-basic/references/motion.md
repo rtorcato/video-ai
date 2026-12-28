@@ -138,7 +138,8 @@ Each pill opens from its number. The dots run to the result, which appears last.
 
 ```js
 const pill = (x, y, w, n, label, at) => {
-  const p = add(stage, `<div class="pill kt" style="left:${x}px;top:${y}px"><b>${n}</b><span></span></div>`);
+  const p = add(stage, `<div class="pill kt" style="left:${x}px;top:${y}px"><b></b><span></span></div>`);
+  p.querySelector('b').textContent = n;
   p.querySelector('span').textContent = label;
   return { p, w, at };
 };
@@ -280,11 +281,12 @@ Segments fill as the number counts up. Use `font-variant-numeric: tabular-nums` 
 
 ```js
 const R = 230, at = a => `${(R * Math.sin(a)).toFixed(1)} ${(-R * Math.cos(a)).toFixed(1)}`;
-const svg = add(stage, `<svg style="position:absolute;left:680px;top:260px" width="560" height="560" viewBox="-280 -280 560 560">${Array.from({ length: 12 }, (_, i) => `<path d="M${at((i + .12) / 12 * 2 * Math.PI)}A${R} ${R} 0 0 1 ${at((i + .88) / 12 * 2 * Math.PI)}" fill="none" stroke="var(--pill)" stroke-width="54"/>`).join('')}<text text-anchor="middle" y="44" font-size="128" font-family="Inter Tight" font-weight="600" fill="var(--ink)" style="font-variant-numeric:tabular-nums"></text></svg>`);
-const parts = [...svg.querySelectorAll('path')], text = svg.querySelector('text');
+const svg = add(stage, `<svg style="position:absolute;left:680px;top:260px" width="560" height="560" viewBox="-280 -280 560 560">${Array.from({ length: 12 }, (_, i) => `<path d="M${at((i + .12) / 12 * 2 * Math.PI)}A${R} ${R} 0 0 1 ${at((i + .88) / 12 * 2 * Math.PI)}" fill="none" stroke="var(--pill)" stroke-width="54"/>`).join('')}</svg>`);
+const parts = [...svg.querySelectorAll('path')];
+const number = add(stage, '<div class="kt" style="left:680px;top:473px;width:560px;text-align:center;font-size:128px;font-variant-numeric:tabular-nums"></div>');
 function draw(t) {
   const k = eo(P(t, .3, 1.3));
-  text.textContent = `${Math.round(50 * k)}%`;
+  number.textContent = `${Math.round(50 * k)}%`;
   parts.forEach((p, i) => p.setAttribute('stroke', k * 6 > i + .5 ? 'var(--accent)' : 'var(--pill)'));
 }
 ```
@@ -295,7 +297,7 @@ The position is a sum of eased steps, so the rail rests on each card and whips t
 
 ```js
 const view = add(stage, '<div style="position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform:rotate(-5deg) scale(1.04)"></div>');
-const lane = add(view, '<div style="position:absolute;left:0;top:0;width:1920px;height:1080px"></div>');
+const lane = add(view, '<div data-check-ignore style="position:absolute;left:0;top:0;width:1920px;height:1080px"></div>'); // the next card waits off screen
 const cards = ['Shoot it', 'Cut it', 'Send it'].map(label => {
   const n = add(lane, '<div class="kt" style="left:0;top:240px;width:1180px;height:600px;border-radius:48px;background:var(--accent);color:#fff;font-size:150px;text-align:center;line-height:600px"></div>');
   n.textContent = label;
@@ -316,11 +318,17 @@ Vertical strips roll from the first poster to the second, alternating direction.
 
 ```js
 const N = 12, W = 1500, H = 800, sw = W / N;
-const poster = (bg, ink, label, left, top) => `<div class="kt" style="left:${left}px;top:${top}px;width:${W}px;height:${H}px;background:${bg};color:${ink};font-size:200px;text-align:center;line-height:${H}px">${label}</div>`;
+const poster = (parent, bg, ink, label, cls, left, top) => {
+  const n = add(parent, `<div class="kt" style="left:${left}px;top:${top}px;width:${W}px;height:${H}px;background:${bg};color:${ink};font-size:200px;text-align:center;line-height:${H}px"></div>`);
+  word(n, label, cls);
+};
 const strips = Array.from({ length: N }, (_, i) => {
   const dir = i % 2 ? 1 : -1;
-  const n = add(stage, `<div style="position:absolute;left:${210 + i * sw}px;top:140px;width:${sw + 1}px;height:${H}px;overflow:hidden"><div data-check-ignore style="position:absolute;left:0;top:0">${poster('var(--pill)', 'var(--ink)', 'Before', -i * sw, 0)}${poster('var(--accent)', '#fff', '<i class="pf">after</i>', -i * sw, -dir * H)}</div></div>`);
-  return { reel: n.firstElementChild, dir };
+  const n = add(stage, `<div style="position:absolute;left:${210 + i * sw}px;top:140px;width:${sw + 1}px;height:${H}px;overflow:hidden"><div data-check-ignore style="position:absolute;left:0;top:0"></div></div>`);
+  const reel = n.firstElementChild;
+  poster(reel, 'var(--pill)', 'var(--ink)', 'Before', '', -i * sw, 0);
+  poster(reel, 'var(--accent)', '#fff', 'after', 'pf', -i * sw, -dir * H);
+  return { reel, dir };
 });
 function draw(t) {
   strips.forEach(({ reel, dir }, i) => { reel.style.transform = `translateY(${dir * H * eio(P(t, .8 + i * .045, .75))}px)`; });
@@ -335,7 +343,7 @@ Old computers open windows in steps, not smoothly. Then everything arcs into one
 const step = (k, n) => Math.ceil(k * n) / n;
 const windows = Array.from({ length: 12 }, (_, i) => {
   const x = 60 + hash(i, 4) * 1380, y = 40 + hash(i, 6) * 660;
-  const n = add(stage, '<div class="kt" style="width:420px;height:300px;border:5px solid var(--ink);border-radius:14px;background:#fff;font-size:34px;line-height:64px;padding-left:20px;box-shadow:10px 10px 0 var(--ink)"></div>');
+  const n = add(stage, '<div data-check-ignore class="kt" style="width:420px;height:300px;border:5px solid var(--ink);border-radius:14px;background:#fff;font-size:34px;line-height:64px;padding-left:20px;box-shadow:10px 10px 0 var(--ink)"></div>');
   n.textContent = `idea-${i + 1}.txt`;
   Object.assign(n.style, { left: `${x}px`, top: `${y}px` });
   return { n, x, y, at: .2 + i * .12 };
@@ -368,7 +376,8 @@ function draw(t) {
       const at = p.at + j * .35, now = t >= at && (j === p.words.length - 1 || t < at + .35);
       n.style.opacity = t >= at ? 1 : .32;
       n.style.background = now ? 'var(--pill)' : 'transparent';
-      n.style.transform = `scale(${1 + .1 * Math.sin(Math.PI * P(t, at, .16))})`;
+      const q = P(t, at, .16);
+      n.style.transform = q > 0 && q < 1 ? `scale(${1 + .1 * Math.sin(Math.PI * q)})` : 'none';
     });
   });
 }
@@ -403,6 +412,7 @@ Each letter starts somewhere else and lands in its place in the line; a wave the
 ```js
 const line = add(stage, '<div class="kt" style="left:0;top:380px;width:1920px;text-align:center;font-size:260px"></div>');
 const letters = [...'it moves'].map(c => word(line, c));
+letters.forEach(n => { n.style.willChange = 'transform'; }); // they never stop moving
 function draw(t) {
   letters.forEach((n, i) => {
     const k = eio(P(t, .2 + i * .05, .85)), away = 1 - k, a = 2.4 * i + .4;
@@ -450,7 +460,7 @@ for (let s = 0; s <= 4 * 240; s++) {
     if (push > 0 && d) { a.x -= dx / d * push; a.y -= dy / d * push; b.x += dx / d * push; b.y += dy / d * push; a.vy *= .98; b.vy *= .98; }
   }
 }
-const discs = balls.map(b => { const n = add(stage, `<div class="kt" style="left:0;top:0;width:${2 * b.r}px;height:${2 * b.r}px;line-height:${2 * b.r}px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;font-size:${b.r * 1.1}px"></div>`); n.textContent = b.c; return n; });
+const discs = balls.map(b => { const n = add(stage, `<div data-check-ignore class="kt" style="left:0;top:0;width:${2 * b.r}px;height:${2 * b.r}px;line-height:${2 * b.r}px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;font-size:${b.r * 1.1}px"></div>`); n.textContent = b.c; return n; });
 function draw(t) {
   const u = clamp(t, 0, 3.9) * 30, f = Math.floor(u);
   discs.forEach((n, i) => {
@@ -494,6 +504,6 @@ function draw(t) {
 - **Look at rendered frames after every edit** (`render.py sheet`, or `stills` at the times you changed). `check` can't see a missing shape, a clipped letter or a frame that looks wrong.
 - **Keep flashing and style flicker under 3 changes a second.** Strobes, rapid colour swaps and a word cycling through fonts can trigger seizures.
 - **Set every property from `t`.** A `+=` or a running counter makes the frame depend on the frames before it.
-- **Use `transform: none` for text at rest** after it has scaled or turned. Chrome can otherwise draw its edges differently depending on the frame before, which `check` reports as non-deterministic.
-- **Type that leaves the frame on purpose** (huge words, zooms, scrolling rows) needs `data-check-ignore`, or `check` reports it.
+- **Use `transform: none` for text at rest** after it has scaled or turned. Chrome can otherwise draw its edges differently depending on the frame before, which `check` reports as non-deterministic. Text that never comes to rest (a wave) needs `will-change: transform` instead.
+- **Type that leaves the frame on purpose** (huge words, zooms, scrolling rows) needs `data-check-ignore`, or `check` reports it. It also switches off the contrast check for that element and its children, so check those colours on a resting one.
 - **Never copy the video that inspired you:** techniques are fair to learn, but its footage, face, name, art and wording are not yours.

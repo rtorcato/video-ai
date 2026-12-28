@@ -1,9 +1,11 @@
-"""The recipes in skills/video-basic/references/motion.md run as written: each one draws, moves, and gives the
-same frame for the same t whatever was drawn before it (render.py films segments out of order), within
-the anti-aliasing tolerance `render.py check` uses.
+"""The recipes in skills/video-basic/references/motion.md run as written: each one passes `render.py check`,
+draws, moves, and gives the same frame for the same t whatever was drawn before it (render.py films segments
+out of order), within the anti-aliasing tolerance `check` uses.
 
 Run from the repo root: python -m unittest discover -s tests
 """
+import contextlib
+import io
 import re
 import shutil
 import sys
@@ -29,6 +31,7 @@ MD = (SKILL / "references" / "motion.md").read_text(encoding="utf-8")
 FENCE = r"^```{}\n(.*?)^```$"
 RECIPES = re.findall(r"^### ([^\n]+)\n(?:(?!^###? ).)*?" + FENCE.format("js"), MD, re.M | re.S)
 TIMES = (0.45, 1.3, 2.6, 4.0)
+DURATION = 4  # `render.py check` samples 8 frames across window.DURATION
 
 
 class Listing(unittest.TestCase):
@@ -64,7 +67,8 @@ class Recipes(unittest.TestCase):
                     pg = browser.new_page(viewport={"width": 1920, "height": 1080})
                     pg.on("pageerror", lambda e: errors.append(str(e)))
                     pg.goto(page.as_uri())
-                    pg.evaluate(f"window.draw = (() => {{\n{body}\nreturn draw;\n}})()")
+                    pg.evaluate(f"window.draw = window.render = (() => {{\n{body}\nreturn draw;\n}})();"
+                                f"window.DURATION = {DURATION}")
 
                     def frame(t):
                         pg.evaluate(f"draw({t})")
@@ -76,6 +80,12 @@ class Recipes(unittest.TestCase):
                     first = [frame(t) for t in TIMES]
                     again = [frame(t) for t in reversed(TIMES)][::-1]
                     self.assertEqual(errors, [])
+                    report, failures = io.StringIO(), io.StringIO()
+                    try:
+                        with contextlib.redirect_stdout(report), contextlib.redirect_stderr(failures):
+                            check.check(pg, check.sample_times(pg, None), name)
+                    except SystemExit:
+                        self.fail("render.py check:\n" + failures.getvalue())
                     self.assertGreater(len(set(first)), 1, "nothing moved")
                     for t, a, b in zip(TIMES, first, again):
                         differs = 0 if a == b else pg.evaluate(check.DIFF, [check._png_url(a), check._png_url(b)])
