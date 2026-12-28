@@ -25,6 +25,7 @@ Everything renders from HTML with headless Chrome and ffmpeg. No Remotion licens
 | [`video-pro`](skills/video-pro/SKILL.md) | A layered timeline (FCPXML) for **DaVinci Resolve or CapCut**: camera, graphics and caption tracks, a marker with the line to say on every beat, and Fusion title templates (Resolve only) for editable text | DaVinci Resolve (free) or CapCut |
 | [`video-capture`](skills/video-capture/SKILL.md) | Film the real web UI (Playwright) and real terminal output as clips and frame sequences a card can show | Nothing extra (Playwright, ffmpeg) |
 | [`video-voice`](skills/video-voice/SKILL.md) | Narration for either skill: local voice (or your own take), beats retimed to the spoken words, ducked music, about -14 LUFS | Nothing extra (ffmpeg) |
+| [`video-generate`](skills/video-generate/SKILL.md) | **Optional.** A clip or a still made with your own Higgsfield credits. It shows the price and waits for your yes before every generation | Your Higgsfield account and its CLI |
 
 Already on Remotion? An optional script exports a finished page as a Remotion project; see [`docs/REMOTION.md`](docs/REMOTION.md). The skills themselves never need Remotion.
 
@@ -49,6 +50,7 @@ What the skills need on your machine:
 
 - Python 3 and Playwright: `pip install playwright && playwright install chromium` (or let it use your installed Google Chrome)
 - ffmpeg (`brew install ffmpeg`)
+- For `video-generate` only: a paid Higgsfield plan and the [official CLI](https://github.com/higgsfield-ai/cli), installed and logged in by you
 - For `video-pro`: [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve) (the free version is enough) or CapCut. Not sure which? See [Choose your editor](docs/CHOOSE-YOUR-EDITOR.md)
 
 ## Optional: the `video-ai` command

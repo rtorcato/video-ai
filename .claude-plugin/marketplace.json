@@ -9,7 +9,7 @@
     {
       "name": "video-ai",
       "source": "./",
-      "description": "Four skills: video-basic (one MP4 from an HTML page), video-pro (layered DaVinci Resolve timeline), video-capture (film web UI and terminal output) and video-voice (narration, retimed beats, ducked music). Unversioned: tracks main."
+      "description": "Five skills: video-basic (one MP4 from an HTML page), video-pro (layered DaVinci Resolve timeline), video-capture (film web UI and terminal output), video-voice (narration, retimed beats, ducked music) and video-generate (optional, Higgsfield credits, asks before spending). Unversioned: tracks main."
     }
   ]
 }

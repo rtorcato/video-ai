@@ -51,7 +51,7 @@ export const GUIDES = [
 	{ file: 'EDITING-FCP.md', slug: 'editing-in-final-cut-pro', label: 'Editing in Final Cut Pro' },
 	{ file: 'REMOTION.md', slug: 'remotion', label: 'Remotion export (optional)' },
 ]
-const SKILL_NAMES = ['video-basic', 'video-pro', 'video-capture', 'video-voice']
+const SKILL_NAMES = ['video-basic', 'video-pro', 'video-capture', 'video-voice', 'video-generate']
 
 // Short labels for the step rail on a guide, where the h2 is too long for a tile.
 const RAIL = {

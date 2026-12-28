@@ -26,6 +26,7 @@ Look at the stills before the full render. `video-pro` additionally needs DaVinc
 - `skills/video-pro/`: layered Resolve timeline, `fusion/` title templates, `scripts/`
 - `skills/video-capture/`: `capture.py` films a local web UI (Playwright) or real terminal commands as clips and frame sequences; `capture.js` shows them in a card; `examples/capture-demo/make.sh` is the worked example
 - `skills/video-voice/`: `voice.py` (narrate, retime, mix); keeps its own copy of `beats.py` + schema, which CI checks
+- `skills/video-generate/`: optional Higgsfield generation; `generate.py` prices first and needs a yes per generation. Tests use a fake CLI: never call the real one from a test
 - `examples/`: finished sample projects
 - `docs/`: guides (`ADD-A-STYLE.md`, `COPY-A-STYLE.md`, editing, Remotion) and style preview GIFs in `docs/styles/`
 - `scripts/export_remotion.py`: optional Remotion export
