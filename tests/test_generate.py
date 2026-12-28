@@ -5,6 +5,7 @@ the fake and HOME is empty, so the real CLI can't be reached even if the fake we
 Run from the repo root: python -m unittest discover -s tests
 """
 import contextlib
+import http.client
 import io
 import json
 import os
@@ -49,12 +50,24 @@ def out(data):
 
 
 class Response(io.BytesIO):
+    length = 0  # nothing left to arrive
+
     def __init__(self, url, body=b"made by a fake"):
         super().__init__(body)
         self.url = url
 
     def geturl(self):
         return self.url
+
+
+def served(raw, url):
+    """The real response object urllib hands back, reading `raw` as if it came off the wire."""
+    sock = mock.Mock()
+    sock.makefile.return_value = io.BytesIO(raw)
+    response = http.client.HTTPResponse(sock)
+    response.begin()
+    response.url = url
+    return response
 
 
 @unittest.skipIf(os.name == "nt", "the fake CLI is a shebang script")
@@ -359,6 +372,21 @@ class Results(Case):
         text = self.run_("log")[1]
         self.assertIn("15 credits quoted for 1 generation", text)
         self.assertIn("15 of them on failed jobs", text)
+
+    def test_a_download_cut_short_is_not_kept_and_can_be_fetched_again(self):
+        head = b"HTTP/1.1 200 OK\r\n"
+        for cut in (head + b"Content-Length: 1000\r\n\r\n" + b"x" * 100,
+                    head + b"Transfer-Encoding: chunked\r\n\r\n3e8\r\n" + b"x" * 100):
+            with mock.patch("urllib.request.urlopen", lambda request, timeout: served(cut, request.full_url)):
+                code, text = self.generate_()
+            self.assertEqual(code, 1, text)
+            self.assertIn(f"fetch {JOB}", text)
+            self.assertFalse((self.video / "clips.json").exists())
+            self.assertEqual(list((self.video / "clips").iterdir()), [])
+        whole = head + b"Content-Length: 100\r\n\r\n" + b"x" * 100
+        with mock.patch("urllib.request.urlopen", lambda request, timeout: served(whole, request.full_url)):
+            self.assertEqual(self.run_("fetch", JOB)[0], 0)
+        self.assertEqual((self.video / self.manifest()[0]["file"]).read_bytes(), b"x" * 100)
 
     def test_only_https_video_or_image_results_are_downloaded(self):
         for url in ("http://cdn.example/a.png", "file:///etc/passwd", "https://cdn.example/a.sh",

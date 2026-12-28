@@ -23,6 +23,7 @@ Stdlib only; ffprobe, when present, reads a video's length. Needs the `higgsfiel
 import contextlib
 import datetime
 import hashlib
+import http.client
 import json
 import math
 import os
@@ -280,6 +281,9 @@ def download(url, dest):
             if urllib.parse.urlparse(response.geturl()).scheme != "https":
                 raise OSError("the download left https")
             shutil.copyfileobj(response, out)
+            # a connection that drops early raises nothing: the bytes still owed are the only sign
+            if response.length:
+                raise OSError(f"cut short, {response.length} bytes missing")
         os.replace(part, dest)
     finally:
         part.unlink(missing_ok=True)
@@ -339,7 +343,7 @@ def collect(folder, code, job):
     dest = clips_dir / (name + ext)
     try:
         download(url, dest)
-    except OSError as e:
+    except (OSError, http.client.HTTPException) as e:
         print(f"job {job} finished but the download failed ({e}); {later}")
         return False
     length = seconds(dest, entry["params"].get("duration"))
