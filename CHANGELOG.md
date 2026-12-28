@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- `video-basic` guide for making a video with only your current AI plan (`references/no-credits.md`): what it can and can't make, what ChatGPT, Google and Claude plans add (checked 28 December 2026), how to bring files in and how to brief the agent.
 - `video-basic` accepts generated files from any tool: `clips.json` takes `source: "generated"` with `tool` (required), `model`, `prompt`, `credits_spent` and `realistic`, and stills (`.png`, `.jpg`, `.webp`) as clips. `PUBLISH.md` reminds you about YouTube's AI disclosure rule when a generated file may look real. See `docs/CLIPS.md`.
 - `video-basic` motion and kinetic type guide (`references/motion.md`): type pairing, graphics, 19 tested `render(t)` recipes, talking-head rules and pitfalls. Playfair Display Italic (OFL) is vendored with the other fonts.
 - `video-basic` overlay style B, Broadsheet (`overlay_style_broadsheet.js`): light editorial paper cards with an ink top rule, Newsreader serif (OFL, newly vendored) with the current word italic, underlined 4 px and emerald, a thin-line waveform, a printed-photo screen inset, numbered ring nodes and a full paper chapter page. Same five overlays and timeline as style A; choose it with `overlayStyle.style: "broadsheet"`. Docs in `docs/OVERLAY-STYLES.md`.

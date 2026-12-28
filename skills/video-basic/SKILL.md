@@ -9,6 +9,8 @@ Turns a software project (a repo, README, docs site) into a 30–60s MP4 (1080p3
 
 It costs nothing to render: no Remotion license, no paid AI video credits. The video is one self-contained `index.html` with a deterministic `render(t)`, filmed frame by frame by Playwright and piped into ffmpeg.
 
+That is the default path: only the AI plan the user already has. When they ask what it can make, want pictures or clips from their plan's own tools, or are about to brief you, read `references/no-credits.md`.
+
 Read `references/style.md` before writing the page. It has the tokens, animation helpers, `render(t)` rules and pitfalls. `templates/index.html` is a complete working page to start from.
 
 **Kinetic type and motion:** when the user asks for kinetic type, motion graphics or a punchier social-style video, or a beat is one sentence that would otherwise sit still, also read `references/motion.md`. It has type pairing (tight sans plus a serif italic key word, both vendored), tested `render(t)` recipes, talking-head rules and pitfalls. Skip it for calm tutorials.
