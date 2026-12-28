@@ -4,7 +4,8 @@
 
 Every family is from Google Fonts under the SIL Open Font License 1.1, which allows bundling and
 redistribution; each family's OFL.txt is saved next to its files. Only the latin and latin-ext
-subsets are kept. The CSS is fetched with a Chrome user agent so Google serves woff2, and the
+subsets are kept. Fonts listed in LOCAL are not downloaded: their files are committed by hand and only get their
+@font-face rule written. The CSS is fetched with a Chrome user agent so Google serves woff2, and the
 @font-face rules are rewritten to point at the local files. Re-run it to add a family or weight.
 """
 import hashlib
@@ -29,6 +30,8 @@ FAMILIES = [
     "Space+Grotesk:wght@500;700",
     "Space+Mono:wght@400;700",
 ]
+# Families kept as files already in the repo, not downloaded here: (name, folder, file, style, weight).
+LOCAL = [("Playfair Display", "playfairdisplay", "PlayfairDisplay-Italic[wght].ttf", "italic", "400 900")]
 SUBSETS = ("latin", "latin-ext")
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
 OFL = "https://raw.githubusercontent.com/google/fonts/main/ofl/{}/OFL.txt"
@@ -38,6 +41,13 @@ def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310  fixed https hosts above
         return r.read()
+
+
+def local_rules():
+    """The @font-face rules for LOCAL, in the shape of the downloaded ones."""
+    return [f"/* {name} */\n@font-face {{\n  font-family: '{name}';\n  font-style: {style};\n  font-weight: {weight};\n"
+            f"  font-display: block;\n  src: url({slug}/{fname}) format('truetype');\n}}"
+            for name, slug, fname, style, weight in LOCAL]
 
 
 def main():
@@ -61,6 +71,7 @@ def main():
             css_out.append(f"/* {name} {subset} */\n" + block.replace(url, f"{slug}/{fname}"))
         (fam_dir / "OFL.txt").write_bytes(get(OFL.format(slug)))
         print("ok", name)
+    css_out += local_rules()
     (OUT / "fonts.css").write_text("\n".join(css_out) + "\n")
     print("wrote", OUT / "fonts.css")
 
