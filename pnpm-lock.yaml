@@ -196,8 +196,8 @@ importers:
         specifier: ^2.6.10
         version: 2.6.10
       '@rtorcato/repo-ai':
-        specifier: ^3.12.0
-        version: 3.12.0(@types/node@26.6.11)
+        specifier: ^3.13.1
+        version: 3.13.1(@types/node@26.6.11)
       '@rtorcato/repo-tooling':
         specifier: ^6.7.2
         version: 6.7.2(@biomejs/biome@2.6.10)(@types/node@26.6.11)(tslib@2.9.1)(typescript@7.0.2)
@@ -1993,8 +1993,8 @@ packages:
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
-  '@rtorcato/repo-ai@3.12.0':
-    resolution: {integrity: sha512-c3x5SAhcGxH3igtPRy5t5vexBMMLs/TQ8kD+GFdvz6BuPZSFmE0SsKWgKdUj8ihpYeFYv87jKLrfUcee96Nvcg==}
+  '@rtorcato/repo-ai@3.13.1':
+    resolution: {integrity: sha512-ja4ZA/MatEEd3jjh8M7YQsndOhnDc7R/lC9H4mD49a7AFno/ZCa4w+I8h0cumPOcBn4ZVzlThgChppSb3hQJfw==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -8872,7 +8872,7 @@ snapshots:
 
   '@polka/url@1.0.0-next.29': {}
 
-  '@rtorcato/repo-ai@3.12.0(@types/node@26.6.11)':
+  '@rtorcato/repo-ai@3.13.1(@types/node@26.6.11)':
     dependencies:
       chalk: 6.0.1
       commander: 15.1.0
